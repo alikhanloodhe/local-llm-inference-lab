@@ -1,7 +1,7 @@
 """Command-line entry point: `lab <command>`.
 
 Commands are added module by module (docs/DESIGN.md §11).
-M0: info, env, models, run, calibrate, db rebuild.
+M0: info, env, models, run, calibrate, db rebuild. M1: bench, report.
 """
 
 from __future__ import annotations
@@ -68,6 +68,28 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _bench(args: argparse.Namespace) -> int:
+    from lab.core.config import load_experiment
+    from lab.experiments.bench import run_bench
+
+    resolved = load_experiment(Path(args.config), runtime=args.runtime)
+    run_bench(resolved, results_dir=Path(args.results_dir) if args.results_dir else None,
+              hardware_path=Path(args.hardware) if args.hardware else None, allow_battery=args.allow_battery)
+    return 0
+
+
+def _report(args: argparse.Namespace) -> int:
+    from lab.analysis.report import render
+    from lab.core.storage import results_root
+
+    run_dir = Path(args.run)
+    if not run_dir.is_dir():
+        run_dir = (Path(args.results_dir) if args.results_dir else results_root()) / "runs" / args.run
+    render(run_dir)
+    print(f"wrote {run_dir / 'report.md'}")
+    return 0
+
+
 def _calibrate(args: argparse.Namespace) -> int:
     from lab.benchmarking.calibration import run_calibration
     from lab.core.config import PreflightConfig, ROOT
@@ -117,6 +139,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--results-dir", help="default: results/")
     p.add_argument("--allow-battery", action="store_true", help="run on battery (timings flagged invalid)")
     p.set_defaults(func=_run)
+
+    p = sub.add_parser("bench", help="predictions, timed run, predicted-vs-measured report")
+    p.add_argument("config")
+    p.add_argument("--runtime", choices=["mlx", "fake"])
+    p.add_argument("--results-dir")
+    p.add_argument("--hardware", help="default: results/hardware_constants.json")
+    p.add_argument("--allow-battery", action="store_true")
+    p.set_defaults(func=_bench)
+
+    p = sub.add_parser("report", help="regenerate a run's report from its stored files")
+    p.add_argument("run", help="run id or run directory")
+    p.add_argument("--results-dir")
+    p.set_defaults(func=_report)
 
     p = sub.add_parser("calibrate", help="E0: measure hardware constants")
     p.add_argument("--model", default="qwen0.5b-q4", help="model for the per-token overhead floor")

@@ -30,12 +30,14 @@
 - Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2; the Ollama client in M6, only if E9 is run. The local copy was deleted.
 
 ## Current status
-- **M0 (Foundation) done, awaiting review (2026-12-01).** `.venv` (Python 3.11) with `mlx==0.32.5` and `mlx-lm==0.32.2` (pinned). The 0.5B 4-bit model is downloaded; the 1.5B/3B/7B downloads wait for the start of M1 (the user chose to defer them).
-  - `lab run configs/experiments/smoke.yaml` works.
-  - `results/hardware_constants.json` was produced by `lab calibrate`.
-  - 18 offline tests pass.
-- The pilot's evaluator ports (`checks.py`, `extraction_eval.py`, from Local-LLM-Analysis@51fbae0) moved to M2.
-- **Next: M1 (Benchmark engine).** At its start, ask before downloading `mlx-community/Qwen2.5-{1.5B,3B,7B}-Instruct-4bit` (0.87 + 1.74 + 4.28 GB).
+- **M0 (Foundation) done and committed.**
+- **M1 (Benchmark engine) done, awaiting review (2026-12-01).** The four stage-A models are downloaded.
+  - `lab bench configs/experiments/bench_stage_a.yaml` → run `20261201-193453-bench_stage_a` with `report.md` and chart.
+  - The overhead model predicts decode within 2%. Resident memory is within 1.5% of the prediction.
+  - H1.1 is partly supported and H1.2 fails for 3B/7B (see DESIGN.md §11.1).
+  - 31 offline tests pass.
+  - A first run with colliding block IDs is kept in `results/runs/_invalid/`.
+- **Next: M2 (Evaluation engine).** Port `checks.py` and `extraction_eval.py` from Local-LLM-Analysis@51fbae0. No new models are needed.
 
 ## Commands
 ```bash
@@ -44,5 +46,7 @@ pytest                                   # offline tests (FakeRuntime; no models
 lab models [--download ID ...]           # registry + download status (ask before downloading)
 lab run configs/experiments/smoke.yaml   # [--runtime fake] [--allow-battery]
 lab calibrate                            # E0 -> results/hardware_constants.json
+lab bench configs/experiments/bench_stage_a.yaml   # predictions -> timed run -> report
+lab report <run_id>                      # regenerate report.md + chart from stored files
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl
 ```

@@ -14,9 +14,12 @@ Metric definitions (DESIGN.md §5.4):
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from lab.core.config import GenerationConfig, ModelSpec
+
+if TYPE_CHECKING:
+    from lab.analysis.predictions import ModelFacts
 
 
 @dataclass(frozen=True)
@@ -47,6 +50,10 @@ class GenerationResult:
     t_first_token: float
     t_last_token: float
     peak_memory_bytes: int | None
+    # Peak includes the prefill transient: mlx-lm evaluates the whole prefill graph at once, so all
+    # layers' activations coexist (~0.8 MB per prompt token for 0.5B, found in M1).
+    active_memory_bytes: int | None = None   # resident at the last token: weights + KV + small buffers
+    rss_bytes: int | None = None      # process RSS; Metal buffers are not fully counted in it on macOS
     runtime_reported: dict[str, Any] = field(default_factory=dict)   # the runtime's own numbers, for cross-checking
 
     @property
@@ -74,6 +81,7 @@ class Runtime(Protocol):
     name: str
     capabilities: frozenset[str]      # subset of {"logprobs", "prompt_cache", "kv_quant", "concurrent"}
 
+    def facts(self, model: ModelSpec) -> "ModelFacts": ...   # arch + tensor sizes, for predictions
     def load(self, model: ModelSpec) -> LoadInfo: ...
     def generate(self, req: GenerationRequest) -> GenerationResult: ...
     def unload(self) -> None: ...

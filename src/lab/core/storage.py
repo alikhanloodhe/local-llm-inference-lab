@@ -76,9 +76,10 @@ class RunStore:
 COLUMNS = {
     "run_id": "TEXT", "record_id": "TEXT", "experiment": "TEXT", "config_hash": "TEXT", "runtime": "TEXT",
     "runtime_version": "TEXT", "model_id": "TEXT", "model_repo": "TEXT", "model_revision": "TEXT", "quant": "TEXT",
-    "prompt_id": "TEXT", "repetition": "INTEGER", "is_warmup": "INTEGER", "seed": "INTEGER", "temperature": "REAL",
+    "prompt_id": "TEXT", "block": "INTEGER", "repetition": "INTEGER", "is_warmup": "INTEGER", "cold_request": "INTEGER",
+    "seed": "INTEGER", "temperature": "REAL",
     "prompt_tokens": "INTEGER", "output_tokens": "INTEGER", "finish_reason": "TEXT", "ttft_s": "REAL",
-    "prefill_tps": "REAL", "decode_tps": "REAL", "t_last_token": "REAL", "peak_memory_bytes": "INTEGER",
+    "prefill_tps": "REAL", "decode_tps": "REAL", "t_last_token": "REAL", "peak_memory_bytes": "INTEGER", "active_memory_bytes": "INTEGER", "rss_bytes": "INTEGER",
     "created_at": "TEXT",
 }
 
@@ -98,7 +99,17 @@ def db_path() -> Path:
 
 
 def connect(path: Path | None = None) -> sqlite3.Connection:
-    con = sqlite3.connect(path or db_path())
+    """Open the index. If its schema is stale (columns added since it was built), rebuild it from the
+    JSONL runs next to it: the index holds nothing that the JSONL files do not."""
+
+    path = path or db_path()
+    if path.exists():
+        con = sqlite3.connect(path)
+        cols = [row[1] for row in con.execute("PRAGMA table_info(records)")]
+        con.close()
+        if cols and cols != [*COLUMNS, "record_json"]:
+            rebuild(path.parent)
+    con = sqlite3.connect(path)
     con.executescript(SCHEMA)
     return con
 

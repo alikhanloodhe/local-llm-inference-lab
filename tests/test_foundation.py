@@ -100,7 +100,7 @@ def _run_fake(tmp_path: Path):
 def test_pipeline_writes_records_and_index(tmp_path):
     resolved, rt, store = _run_fake(tmp_path)
     cfg = resolved.config
-    expected = len(cfg.prompts) * (cfg.benchmark.warmup_runs + cfg.benchmark.repetitions)
+    expected = cfg.benchmark.warmup_runs + len(cfg.prompts) * cfg.benchmark.repetitions
     records = list(store.records())
     assert len(records) == expected == len(rt.calls)
 
@@ -144,3 +144,14 @@ def test_cli_run_with_fake_runtime(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr("lab.experiments.runner.run_preflight", lambda *a, **k: run_preflight(PreflightConfig(), **NO_PREFLIGHT))
     assert cli.main(["run", str(SMOKE), "--runtime", "fake", "--results-dir", str(tmp_path)]) == 0
     assert "median decode 100.0 tok/s" in capsys.readouterr().out
+
+
+def test_stale_db_schema_is_rebuilt(tmp_path):
+    _run_fake(tmp_path)
+    con = sqlite3.connect(tmp_path / "lab.db")
+    con.execute("ALTER TABLE records DROP COLUMN rss_bytes")     # simulate an index built by older code
+    con.commit()
+    con.close()
+    _run_fake(tmp_path)                                          # must not fail; rebuilds then indexes
+    con = sqlite3.connect(tmp_path / "lab.db")
+    assert con.execute("SELECT COUNT(DISTINCT run_id) FROM records").fetchone()[0] == 2

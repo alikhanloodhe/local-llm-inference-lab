@@ -26,6 +26,13 @@ class FakeRuntime:
         self.model: ModelSpec | None = None
         self.calls: list[GenerationRequest] = []
 
+    def facts(self, model: ModelSpec):
+        from lab.analysis.predictions import ModelFacts
+
+        arch = {"hidden_size": 64, "num_hidden_layers": 2, "num_attention_heads": 4, "num_key_value_heads": 2,
+                "head_dim": 16, "intermediate_size": 128, "vocab_size": 1000, "tie_word_embeddings": True}
+        return ModelFacts(model.id, arch, {"model.embed_tokens.weight": 200_000, "model.layers.0.weight": 800_000})
+
     def load(self, model: ModelSpec) -> LoadInfo:
         self.model = model
         return LoadInfo(model_id=model.id, load_time_s=0.5, weight_bytes=1_000_000, resident_bytes=1_000_000,
@@ -39,7 +46,8 @@ class FakeRuntime:
         prompt_tokens = len(rendered.split())
         # Output depends on (model, prompt) only, so greedy runs are reproducible, like the real thing.
         digest = hashlib.sha256(f"{self.model.id}|{req.user_text}".encode()).hexdigest()
-        output_tokens = min(req.generation.max_tokens, 10 + int(digest[:2], 16) % 20)
+        output_tokens = req.generation.max_tokens if req.generation.ignore_eos else \
+            min(req.generation.max_tokens, 10 + int(digest[:2], 16) % 20)
         text = " ".join(digest[i : i + 4] for i in range(0, 4 * output_tokens, 4))[: 5 * output_tokens]
         t_first = self.overhead_s + prompt_tokens / self.prefill_rate
         t_last = t_first + (output_tokens - 1) / self.decode_rate
@@ -47,6 +55,7 @@ class FakeRuntime:
             text=text, rendered_prompt=rendered, prompt_tokens=prompt_tokens, output_tokens=output_tokens,
             finish_reason="length" if output_tokens == req.generation.max_tokens else "stop",
             t_first_token=t_first, t_last_token=t_last, peak_memory_bytes=2_000_000,
+            active_memory_bytes=1_010_000,
         )
 
     def unload(self) -> None:

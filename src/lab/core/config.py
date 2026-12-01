@@ -79,11 +79,18 @@ class GenerationConfig(_Strict):
     max_tokens: int = 256
     seed: int = 1234
     system_prompt: str = "You are a helpful assistant."
+    # Timing benchmarks mask EOS so every request decodes exactly max_tokens (fixed output length).
+    ignore_eos: bool = False
 
 
 class BenchmarkConfig(_Strict):
     warmup_runs: int = Field(1, ge=0)
     repetitions: int = Field(3, ge=1)
+    # sequential: one block per model holding every repetition (smoke tests).
+    # randomized_blocks: one block per (model, repetition), model order shuffled per repetition (rule 3).
+    order: Literal["sequential", "randomized_blocks"] = "sequential"
+    order_seed: int = 0
+    cooldown_s: float = Field(0.0, ge=0)
 
 
 class PreflightConfig(_Strict):
@@ -96,6 +103,38 @@ class Prompt(_Strict):
     text: str
 
 
+class SyntheticPrompts(_Strict):
+    """Prompts of controlled length for timing. Content is irrelevant to a dense transformer's
+    speed; only the number of tokens matters, so seeded random common words are enough."""
+
+    n: int = Field(8, ge=1)
+    words: int = Field(512, ge=1)
+    instruction: str = "Summarize the text above in detail."
+    seed: int = 0
+
+
+WORDS = ("time year people way day man thing woman life child world school state family student group "
+         "country problem hand part place case week company system program question work government number "
+         "night point home water room mother area money story fact month lot right study book eye job word "
+         "business issue side kind head house service friend father power hour game line end member law car "
+         "city community name president team minute idea kid body information back parent face others level "
+         "office door health person art war history party result change morning reason research girl guy "
+         "moment air teacher force education river light green small large old new good high long little "
+         "great early young important few public bad same able open simple clear full late hard").split()
+
+
+def synthetic_prompts(spec: SyntheticPrompts) -> list["Prompt"]:
+    import random
+
+    rng = random.Random(spec.seed)
+    out = []
+    for i in range(spec.n):
+        words = [rng.choice(WORDS) for _ in range(spec.words)]
+        sentences = [" ".join(words[j : j + 12]).capitalize() + "." for j in range(0, len(words), 12)]
+        out.append(Prompt(id=f"syn{i:02d}", text=" ".join(sentences) + "\n\n" + spec.instruction))
+    return out
+
+
 class ExperimentConfig(_Strict):
     experiment: str
     description: str = ""
@@ -106,10 +145,16 @@ class ExperimentConfig(_Strict):
     benchmark: BenchmarkConfig = BenchmarkConfig()
     preflight: PreflightConfig = PreflightConfig()
     prompts: list[Prompt] = []      # inline prompts (smoke tests); datasets arrive in M2
+    synthetic_prompts: SyntheticPrompts | None = None
+
+    def all_prompts(self) -> list[Prompt]:
+        return list(self.prompts) + (synthetic_prompts(self.synthetic_prompts) if self.synthetic_prompts else [])
 
     @model_validator(mode="after")
     def _unique_prompt_ids(self) -> "ExperimentConfig":
-        ids = [p.id for p in self.prompts]
+        ids = [p.id for p in self.all_prompts()]
+        if not ids:
+            raise ValueError("no prompts: give `prompts` or `synthetic_prompts`")
         if len(ids) != len(set(ids)):
             raise ValueError("prompt ids must be unique")
         return self

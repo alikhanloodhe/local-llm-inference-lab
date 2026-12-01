@@ -1,27 +1,60 @@
-"""Generic experiment runner used by `lab run <config>`.
+"""Generic experiment runner (`lab run`, `lab bench`).
 
-M0 keeps the schedule simple: models run one at a time in config order, with warm-up generations
-(flagged `is_warmup`, never analyzed) before the timed repetitions. M1 adds randomized blocks.
+The schedule is a list of blocks. A block loads one model, runs untimed warm-ups, runs its timed
+repetitions over every prompt, then unloads (methodology rules 2-3).
+- order=sequential: one block per model containing all repetitions (smoke tests).
+- order=randomized_blocks: one block per (model, repetition); model order reshuffled every
+  repetition with a seeded RNG, so drift (thermal, background load) is spread over all models
+  instead of hitting whichever model runs last.
+
+Run directory files written here: config.yaml, environment.json, records.jsonl (one line per
+generation), loads.jsonl (one line per block: load time, thermal state before/after), summary.json.
 """
 
 from __future__ import annotations
 
+import json
+import random
 import statistics
+import time
 import uuid
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
-from lab.core.config import ResolvedExperiment
-from lab.core.environment import capture_environment
+from lab.core.config import ModelSpec, ResolvedExperiment
+from lab.core.environment import capture_environment, thermal_state
 from lab.core.preflight import run_preflight
 from lab.core.storage import RunStore, connect, index_run
 from lab.runtimes.base import GenerationRequest, Runtime, get_runtime
 
 
+@dataclass(frozen=True)
+class Block:
+    index: int
+    model: ModelSpec
+    repetitions: tuple[int, ...]
+
+
+def make_schedule(resolved: ResolvedExperiment) -> list[Block]:
+    b = resolved.config.benchmark
+    reps = range(b.repetitions)
+    if b.order == "sequential":
+        return [Block(i, m, tuple(reps)) for i, m in enumerate(resolved.models)]
+    rng = random.Random(b.order_seed)
+    pairs: list[tuple[ModelSpec, int]] = []
+    for r in reps:
+        order = list(resolved.models)
+        rng.shuffle(order)
+        pairs.extend((m, r) for m in order)
+    return [Block(i, m, (r,)) for i, (m, r) in enumerate(pairs)]
+
+
 def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = None, results_dir: Path | None = None,
                    allow_battery: bool = False, preflight_overrides: dict | None = None,
-                   log: Callable[[str], None] = print) -> RunStore:
+                   before_run: Callable[[RunStore, Runtime], None] | None = None,
+                   log: Callable[[str], None] = print, sleep: Callable[[float], None] = time.sleep) -> RunStore:
     cfg = resolved.config
     report = run_preflight(cfg.preflight, allow_battery=allow_battery, **(preflight_overrides or {}))
     for w in report.warnings:
@@ -30,33 +63,57 @@ def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = No
     runtime = runtime or get_runtime(cfg.runtime)
     store = RunStore.create(cfg.experiment, results_dir)
     store.write_config(resolved.to_dict(), resolved.config_hash)
-    env = capture_environment({"runtime": runtime.environment(), "preflight": report.__dict__, "loads": []})
+    env = capture_environment({"runtime": runtime.environment(), "preflight": report.__dict__})
     store.write_json("environment.json", env)
     log(f"run {store.run_id}  (config {resolved.config_hash}, runtime {runtime.name})")
+    if before_run:
+        before_run(store, runtime)       # e.g. write predictions.json before any measurement
 
     base = {"run_id": store.run_id, "experiment": cfg.experiment, "config_hash": resolved.config_hash,
             "runtime": runtime.name, "runtime_version": env["runtime"].get("runtime_version")}
     g = cfg.generation
-    for model in resolved.models:
+    prompts = cfg.all_prompts()
+    schedule = make_schedule(resolved)
+    loads_path = store.run_dir / "loads.jsonl"
+    seen_models: set[str] = set()
+
+    for block in schedule:
+        model = block.model
+        thermal_before = thermal_state()
         load = runtime.load(model)
-        env["loads"].append(load.__dict__)
-        store.write_json("environment.json", env)
-        log(f"  {model.id}: loaded in {load.load_time_s:.2f}s, {load.weight_bytes / 1e9:.2f} GB on disk")
-        schedule = [(True, i) for i in range(cfg.benchmark.warmup_runs)] + \
-                   [(False, r) for r in range(cfg.benchmark.repetitions)]
-        for is_warmup, rep in schedule:
-            for prompt in cfg.prompts:
+        first_load = model.id not in seen_models
+        seen_models.add(model.id)
+        log(f"  block {block.index + 1}/{len(schedule)}  {model.id} rep {','.join(map(str, block.repetitions))}: "
+            f"loaded in {load.load_time_s:.2f}s")
+
+        def record(res, *, prompt, rep, is_warmup, cold_request, seed):
+            store.append({
+                **base, "record_id": uuid.uuid4().hex[:12], "created_at": datetime.now().isoformat(timespec="seconds"),
+                "block": block.index, "model_id": model.id, "model_repo": model.repo or model.path,
+                "model_revision": load.resolved_revision, "quant": model.quant_label, "prompt_id": prompt.id,
+                "user_text": prompt.text, "repetition": rep, "is_warmup": is_warmup, "cold_request": cold_request,
+                "seed": seed, **g.model_dump(), **res.to_dict(),
+            })
+
+        for w in range(cfg.benchmark.warmup_runs):
+            prompt = prompts[w % len(prompts)]
+            res = runtime.generate(GenerationRequest(prompt.id, prompt.text, g, g.seed))
+            record(res, prompt=prompt, rep=-1, is_warmup=True, cold_request=(w == 0), seed=g.seed)
+        for rep in block.repetitions:
+            for prompt in prompts:
                 # Repetition r uses seed + r: identical under greedy, distinct streams under sampling.
                 seed = g.seed + rep
                 res = runtime.generate(GenerationRequest(prompt.id, prompt.text, g, seed))
-                store.append({
-                    **base, "record_id": uuid.uuid4().hex[:12], "created_at": datetime.now().isoformat(timespec="seconds"),
-                    "model_id": model.id, "model_repo": model.repo or model.path, "model_revision": load.resolved_revision,
-                    "quant": model.quant_label, "prompt_id": prompt.id, "user_text": prompt.text,
-                    "repetition": rep, "is_warmup": is_warmup, "seed": seed, **g.model_dump(),
-                    **res.to_dict(),
-                })
+                record(res, prompt=prompt, rep=rep, is_warmup=False,
+                       cold_request=(cfg.benchmark.warmup_runs == 0 and rep == block.repetitions[0] and prompt is prompts[0]),
+                       seed=seed)
         runtime.unload()
+        with loads_path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"block": block.index, "repetitions": list(block.repetitions), "first_load_in_run": first_load,
+                                "thermal_before": thermal_before, "thermal_after": thermal_state(), **load.__dict__},
+                               default=str) + "\n")
+        if cfg.benchmark.cooldown_s and block is not schedule[-1]:
+            sleep(cfg.benchmark.cooldown_s)
 
     summary = summarize(list(store.records()))
     summary["finished_at"] = datetime.now().isoformat(timespec="seconds")
@@ -69,7 +126,7 @@ def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = No
 
 
 def summarize(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Per-model medians over timed (non-warm-up) records. Full statistics arrive in M1."""
+    """Per-model medians over timed records. The full statistics live in analysis/report.py."""
 
     out: dict[str, Any] = {"n_records": len(records), "models": {}}
     for model_id in dict.fromkeys(r["model_id"] for r in records):

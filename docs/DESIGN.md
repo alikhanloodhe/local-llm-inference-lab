@@ -220,7 +220,8 @@ preflight: {require_ac_power: true, max_background_cpu: 20}
 | Prefill throughput | prompt_tokens / prefill time | median |
 | Decode throughput | (output_tokens − 1) / (t_last − t_first) | median, 95% CI |
 | End-to-end latency | request → last token; always shown with output length | median, p95 |
-| Peak memory | `mx.get_peak_memory()` per request + process RSS | max |
+| Resident memory | `mx.get_active_memory()` at the last token: weights + KV + small buffers (tests H1.4) | median |
+| Peak memory | `mx.get_peak_memory()` per request + process RSS; adds the prefill transient (§11.1) | max |
 | Request throughput | completed requests / wall time (concurrency runs) | mean |
 | Chars/sec | decode tok/s × chars per token (only for cross-tokenizer comparisons) | median |
 
@@ -501,6 +502,61 @@ Each module ends with a review: demo command, tests passing, and a short note of
 | **M6 Serving** | Concurrency load generator, `mlx_lm.server` driver, E7; optional `OllamaRuntime` + E9 | E7 report with throughput / p95 vs concurrency | Ollama `qwen2.5:7b` only if E9 |
 | ~~M7 LoRA~~ | Out of scope; fine-tuning is covered in a separate project | — | — |
 | **M8 Publish** | Streamlit dashboard (5 pages + rating page), FastAPI, technical report, README, CV entry with real numbers | Dashboard runs locally from `lab.db`; paper in `reports/paper/` | — |
+
+### 11.1 M1 design: benchmark engine (agreed 2026-12-01)
+
+**Workload.** The bench config (`configs/experiments/bench_stage_a.yaml`) uses 8 synthetic prompts of about 512 words each, all with the same instruction, and decodes with `ignore_eos` for a fixed 256 output tokens.
+- In a dense transformer, timing depends only on sequence lengths, not on content. Fixing both lengths removes output length as a confound. This was the pilot's problem: some models stopped after 2 tokens.
+- `ignore_eos` masks the EOS logit to −∞. The rest of the distribution is unchanged, and the output text is not used for quality.
+- Prompt length is reported in tokens, as measured by the model's tokenizer.
+
+**Schedule (randomized blocks, rule 3).** For each repetition r = 1..R, the model order is shuffled with a seeded RNG. Each (model, r) block runs in isolation:
+1. Load the model and record the load time.
+2. Run `warmup_runs` untimed requests. The first is flagged `cold_request`: it pays for Metal kernel compilation.
+3. Run every prompt once, timed.
+4. Unload the model and log the thermal state.
+5. Wait `cooldown_s` seconds.
+
+Load time therefore has R samples per model. Caveat: after the first load the weights sit in the OS page cache, so loads are "warm-disk" loads. A truly cold load needs `sudo purge` and is not measured.
+
+**Statistics.** The unit is the prompt; repetitions are averaged within each prompt. The report gives:
+- the median with a 95% bootstrap CI over prompts, for decode and prefill tok/s;
+- the median and p95 over all timed requests, for TTFT and end-to-end latency;
+- the maximum, for peak memory;
+- n next to every number.
+
+**Predictions (`analysis/predictions.py`), computed before the run and saved to `predictions.json` in the run directory.** The inputs are each model's `config.json`, the safetensors headers (exact tensor byte sizes) and `results/hardware_constants.json`.
+- **Bytes per decode token** = all weight bytes, minus `embed_tokens` when embeddings are untied (only one row is read), plus KV-cache bytes read at the current context. KV is fp16, the activation dtype of these checkpoints. With tied embeddings the table is read in full every token, because it is also the LM head.
+- **Decode prediction** at two levels:
+  - ceiling = BW / bytes, which is H1.1's line;
+  - overhead-adjusted: t = overhead + bytes / BW.
+
+  BW is E0's 4-bit matvec bandwidth.
+- **Prefill FLOPs per token** = 2 · N_nonembed + attention (4 · layers · q_heads · head_dim · L/2 on average under the causal mask). The LM head runs once per prompt, not per token, as verified in mlx-lm 0.32.2. Ceiling = matmul TFLOPS / FLOPs per token.
+- **Memory** = resident weights + KV(L) + buffers. Buffers are not modelled; the report shows the residual.
+
+**Outputs.**
+- `lab bench <config>` prints the predictions, runs, and writes the run.
+- `lab report <run_id>` regenerates `report.md` and charts inside the run directory from `records.jsonl`, `predictions.json` and the stored constants.
+
+H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in M3 (E1), with 14B added.
+
+**Findings while building M1:**
+- **The prefill transient.** Peak memory on 0.5B was 2.5× weights + KV for a 583-token prompt and grew by ~0.8 MB per prompt token. This is not logits: running the layers without the LM head gives the same peak. mlx-lm evaluates the whole prefill graph in one call, so every layer's activations coexist. Evaluating layer by layer cut the peak for 1000 tokens from 823 MB to 51 MB. It grows with L up to the 2048-token prefill chunk, which is relevant to E5/E6.
+- **H1.4 is tested on resident memory**, as worded in §8 ("measured resident memory"). M1's first report draft wrongly tested peak. Peak is reported alongside as resident + transient.
+- **A rule applied to an empty set is "not testable", never "supported".** Example: H1.1's band check when only the smallest model was run.
+- **A stale `lab.db` schema triggers an automatic rebuild from the JSONL files.**
+
+**M1 result** (run `20261201-193453-bench_stage_a`; numbers in its `report.md`):
+- **The overhead model predicts decode to within 2%** on the three models it was not calibrated on.
+- **Resident memory is within 1.5% of weights + KV** for 1.5B–7B.
+- **H1.1 as worded is partly supported.** Only 7B reaches k = 0.8–0.9 of the spec ceiling; 1.5B and 3B fall below the band. The cause is the fixed per-token overhead, which is exactly what the overhead model captures.
+- **H1.2 (prefill ≥ 10× decode) fails for 3B and 7B**, and the predictions show why the 10× threshold was too high for 4-bit models:
+  - prefill ÷ decode ≈ (FLOPS / 2N) ÷ (BW / bytes) = FLOPS · (bytes per param) / (2 · BW);
+  - at ~0.56 bytes/param (4-bit + scales) that is ≈ 9, while at 2 bytes/param (bf16) it would be ≈ 31;
+  - quantization shrinks the bytes decode must read but not the FLOPs prefill must do, so it compresses the ratio. This is the mechanism behind H2.3.
+
+  For E1 (M3), H1.2 is restated as the derived ratio. *This revision was made after seeing M1 data and is reported as such.*
 
 ---
 

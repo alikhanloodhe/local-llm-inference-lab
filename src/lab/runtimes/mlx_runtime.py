@@ -20,6 +20,8 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+import psutil
+
 from lab.core.config import ModelSpec
 from lab.runtimes.base import GenerationRequest, GenerationResult, LoadInfo
 
@@ -74,6 +76,26 @@ class MLXRuntime:
         self.tokenizer = None
         self.spec: ModelSpec | None = None
 
+    def facts(self, model: ModelSpec):
+        """Architecture and exact tensor sizes, read from files only (no weights loaded)."""
+        from lab.analysis.predictions import ModelFacts, read_tensor_bytes
+
+        model_dir = resolve_model_path(model)
+        return ModelFacts(model.id, read_architecture(model_dir), read_tensor_bytes(model_dir))
+
+    def _ignore_eos_processor(self):
+        eos = sorted(self.tokenizer.eos_token_ids)
+        mask = None
+
+        def processor(tokens, logits):
+            nonlocal mask
+            if mask is None or mask.shape[-1] != logits.shape[-1]:
+                mask = self.mx.zeros((logits.shape[-1],), dtype=logits.dtype)
+                mask[self.mx.array(eos)] = -float("inf")
+            return logits + mask
+
+        return processor
+
     def load(self, model: ModelSpec) -> LoadInfo:
         from mlx_lm import load
 
@@ -115,13 +137,19 @@ class MLXRuntime:
         pieces: list[str] = []
         t_first = t_last = None
         last = None
-        for resp in stream_generate(self.model, self.tokenizer, prompt_ids, max_tokens=g.max_tokens, sampler=sampler):
+        active_end = None
+        processors = [self._ignore_eos_processor()] if g.ignore_eos else None
+        for resp in stream_generate(self.model, self.tokenizer, prompt_ids, max_tokens=g.max_tokens, sampler=sampler,
+                                    logits_processors=processors):
             now = time.perf_counter() - t0
             if t_first is None:
                 t_first = now
             t_last = now
             pieces.append(resp.text)
             last = resp
+            if resp.finish_reason is not None:
+                # Resident memory while the KV cache is still alive and the prefill transient is gone.
+                active_end = self.mx.get_active_memory()
         assert last is not None and t_first is not None and t_last is not None
         return GenerationResult(
             text="".join(pieces),
@@ -132,6 +160,8 @@ class MLXRuntime:
             t_first_token=t_first,
             t_last_token=t_last,
             peak_memory_bytes=self.mx.get_peak_memory(),
+            active_memory_bytes=active_end,
+            rss_bytes=psutil.Process().memory_info().rss,
             runtime_reported={"prompt_tps": last.prompt_tps, "generation_tps": last.generation_tps,
                               "peak_memory_gb": last.peak_memory},
         )
