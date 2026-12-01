@@ -1,0 +1,47 @@
+# CLAUDE.md: working agreement for this repo
+
+## What this project is
+**Open LLM Systems Lab**: controlled, hypothesis-driven experiments on how model size, quantization, decoding and context length affect the quality, speed and memory of local LLMs (MLX-LM on an M4 Pro, 24 GB). It is portfolio and PhD-application evidence of LLM understanding, **not** a model leaderboard.
+
+**`docs/DESIGN.md` is the single source of truth** for scope, hypotheses, methodology and build order. Read the relevant section before working on a module. If a decision changes, update DESIGN.md first.
+
+## How we work
+- **One module at a time**, in the order in DESIGN.md §11 (M0 → M8; M7 is dropped). Stop after each module for the user's review:
+  - a demo command;
+  - tests passing;
+  - a short "what you should understand from this module" note explaining the LLM concepts involved.
+- **The user learns alongside implementation.** Explain the *mechanism* behind every number and the *prediction* it is checked against. Point out clearly where theory and measurement disagree. Correct misconceptions directly.
+- **Prediction first.** Every experiment states its hypotheses with numeric predictions, computed by code from `config.json` and the hardware constants measured in E0, before results are shown.
+- **Never edit generated reports by hand.** Every number comes from stored runs (JSONL is the source of truth; SQLite is a rebuildable index).
+- **Validate, don't just run.** Sanity-check measurements against physics, spot-check evaluators on real outputs, and audit the dataset's gold answers. The predecessor project's v1 failed because its metrics were wrong.
+
+## Ask the user first
+- Large model downloads (list repo + size; the user directs them).
+- Anything needing `sudo` (e.g. raising `iogpu.wired_limit_mb`).
+- Long benchmark runs: the user must be on AC power with an idle machine.
+- Git commits and pushes: the user commits; suggest a short commit message.
+
+## Decisions already made (2026-12-01)
+- Model family: **Qwen2.5-Instruct** (0.5B, 1.5B, 3B, 7B, 14B). Not Qwen3, because its thinking mode confounds timing and evaluation.
+- Primary runtime **MLX-LM**. Ollama is optional, used only for E9; the user deleted the pilot's Ollama models.
+- **Fine-tuning/LoRA is out of scope** (the user does it in another project). E8 and M7 are unused IDs.
+- **E10 (constrained vs prompt-only JSON decoding)** is included, in module M4.
+- Quantized variants are converted locally with `mlx_lm.convert` from the same bf16 weights (group size 64).
+- Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub during M0. The local copy was deleted.
+
+## Current status
+- Scaffold done (repo layout, `configs/models.yaml`, `lab info`, 3 structure tests).
+- **Next: M0 (Foundation).** Waiting on the user's go-ahead for:
+  1. creating `.venv` (Python 3.11) and `pip install -e ".[dev,eval]"`, which installs mlx and mlx-lm;
+  2. downloading stage-A models (~7 GB): `mlx-community/Qwen2.5-{0.5B,1.5B,3B,7B}-Instruct-4bit`.
+
+  Then pin `mlx-lm` in `pyproject.toml`.
+
+Update this "Current status" section at the end of every module.
+
+## Commands
+```bash
+source .venv/bin/activate
+pytest            # offline tests (FakeRuntime; no models needed)
+lab info
+```

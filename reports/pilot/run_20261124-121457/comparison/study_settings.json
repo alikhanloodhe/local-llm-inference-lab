@@ -1,0 +1,10 @@
+{
+  "models": [
+    "llama3.2:3b",
+    "mistral:7b",
+    "qwen2.5:7b"
+  ],
+  "repeats": 3,
+  "temperature": 0.2,
+  "extraction_runs": 3
+}

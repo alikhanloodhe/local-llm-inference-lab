@@ -1,0 +1,13 @@
+metric,model_a,model_b,mean_diff_a_minus_b,ci_low,ci_high,n_units,a_better,b_better,ties,distinguishable
+tokens_per_second,llama3.2:3b,mistral:7b,54.706,48.3313,62.0474,30,30,0,0,True
+tokens_per_second,llama3.2:3b,qwen2.5:7b,51.2295,46.8758,56.3183,30,30,0,0,True
+tokens_per_second,mistral:7b,qwen2.5:7b,-3.4765,-6.5204,-0.9666,30,11,19,0,True
+time_to_first_token_s,llama3.2:3b,mistral:7b,0.0378,0.0279,0.047,30,27,3,0,True
+time_to_first_token_s,llama3.2:3b,qwen2.5:7b,-0.0501,-0.0568,-0.0441,30,0,30,0,True
+time_to_first_token_s,mistral:7b,qwen2.5:7b,-0.0879,-0.093,-0.0822,30,0,30,0,True
+overall_score,llama3.2:3b,mistral:7b,0.0991,0.013,0.1972,30,8,3,19,True
+overall_score,llama3.2:3b,qwen2.5:7b,0.0102,-0.0463,0.062,30,6,3,21,False
+overall_score,mistral:7b,qwen2.5:7b,-0.0889,-0.1944,0.0056,30,5,8,17,False
+correctness_rate,llama3.2:3b,mistral:7b,0.1373,-0.0392,0.3333,17,4,1,12,False
+correctness_rate,llama3.2:3b,qwen2.5:7b,-0.0588,-0.1765,0.0,17,0,1,16,False
+correctness_rate,mistral:7b,qwen2.5:7b,-0.1961,-0.3725,-0.0588,17,0,5,12,True

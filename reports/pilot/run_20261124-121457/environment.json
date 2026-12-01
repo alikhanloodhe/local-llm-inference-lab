@@ -1,0 +1,68 @@
+{
+  "captured_at": "2026-11-24T12:14:57",
+  "command": "run_all.py --skip-quantization",
+  "python": "3.11.15",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_brand": "Apple M4 Pro",
+  "hardware_model": "Mac16,7",
+  "cpu_physical_cores": 14,
+  "cpu_logical_cores": 14,
+  "total_memory_gib": 24.0,
+  "on_ac_power": false,
+  "ollama_version": "0.30.11",
+  "generation_config": {
+    "num_ctx": 4096,
+    "num_predict": 1024,
+    "seed": 1234,
+    "keep_alive": "15m"
+  },
+  "models": [
+    {
+      "model_name": "llama3.2:3b",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "3.2B",
+      "quantization_level": "Q4_K_M",
+      "format": "gguf",
+      "gguf_architecture": "llama",
+      "parameter_count": 3212749888,
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "size_bytes": 2019393189,
+      "size_gb": 2.02
+    },
+    {
+      "model_name": "mistral:7b",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "7.2B",
+      "quantization_level": "Q4_K_M",
+      "format": "gguf",
+      "gguf_architecture": "llama",
+      "parameter_count": 7248023552,
+      "digest": "6577803aa9a036369e481d648a2baebb381ebc6e897f2bb9a766a2aa7bfbc1cf",
+      "size_bytes": 4372824384,
+      "size_gb": 4.37
+    },
+    {
+      "model_name": "qwen2.5:7b",
+      "family": "qwen2",
+      "families": [
+        "qwen2"
+      ],
+      "parameter_size": "7.6B",
+      "quantization_level": "Q4_K_M",
+      "format": "gguf",
+      "gguf_architecture": "qwen2",
+      "parameter_count": 7615616512,
+      "digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "size_bytes": 4683087332,
+      "size_gb": 4.68
+    }
+  ],
+  "code_execution_enabled": true
+}

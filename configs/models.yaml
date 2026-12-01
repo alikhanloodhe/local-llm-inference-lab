@@ -1,0 +1,58 @@
+# Model registry. Weights are never committed; this file pins what to download.
+# Revisions are the Hugging Face commit SHAs observed on 2026-12-01 (prefix); the full SHA
+# is resolved and recorded in environment.json at download time.
+# Architecture facts (layers, KV heads, ...) are read from each model's config.json at runtime,
+# not duplicated here.
+
+family: Qwen2.5-Instruct
+
+models:
+  # Stage A: needed from M0 (scaling ladder, sampling, smoke tests)
+  - id: qwen0.5b-q4
+    repo: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+    revision: a5339a4131
+    params_b: 0.5
+    quant: {bits: 4, group_size: 64}
+    stage: A
+  - id: qwen1.5b-q4
+    repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+    revision: 8b403126fc
+    params_b: 1.5
+    quant: {bits: 4, group_size: 64}
+    stage: A
+  - id: qwen3b-q4
+    repo: mlx-community/Qwen2.5-3B-Instruct-4bit
+    revision: 4f83f8f146
+    params_b: 3.1
+    quant: {bits: 4, group_size: 64}
+    stage: A
+  - id: qwen7b-q4
+    repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+    revision: c26a38f6a3
+    params_b: 7.6
+    quant: {bits: 4, group_size: 64}
+    stage: A
+
+  # Stage B: needed from M3 (top of scaling ladder, quantization baselines)
+  - id: qwen14b-q4
+    repo: mlx-community/Qwen2.5-14B-Instruct-4bit
+    revision: dad510143a
+    params_b: 14.7
+    quant: {bits: 4, group_size: 64}
+    stage: B
+  - id: qwen7b-bf16
+    repo: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c
+    params_b: 7.6
+    quant: bf16
+    stage: B
+  - id: qwen3b-bf16
+    repo: Qwen/Qwen2.5-3B-Instruct
+    revision: aa8e725379
+    params_b: 3.1
+    quant: bf16
+    stage: B
+
+# Derived locally in M3 with mlx_lm.convert (group size 64) from the bf16 checkpoints above:
+#   qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3  -> models/qwen2.5-7b-q{8,6,4,3}
+#   qwen3b-q8, qwen3b-q4-local                        -> models/qwen2.5-3b-q{8,4}

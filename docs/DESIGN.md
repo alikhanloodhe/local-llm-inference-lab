@@ -1,0 +1,577 @@
+# Open LLM Systems Lab: Design Document
+
+**Status:** v1.2 (agreed design, build not started; fine-tuning removed, E10 added, Ollama optional) · **Date:** 2026-12-01
+**Hardware:** MacBook Pro, Apple M4 Pro (14-core CPU, 20-core GPU), 24 GB unified memory, macOS
+**How to use this document:** it is the single source of truth for scope, methodology and build order.
+Each build module (§11) is implemented and reviewed one at a time. When a decision changes, update this file first.
+
+---
+
+## 1. Objective
+
+### 1.1 What the project demonstrates
+
+| # | Competency | Demonstrated by |
+|---|---|---|
+| 1 | **Theoretical understanding.** How LLMs generate text: decoding, softmax/temperature, quantization, prefill vs decode, KV cache | Every experiment starts from a *first-principles prediction* derived from the model's architecture and the hardware's limits |
+| 2 | **Practical understanding.** Running, benchmarking, evaluating and optimizing open-weight LLMs locally | A runtime-agnostic benchmark and evaluation framework on MLX-LM, quantizing models yourself |
+| 3 | **Research understanding.** Forming hypotheses, running controlled experiments, analyzing, stating limitations, defending conclusions | Pre-registered hypotheses, one variable changed at a time, repeated measurements, CIs, held-out test set, a paper-style report |
+
+### 1.2 Central research question
+
+> **How do model size, quantization, decoding strategy and context length influence the quality, speed and memory consumption of locally deployed LLMs, and can first-principles models of transformer inference predict those effects?**
+
+Final applied question that ties the study together:
+
+> *Which model configuration gives the best accuracy under a defined latency and memory budget?* (answered with a quality-vs-cost Pareto frontier)
+
+### 1.3 What this project is not
+
+- Not a chatbot, and not a "which model is fastest" leaderboard.
+- The goal is to explain **why** a configuration behaves as it does, and to show where the explanation holds and where it breaks.
+
+---
+
+## 2. Research method: prediction first
+
+Every experiment follows the same loop. This loop is what makes the results defensible.
+
+```
+1. Question       e.g. "Why does a smaller model decode faster?"
+2. Mechanism      decode is matrix-vector work; every weight is read once per token → memory-bandwidth bound
+3. Prediction     decode tok/s ≈ k · bandwidth / bytes_read_per_token   (computed from config.json + calibrated hardware constants)
+4. Controlled run change ONE variable, fix everything else, repeat, warm up
+5. Compare        predicted vs measured, with 95% CI; state supported / not supported
+6. Explain gaps   e.g. tiny models fall below the line → fixed per-token overhead dominates
+```
+
+- **Predictions are computed by code**, not hardcoded. Inputs are each model's `config.json` (layers, KV heads, head dim, vocab, tied embeddings) and its weight file sizes, plus hardware constants measured in E0.
+- **Hypotheses are written down before the run** (in the experiment config and in §8 below). A hypothesis that fails is reported as failed, together with the reason.
+
+---
+
+## 3. Hardware and first-principles constants
+
+| Constant | Spec value | How it is used | Measured in |
+|---|---|---|---|
+| Memory bandwidth | 273 GB/s (M4 Pro spec) | Decode ceiling = BW / bytes read per token | E0 (MLX copy/reduce microbenchmark) |
+| GPU matmul throughput | to be measured | Prefill ceiling ≈ FLOPs / (2N + attention) | E0 (MLX bf16 matmul microbenchmark) |
+| Per-token fixed overhead | to be measured | Explains why tiny models miss the bandwidth line | E0 (0.5B model, very short outputs) |
+| GPU wired-memory limit | ~75% of 24 GB by default | Decides whether 7B bf16 (15.2 GB) can run | E0 (inspect `iogpu.wired_limit_mb`) |
+
+**Pilot evidence (Ollama, Nov 2026):** the bandwidth model already explains decode speed. Measured speeds were 80–99% of 273 GB/s ÷ model size for llama3.2:3b (109 tok/s), mistral:7b (54) and qwen2.5:7b (57.5). See §14.
+
+---
+
+## 4. Models
+
+### 4.1 Choice: the Qwen2.5-Instruct family
+
+**Why one family:** scaling claims are only clean when the tokenizer, training recipe and chat template are held constant. The pilot showed that comparing models across families confounds size with training quality (Mistral 7B scored below Llama 3B).
+
+**Why Qwen2.5 specifically:**
+- It ships five sizes (0.5B to 14B) that fit in 24 GB at 4-bit.
+- Every size has an official bf16 checkpoint, so quantization can be done locally under full control.
+- It has a 32k context window and uses grouped-query attention (GQA) with **different KV-head counts across sizes**, which gives the KV-cache experiments real contrast.
+- It is well supported in MLX.
+- Qwen3 was considered and rejected as the primary family: its thinking mode adds a confound to timing and evaluation. See §13.
+
+### 4.2 Architecture facts (verified from `config.json`, 2026-12-01)
+
+| Model | Layers | Q heads | KV heads | Hidden | Head dim | Tied embed. | KV cache / token (bf16) | KV at 8k ctx |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-0.5B-Instruct | 24 | 14 | 2 | 896 | 64 | yes | 12 KB | 96 MiB |
+| Qwen2.5-1.5B-Instruct | 28 | 12 | 2 | 1536 | 128 | yes | 28 KB | 224 MiB |
+| Qwen2.5-3B-Instruct | 36 | 16 | 2 | 2048 | 128 | yes | 36 KB | 288 MiB |
+| Qwen2.5-7B-Instruct | 28 | 28 | 4 | 3584 | 128 | no | 56 KB | 448 MiB |
+| Qwen2.5-14B-Instruct | 48 | 40 | 8 | 5120 | 128 | no | 192 KB | 1.5 GiB |
+
+KV bytes per token = 2 (K and V) × layers × KV heads × head dim × 2 bytes (bf16).
+Note that 14B stores **3.4× more KV per token than 7B**, because it has 8 KV heads where 7B has 4. That is a sharp, testable prediction (E5/E6).
+
+### 4.3 Model inventory and download stages
+
+Sizes were verified on Hugging Face on 2026-12-01. Models are downloaded **in stages, only when the module that needs them starts**.
+
+| Stage | Needed by | Repo | Size | Purpose |
+|---|---|---|---|---|
+| **A** | M0–M2 | `mlx-community/Qwen2.5-0.5B-Instruct-4bit` | 0.28 GB | Smoke tests, overhead floor, scaling ladder |
+| **A** | M0–M2 | `mlx-community/Qwen2.5-1.5B-Instruct-4bit` | 0.87 GB | Scaling ladder, sampling (low-confidence contrast) |
+| **A** | M0–M2 | `mlx-community/Qwen2.5-3B-Instruct-4bit` | 1.74 GB | Scaling ladder, context experiments |
+| **A** | M0–M2 | `mlx-community/Qwen2.5-7B-Instruct-4bit` | 4.28 GB | Scaling ladder, main workhorse |
+| **B** | M3 | `mlx-community/Qwen2.5-14B-Instruct-4bit` | 8.31 GB | Top of scaling ladder |
+| **B** | M3 | `Qwen/Qwen2.5-7B-Instruct` (bf16) | 15.23 GB | Quantization baseline; converted locally to 8/6/4/3-bit |
+| **B** | M3 | `Qwen/Qwen2.5-3B-Instruct` (bf16) | 6.17 GB | Full quantization ladder that fits comfortably in memory |
+| (optional) | E9 only | Ollama `qwen2.5:7b` | 4.7 GB | Runtime comparison. The pilot's Ollama models are being deleted (2026-12-01); re-pull this one only if E9 is run |
+
+Locally converted models are written by `mlx_lm.convert`, with group size 64 for every bit width:
+
+| Derived model | Approx. size | Bits/weight incl. scales |
+|---|---|---|
+| Qwen2.5-7B 8-bit | ~8.1 GB | 8.5 |
+| Qwen2.5-7B 6-bit | ~6.2 GB | 6.5 |
+| Qwen2.5-7B 4-bit | ~4.3 GB | 4.5 |
+| Qwen2.5-7B 3-bit | ~3.3 GB | 3.5 |
+| Qwen2.5-3B 8/4-bit | ~3.3 / 1.7 GB | 8.5 / 4.5 |
+
+**Disk budget:** about 60 GB in total (131 GB free).
+**Licences:** Apache-2.0 for every size except 3B, which uses the Qwen Research licence (non-commercial; fine for this study).
+
+**Why convert locally instead of downloading pre-quantized variants:** every precision then comes from the *same* bf16 weights with the *same* tool and group size. Only the bit width varies. This is the control the v1 pilot lacked.
+
+---
+
+## 5. System architecture
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Interfaces:  CLI (`lab …`)  ·  Streamlit dashboard  ·  FastAPI│
+└───────────────────────────────┬──────────────────────────────┘
+┌───────────────────────────────▼──────────────────────────────┐
+│ Experiment Manager: YAML config → validated (pydantic) →     │
+│ expanded grid → schedule (randomized blocks) → preflight     │
+└──────────┬──────────────────────────────┬────────────────────┘
+┌──────────▼───────────┐       ┌──────────▼────────────────────┐
+│ Benchmark Engine     │       │ Evaluation Engine             │
+│ TTFT, prefill/decode │       │ per-task evaluators, dataset  │
+│ throughput, memory,  │       │ manifests, dev/test split,    │
+│ load, concurrency    │       │ human-rating subset           │
+└──────────┬───────────┘       └──────────┬────────────────────┘
+┌──────────▼──────────────────────────────▼────────────────────┐
+│ Runtime adapters (one interface, capability flags)           │
+│   MLXRuntime (primary)          OllamaRuntime (optional, E9)  │
+└───────────────────────────────┬──────────────────────────────┘
+┌───────────────────────────────▼──────────────────────────────┐
+│ Storage: results/runs/<run_id>/{config.yaml, environment.json,│
+│   records.jsonl, summary.json}  →  indexed into results/lab.db│
+└──────────────────────────────────────────────────────────────┘
+                  Analysis & reporting (predicted vs measured, CIs, Pareto)
+```
+
+### 5.1 Key design decisions
+
+1. **Experiment config is independent of runtime.** The same YAML runs on MLX or Ollama. Experiments ask the runtime for capabilities (`logprobs`, `prompt_cache`, `kv_quant`, `concurrent`) and skip or fail clearly when one is missing.
+2. **JSONL is the source of truth, SQLite is a rebuildable index.** Raw records are append-only and never edited. `lab db rebuild` regenerates `lab.db`, and every report and chart is generated from stored data (`lab report <run>`).
+3. **Every record is self-describing:** run id, config hash, model repo plus revision (commit sha), quantization, runtime version, seed, raw prompt and raw output.
+4. **Predictions live next to measurements.** `src/analysis/predictions.py` computes the expected value from config plus hardware constants, and reports show both side by side.
+
+### 5.2 Runtime interface
+
+```python
+class Runtime(Protocol):
+    name: str
+    capabilities: set[str]            # {"logprobs", "prompt_cache", "kv_quant", "concurrent"}
+    def load(self, model: ModelSpec) -> LoadInfo: ...          # load time, resident memory
+    def generate(self, req: GenerationRequest) -> GenerationResult: ...
+    #   streams internally; records t_request, t_first_token, t_last_token,
+    #   prompt_tokens, output_tokens, prefill_tps, decode_tps, peak_memory,
+    #   finish_reason, text, optional per-step top-k logprobs
+    def unload(self) -> None: ...
+    def environment(self) -> dict: ...                          # versions, model digests/revisions
+```
+
+MLX implementation notes (to be checked against the pinned `mlx-lm` version in M0):
+- generation uses `mlx_lm.stream_generate`;
+- sampling uses `make_sampler(temp, top_p, top_k, min_p)`;
+- peak memory comes from `mx.get_peak_memory()`, reset before each request;
+- KV-cache options are `kv_bits`, `kv_group_size` and `max_kv_size`;
+- prompt caching uses `make_prompt_cache`;
+- logprobs are the full next-token distribution, which enables the entropy and nucleus-size measurements (E3/E4).
+
+### 5.3 Configuration schema (example)
+
+```yaml
+experiment: e2_quantization
+hypotheses: [H2.1, H2.2, H2.3, H2.4, H2.5]
+runtime: mlx
+models:
+  - {id: qwen7b-bf16, repo: Qwen/Qwen2.5-7B-Instruct, revision: a09a35458c, quant: bf16}
+  - {id: qwen7b-q8,   path: models/qwen2.5-7b-q8,  quant: {bits: 8, group_size: 64}}
+  - {id: qwen7b-q4,   path: models/qwen2.5-7b-q4,  quant: {bits: 4, group_size: 64}}
+generation:
+  temperature: 0.0          # greedy for quality runs
+  top_p: 1.0
+  top_k: 0
+  max_tokens: 512
+  seed: 1234
+  system_prompt: "You are a helpful assistant."   # explicit, identical for all models
+dataset: {manifest: datasets/manifests/core_v1.json, split: test}
+benchmark:
+  warmup_runs: 2
+  repetitions: 3            # timing repeats; greedy quality is deterministic
+  order: randomized_blocks
+  stream: true
+preflight: {require_ac_power: true, max_background_cpu: 20}
+```
+
+### 5.4 Metric definitions
+
+| Metric | Definition | Reported as |
+|---|---|---|
+| Load time | Wall clock to load weights onto the GPU (cold) | median |
+| TTFT | Client wall clock from request to first generated token, **warm** model | median, p95 |
+| Prefill throughput | prompt_tokens / prefill time | median |
+| Decode throughput | (output_tokens − 1) / (t_last − t_first) | median, 95% CI |
+| End-to-end latency | request → last token; always shown with output length | median, p95 |
+| Peak memory | `mx.get_peak_memory()` per request + process RSS | max |
+| Request throughput | completed requests / wall time (concurrency runs) | mean |
+| Chars/sec | decode tok/s × chars per token (only for cross-tokenizer comparisons) | median |
+
+Cold and warm requests are stored separately (`cold_load` flag), and a load is never counted in TTFT.
+
+---
+
+## 6. Evaluation dataset and metrics
+
+### 6.1 Core dataset (`core_v1`, 200 items)
+
+| Category | n | Source (licence) | Metric |
+|---|---|---|---|
+| Mathematical reasoning | 30 | GSM8K test (MIT) | Final-answer accuracy (numeric match) |
+| Question answering (closed-book) | 40 | TriviaQA rc.nocontext validation (Apache-2.0) | Exact match / token F1 against alias list |
+| Structured extraction | 40 | **Synthetic generator** (own; known ground truth) | Schema validity, field-level P / R / F1 |
+| Summarization | 30 | CNN/DailyMail 3.0.0 test (Apache-2.0) | ROUGE-L + blind human rating on a subset |
+| Grounded answering / abstention | 30 | SQuAD v2 dev, 15 answerable + 15 unanswerable (CC BY-SA 4.0) | EM/F1 when answerable; abstention precision/recall; **hallucination rate** = answered an unanswerable question |
+| Instruction following | 30 | IFEval subset (Apache-2.0) | Verifiable constraint pass rate (reuses existing `checks.py`) |
+
+- **Split:** stratified, seeded. 50 items go to `dev` (prompt tuning allowed) and 150 to `test` (held out; touched only by final runs). The manifest stores item hashes, so silently editing an item is detectable.
+- **Scaling up:** the sources are large, so any experiment that needs tighter CIs can draw more items (e.g. 200 GSM8K items for quantization sensitivity) through a separate manifest.
+- **Synthetic extraction generator:** it builds records (invoice, meeting, task, shipping notice) from *templates* with random field values. The labels are therefore exact, and templates can be held out.
+- **Human evaluation:** 10 summaries per configuration are rated 1–5 for faithfulness, coverage and fluency in a blind, shuffled Streamlit rating page. The report includes the correlation between ROUGE-L and the human ratings.
+- **LLM judge (optional, never alone):** a judge is used only if its agreement with the human ratings is measured and reported. If one is used, it must not be from the Qwen family (self-preference bias).
+
+### 6.2 Evaluators (one module each)
+
+`exact_match.py`, `f1.py`, `numeric.py`, `json_schema.py`, `extraction.py` (field P/R/F1), `rouge.py`, `abstention.py`, `instructions.py` (constraint checks), `perplexity.py`. The last one is used **only within one model family and tokenizer**, e.g. comparing quantization levels of the same model.
+
+### 6.3 Statistics
+
+- **Unit of analysis:** the prompt. Repeated runs are averaged within a prompt, and 95% bootstrap CIs resample prompts.
+- **Model-vs-model differences:** paired over the same prompts. A difference is reported as real only if its CI excludes 0.
+- **Timing:** median and p95, never the mean alone. Sample sizes are printed next to every number.
+
+---
+
+## 7. Methodology rules (non-negotiable)
+
+1. **Same inputs.** Same prompts, same explicit system prompt, the family's own chat template, and the same `max_tokens`. Input token counts are logged so template differences are visible.
+2. **Cold vs warm.** Every block runs an untimed warm-up and records load time separately.
+3. **Randomized blocks.** Model and configuration order is shuffled per repetition, and each block runs in isolation (other models unloaded).
+4. **Change one variable at a time.** Each experiment declares its independent variable and lists what is held fixed.
+5. **Repeat.** At least 3 timing repetitions. Stochastic decoding uses at least 5 seeds per item, with seeds recorded.
+6. **Environment capture.** Hardware, macOS, Python, MLX / mlx-lm / Ollama versions, model revisions, power state and thermal state.
+7. **Preflight.** A run refuses to start on battery (the pilot run was on battery, which invalidates its timings), and it warns on high background CPU.
+8. **Raw outputs are saved forever.** Every metric can be recomputed (`lab rescore`).
+9. **Quality runs are greedy (T=0)** unless the experiment is about sampling.
+10. **Limitations section in every report.**
+
+---
+
+## 8. Experiments
+
+Each experiment lists: question → hypotheses with predictions → design → outputs → the interview question it lets you answer *with your own data*.
+
+### E0: Hardware calibration (prerequisite)
+- **Measure:**
+  - achievable memory bandwidth (large-array reduce/copy);
+  - bf16 matmul TFLOPS;
+  - per-token fixed overhead (decode time of the 0.5B model);
+  - GPU wired-memory limit.
+- **Output:** `results/hardware_constants.json`, used by all predictions. **Supports:** every quantitative prediction below.
+
+### E1: Model scaling
+- **IV:** size {0.5B, 1.5B, 3B, 7B, 14B}, all MLX 4-bit (group 64). **Fixed:** family, prompts, greedy, `max_tokens`.
+- **H1.1 Decode speed ∝ 1/bytes.** Decode tok/s ≈ k · BW / bytes_read_per_token. bytes_read_per_token is the weights minus the input-embedding table for untied models, since only one row of it is read per token.
+
+  | Size | Predicted ceiling (BW = 273 GB/s) |
+  |---|---|
+  | 0.5B | ~975 tok/s |
+  | 1.5B | ~314 tok/s |
+  | 3B | ~157 tok/s |
+  | 7B | ~69 tok/s |
+  | 14B | ~35 tok/s |
+
+  Expected k ≈ 0.8–0.9. **Prediction of failure:** 0.5B (and possibly 1.5B) falls well below its line, because fixed per-token overhead dominates once the weights are tiny.
+- **H1.2 Prefill is compute-bound.** Prefill tok/s scales ≈ 1/N, and prefill throughput is ≥10× decode throughput at every size.
+- **H1.3 Accuracy rises with size, with diminishing returns.** Closed-book QA (knowledge) is the most size-sensitive category. Extraction and instruction following saturate early. Diminishing returns are quantified as accuracy gained per extra GB and per extra ms/token.
+- **H1.4 Memory ≈ weights + KV(num_ctx) + buffers.** Measured resident memory is within 10% of the prediction.
+- **Answers:** *"How would you decide whether a larger model is worth its inference cost?"*
+
+### E2: Quantization
+- **IV:** precision {bf16, 8, 6, 4, 3-bit} of Qwen2.5-7B (all converted locally from the same bf16 weights), plus {bf16, 8, 4} of 3B. **Fixed:** everything else.
+- **Outputs:** disk size, peak memory, decode tok/s, prefill tok/s, accuracy per category, WikiText-2 perplexity (valid here: same tokenizer), and **greedy agreement with the bf16 reference** (share of items whose output is identical, plus the token position of first divergence).
+- **H2.1 Memory.** Memory saved ≈ N × (16 − bits_eff)/8. 7B: bf16 ~15.2 GB → 4-bit ~4.3 GB (−72%).
+- **H2.2 Decode speed.** Decode speeds up ≈ in proportion to bytes: predicted ~19 / 36 / 47 / 69 / 89 tok/s for bf16 / 8 / 6 / 4 / 3-bit.
+- **H2.3 Quantization does not speed up prefill.** Prefill is compute-bound, and dequantization adds work, so 4-bit prefill is ≤ bf16 prefill throughput. *This is the measured answer to "does 4-bit necessarily make inference faster?"*
+- **H2.4 Quality loss.** 8-bit ≈ lossless, 4-bit small loss, 3-bit clear loss. Math (long reasoning chains where errors compound) is the most sensitive category; classification and extraction are the least.
+- **H2.5 A bigger model at low precision beats a smaller one at high precision.** 7B-4bit (4.3 GB) outperforms 3B-bf16 (6.2 GB) while using less memory.
+- **Headline chart:** quality vs memory, all configurations from E1 and E2, with the Pareto frontier.
+- **Answers:** *"What is quantization and why does it save memory?"*, *"Why might 4-bit not be faster?"*, *"Which tasks are most sensitive?"*
+
+### E3: Temperature
+- **IV:** T ∈ {0, 0.3, 0.7, 1.0, 1.3}, with top-p = 1.0 and top-k off, to isolate temperature. **Models:** 1.5B and 7B (low- vs high-confidence contrast). 5 seeds per item.
+- **Items:** math 30, QA 40 and extraction 40 (correctness and diversity), plus 20 open-ended creative prompts (diversity only).
+- **Outputs:**
+  - accuracy (mean, majority vote over 5 samples);
+  - diversity (distinct outputs, distinct-n, pairwise normalized edit distance, first divergence position);
+  - **next-token entropy measured from logprobs**;
+  - share of item pairs whose texts differ but are both correct.
+- **H3.1** At T=0, outputs are identical across seeds (greedy involves no sampling). *Pilot already confirmed this: 100% fully consistent.*
+- **H3.2** Entropy and diversity increase monotonically with T, because softmax(z/T) flattens.
+- **H3.3** Accuracy is flat for small T, then declines. The decline is steeper for 1.5B than 7B: larger models have more peaked distributions, so flattening changes the arg-max less. *Pilot hint: at T=0.7, Qwen-7B stayed 90% consistent and Llama-3B 0%.*
+- **H3.4** At T=0.7, wording varies while correctness is preserved on most items. This answers "can a model give different answers with comparable correctness?"
+- **H3.5** A majority vote over 5 samples at T=0.7 is ≥ greedy accuracy on math (self-consistency).
+- **Mechanism figure:** for a fixed prefix, plot the actual next-token distribution at each T. This shows the flattening directly from the model's logits.
+- **Answers:** *"Why does temperature change the distribution but not the weights?"*
+
+### E4: Top-p and top-k
+- **IV grid:** T ∈ {0.7, 1.0, 1.3} × top-p ∈ {0.5, 0.9, 1.0} × top-k ∈ {off, 10, 40}, on the 7B model. 5 seeds per item.
+- **Outputs:** accuracy, diversity, and **nucleus size per step** (tokens kept), computed from logprobs.
+- **H4.1** Top-p adapts the candidate set to the model's confidence: about 1 token when confident, many when uncertain. Top-k keeps a fixed number regardless.
+- **H4.2** Low top-p cancels high temperature: T=1.3 with p=0.5 is about as accurate as T=0.7 with p=1.0.
+- **H4.3** Raising T enlarges the nucleus at fixed p. This assumes temperature is applied before top-p filtering, so the order in the pinned mlx-lm sampler must be verified in M4 and documented.
+- **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*
+
+### E5: Context length, prefill vs decode, prompt caching
+- **IV:** input length L ∈ {128, 512, 1k, 2k, 4k, 8k, 16k} tokens. **Models:** 3B, 7B, 14B (4-bit).
+- **Outputs:** TTFT, prefill tok/s, decode tok/s *at that context*, peak memory.
+- **H5.1** TTFT ≈ a + L / prefill_rate. It becomes mildly superlinear at large L, because attention FLOPs grow with L. Predicted attention share at 8k for 7B is ~10–20% of prefill FLOPs.
+- **H5.2** Prefill throughput ≫ decode throughput: matrix-matrix work is compute-bound, matrix-vector work is bandwidth-bound.
+- **H5.3** Decode tok/s falls with L, because each new token also reads the KV cache. Predicted slowdown at 8k:
+  - 7B ≈ +448 MiB per token on top of ~4 GB of weights, about 10%;
+  - 14B ≈ +1.5 GiB on top of ~7.9 GB, about 16%.
+- **H5.4** Memory grows linearly with L, with slope = KV bytes per token (§4.2). 14B's slope is ~3.4× that of 7B.
+- **Needle in a haystack:** a random code is placed at depth {0, 25, 50, 75, 100%} × L. **H5.5** Retrieval is worst in the middle ("lost in the middle"), and worse for smaller models and longer L.
+- **Prompt caching:** one long document with 5 different questions, run with and without a reused prompt cache. **H5.6** Follow-up TTFT drops to ≈ the prefill time of the question alone, so speedup ≈ (L + q)/q.
+- **Answers:** *"What happens during prefill and decode?"*, *"Why does a longer prompt increase latency?"*, *"Why does the KV cache exist and how does it grow?"*, *"Can prompt caching reduce repeated computation?"*
+
+### E6: KV-cache settings
+- **IV:**
+  - KV precision ∈ {bf16, 8-bit, 4-bit} (`kv_bits`);
+  - a rotating window (`max_kv_size`) vs unbounded.
+- **Setup:** 7B, L ∈ {4k, 8k, 16k}.
+- **Outputs:** peak memory, TTFT, decode tok/s, needle accuracy, task accuracy.
+- **H6.1** KV memory scales with bits (8-bit ≈ ½ and 4-bit ≈ ¼ of bf16, plus scale overhead). 8-bit is near-lossless; 4-bit loses some needle accuracy.
+- **H6.2** Quantized KV slightly slows decode at short L (dequantization cost) but speeds it up at long L, where KV reads dominate. There is a crossover length, and the experiment estimates it.
+- **H6.3** With a rotating window, memory is capped, and needle accuracy drops to ~0 for facts outside the window. This is a direct demonstration of what the KV cache holds.
+- **Answers:** *"What's the trade-off between KV memory and quantization?"*
+
+### E7: Concurrency and serving
+- **IV:** simultaneous requests ∈ {1, 2, 4, 8}.
+- **Server:** `mlx_lm.server` (7B 4-bit) under a load generator. If E9 is run, Ollama `qwen2.5:7b` is added with `OLLAMA_NUM_PARALLEL` matched to the concurrency level.
+- **Outputs:** aggregate tok/s, requests/s, per-request TTFT and latency (median, p95).
+- **H7.1** If the server batches, aggregate throughput rises sublinearly with batch size, because decode is bandwidth-bound and one pass over the weights serves B tokens. Per-request latency rises only modestly.
+- **H7.2** If the server only queues, throughput stays flat and p95 latency grows ∝ concurrency.
+- **Which behaviour each server exhibits is itself a result.**
+- **Answers:** *"Does a model that generates faster also respond faster?"*, *"How does concurrency affect throughput and latency?"*
+
+### E8: LoRA fine-tuning (out of scope)
+Removed 2026-12-01. Fine-tuning is demonstrated in a separate project. The ID E8 is kept unused so the other experiment numbers stay stable.
+
+### E9: Runtime comparison (optional)
+- **Comparison:** the same base weights, Qwen2.5-7B, run as MLX 4-bit vs Ollama/llama.cpp Q4_K_M.
+- **Confound (stated explicitly):** the two runtimes use different quantization formats.
+- **Outputs:** decode, prefill, TTFT, memory, accuracy.
+- **Requires:** re-pulling Ollama `qwen2.5:7b` (4.7 GB).
+
+### E10: Structured output (constrained vs prompt-only decoding)
+- **Question:** does forcing valid JSON during decoding improve results, or only the format? Does it cost anything?
+- **Mechanism:** constrained decoding masks every token that would break the schema, by setting its logit to −∞ *before* softmax/sampling. The model can then only choose among tokens that keep the output valid. This guarantees **syntax** and adds no **knowledge**.
+- **IV:**
+  - decoding mode ∈ {prompt-only, constrained};
+  - model size ∈ {0.5B, 1.5B, 3B, 7B} (4-bit).
+- **Fixed:** greedy, plus T=0.7 as a secondary check.
+- **Items:**
+  - the 40 synthetic extraction items;
+  - the 30 GSM8K items, asked either as free text or as JSON `{"reasoning": ..., "answer": ...}`, and as JSON `{"answer": ...}` with no reasoning field.
+- **Outputs:**
+  - strict and lenient validity (lenient means parseable after stripping code fences or prose);
+  - field P/R/F1;
+  - math accuracy;
+  - decode tok/s (constraint overhead).
+- **H10.1** Constrained mode gives 100% validity at every size, by construction. This is the control that confirms the mask works.
+- **H10.2** Constraints help small models most. Their prompt-only failures are mostly *format* failures, so the accuracy gain from constraining shrinks as size grows. *Pilot hint: no change for Qwen-7B (90% / 90%); Llama-3B emitted correct JSON wrapped in code fences.*
+- **H10.3** On fields where the model is wrong, constraining doesn't fix the content: semantic accuracy computed over lenient-valid outputs is the same in both modes.
+- **H10.4 Format tax:** forcing an answer-only JSON format lowers math accuracy compared with free text, because it removes the tokens the model uses to reason step by step. A `reasoning` field placed before `answer` recovers most of the loss.
+- **H10.5** Constraint checking adds measurable per-token overhead, which matters most for the smallest model, where per-token time is smallest.
+- **Implementation:** MLX has no built-in grammar constraint. Use a JSON-schema logits processor for mlx-lm (Outlines' MLX backend or llguidance), chosen and version-pinned in M4. Ollama is no longer needed for this.
+- **Answers:** *"How does structured/constrained generation work, and what does it not fix?"*, *"Can output format affect reasoning quality?"*
+
+---
+
+## 9. Technology stack
+
+| Component | Choice | Notes |
+|---|---|---|
+| Primary runtime | MLX + MLX-LM (pinned version) | inference, `convert` (quantization), KV cache options, prompt cache, server |
+| Secondary runtime (optional) | Ollama | only for E9; adapter kept so the runtime-agnostic design is real |
+| Orchestration | Python 3.11, pydantic, PyYAML, argparse (CLI) | |
+| Storage | JSONL (truth) + SQLite (index) | stdlib `sqlite3` |
+| Datasets | Hugging Face `datasets` | manifests pin item ids and hashes |
+| Metrics | own evaluators; `rouge-score` | no hidden scoring |
+| Analysis | pandas, numpy, matplotlib/plotly | bootstrap code reused from the pilot |
+| Dashboard | Streamlit | read-only over `lab.db` + human-rating page |
+| API | FastAPI | thin wrapper: run experiment, query results |
+| Tests | pytest with a `FakeRuntime` | the whole pipeline runs offline in CI |
+
+---
+
+## 10. Repository structure
+
+```
+open-llm-systems-lab/            (~/Documents/Projects/open-llm-systems-lab; fresh repo)
+├── configs/
+│   ├── models.yaml              # model registry: repo, revision, quant, local path
+│   └── experiments/             # e0_calibration.yaml … e9_runtime.yaml, smoke.yaml
+├── datasets/
+│   ├── raw/                     # downloaded sources (git-ignored)
+│   ├── processed/               # normalized items (JSONL)
+│   ├── manifests/               # core_v1.json (ids, hashes, split)
+│   └── generators/              # synthetic extraction generator
+├── src/lab/
+│   ├── core/                    # config schema, environment capture, preflight, storage
+│   ├── runtimes/                # base.py, mlx_runtime.py, ollama_runtime.py, fake.py
+│   ├── benchmarking/            # latency.py, throughput.py, memory.py, concurrency.py, calibration.py
+│   ├── evaluation/              # evaluators (one file each) + runner
+│   ├── experiments/             # e1_scaling.py … e9_runtime.py
+│   ├── analysis/                # stats.py, predictions.py, pareto.py, report.py
+│   ├── api/                     # FastAPI app
+│   └── cli.py                   # `lab run|bench|eval|report|rescore|db`
+├── dashboard/                   # Streamlit pages
+├── models/                      # locally converted weights (git-ignored)
+├── results/                     # runs/ + lab.db (raw runs git-ignored; curated runs committed)
+├── reports/
+│   ├── paper/                   # technical report (paper structure)
+│   └── pilot/                   # Nov 2026 Ollama pilot run + summary; v1 archive stays in the old repo
+├── docs/DESIGN.md               # this file
+├── scripts/                     # one-off helpers (model download, conversion)
+├── tests/
+├── pyproject.toml
+└── README.md
+```
+
+### 10.1 Migration from the current code
+
+| Current | Becomes | Action |
+|---|---|---|
+| `app/stats.py` | `src/lab/analysis/stats.py` | port (bootstrap CIs, paired diffs) |
+| `app/checks.py` | `src/lab/evaluation/instructions.py` | port and extend for IFEval |
+| `app/extraction_eval.py` | `src/lab/evaluation/extraction.py` | port; add P/R/F1 and the synthetic generator |
+| `app/runtime.py` | `src/lab/core/environment.py`, `preflight.py` | port; add MLX versions, enforce AC power |
+| `app/ollama_client.py` | `src/lab/runtimes/ollama_runtime.py` | port behind the Runtime interface |
+| `app/main.py` | `src/lab/api/` | rewrite as a thin API over the lab |
+| `app/benchmark.py`, `studies.py`, `pipeline.py`, `reporting.py` | `benchmarking/`, `experiments/`, `analysis/report.py` | reuse ideas; rewrite on the new interfaces |
+| `reports/runs/20261124-121457` | `reports/pilot/run_20261124-121457/` | copied (done); summarized in `reports/pilot/README.md` |
+| `app/`, `run_*.py` | — | removed once ported (git history keeps them) |
+
+---
+
+## 11. Build plan (modules)
+
+Each module ends with a review: demo command, tests passing, and a short note of what was learned. Work on a module starts only when the previous one is accepted. M7 (LoRA) was dropped.
+
+**Time estimate (revised 2026-12-01).** The spec's figure of about 5 weeks at ~4 h/day assumed hand-written code. With Claude Code doing the implementation, writing code is not the bottleneck. These three things are:
+
+| Cost | Estimate | Notes |
+|---|---|---|
+| Implementation (M0–M8) | ~1–2 days of sessions in total | Modules are built one at a time; the user learns each module as it is implemented and reviewed |
+| Machine time for runs | ~25–40 h in total | E1/E2 ~1–2 h each; E3 ~4 h; E4 ~14 h as designed (grid or item set to be trimmed in M4); E5/E6 several hours; E7/E10 ~1–2 h each. Runs need AC power and an idle machine |
+| Validation | part of every module | Sanity-check measurements against physics, spot-check evaluators on real outputs, audit the dataset's gold answers |
+
+**Calendar time: about 1–2 weeks**, set mainly by overnight runs. Rhythm: build and review a module during the day, run it overnight, analyze the next morning.
+
+| Module | Scope | Deliverable / acceptance criteria | Models needed |
+|---|---|---|---|
+| **M0 Foundation** | Repo restructure, config schema, `Runtime` + `MLXRuntime` + `FakeRuntime`, storage (JSONL + SQLite), environment capture, preflight, E0 calibration | `lab run configs/experiments/smoke.yaml` on 0.5B writes `records.jsonl` + DB rows; `hardware_constants.json` produced; all tests pass offline | Stage A |
+| **M1 Benchmark engine** | TTFT, prefill/decode split, load time, peak memory, warm/cold, randomized blocks, median/p95, `predictions.py` | `lab bench` on the 4 Stage-A models; report shows predicted vs measured decode ceiling | Stage A |
+| **M2 Evaluation engine** | Dataset builders + synthetic generator, `core_v1` manifest with dev/test split, all evaluators (unit-tested), eval runner, CIs | `lab eval` of 7B-4bit on `dev`; per-category scores with CIs | Stage A |
+| **M3 Scaling + quantization** | E1, E2, local conversion script, perplexity, bf16-agreement metric, Pareto chart | E1 + E2 reports with hypotheses marked supported / not supported | Stage B |
+| **M4 Decoding** | Logprob capture, entropy, nucleus size, diversity metrics, JSON-schema logits processor, E3, E4, E10 | E3 + E4 + E10 reports with distribution-flattening figure | — |
+| **M5 Context + KV cache** | Long-context prompt builder, needle test, prompt-cache runs, KV quant / rotating window, E5, E6 | E5 + E6 reports; memory-vs-L slopes vs predicted KV bytes | — |
+| **M6 Serving** | Concurrency load generator, `mlx_lm.server` driver, E7; optional `OllamaRuntime` + E9 | E7 report with throughput / p95 vs concurrency | Ollama `qwen2.5:7b` only if E9 |
+| ~~M7 LoRA~~ | Out of scope; fine-tuning is covered in a separate project | — | — |
+| **M8 Publish** | Streamlit dashboard (5 pages + rating page), FastAPI, technical report, README, CV entry with real numbers | Dashboard runs locally from `lab.db`; paper in `reports/paper/` | — |
+
+---
+
+## 12. Dashboard and report
+
+**Dashboard pages:**
+1. Model comparison / scaling
+2. Quantization (quality vs memory, Pareto)
+3. Generation behaviour (distribution at each T and top-p, sample outputs)
+4. Context and memory (TTFT vs L, memory vs L, needle heatmap)
+5. Evaluation results (by category, with CIs)
+
+There is also a blind human-rating page.
+
+**Technical report:**
+1. Abstract
+2. Introduction and research questions
+3. Background (decoding, quantization, prefill/decode, KV cache)
+4. Experimental setup
+5. Methodology
+6. Results (predicted vs measured)
+7. Discussion: which hypotheses held and which failed, and why
+8. Limitations
+9. Conclusion
+
+Every number in the report is generated from stored runs.
+
+---
+
+## 13. Risks and open decisions
+
+| Item | Risk / decision | Default |
+|---|---|---|
+| Model family | Qwen2.5 vs Qwen3 (thinking mode confounds timing and eval) | **Decided: Qwen2.5** (2026-12-01) |
+| 7B bf16 (15.2 GB) | May exceed the default GPU wired-memory limit | Try it; if needed, raise `iogpu.wired_limit_mb` (needs your `sudo`), else fall back to the 3B full ladder |
+| Thermal throttling | Long runs on a laptop slow down over time | Randomized blocks, log thermal state, cool-down between blocks |
+| Benchmark contamination | GSM8K and TriviaQA may be in the training data | Stated in limitations; synthetic extraction set is contamination-free |
+| Small n | 30–40 items per category means wide CIs | Report CIs; expand manifests where a hypothesis needs it |
+| API drift | mlx-lm APIs change between versions | Pin versions; record them in every run |
+| Repo | New repo `open-llm-systems-lab` at `~/Documents/Projects/open-llm-systems-lab`; old repo kept as the pilot | **Decided** (2026-12-01) |
+
+---
+
+## 14. Pilot study (prior work, Nov 2026)
+
+**v1 (withdrawn):** the metrics were invalid. The scorer could never award 5/5, memory counted RAM used by the whole system, JSON validity was guaranteed by constrained decoding, and the "quantization" study only ever ran Q4. Kept in `reports/archive_v1_invalid/` with an explanation.
+
+**v2 pilot (Ollama; llama3.2:3b, mistral:7b, qwen2.5:7b; run `20261124-121457`):**
+
+Findings carried forward as motivation:
+- **Bandwidth.** Decode speed was 80–99% of the bandwidth ceiling for all three models.
+- **Greedy decoding.** It was perfectly reproducible at T=0.
+- **Confidence vs temperature.** At T=0.7, Qwen-7B stayed 90% consistent and Llama-3B 0%.
+- **Constrained decoding.** It fixed syntax but not accuracy (Qwen 90% / 90%, Mistral 70% / 70%).
+- **Tokenizers.** They make tok/s incomparable across families: Mistral produced 3.75 chars/token against ~4.3 for the others.
+
+Lessons learned (now methodology rules):
+- **TTFT on ~50-token prompts measures overhead, not prefill** (hence the length sweep in E5).
+- **Chat templates change input length**, e.g. Qwen's default system prompt (hence the explicit, identical system prompt).
+- **The run was on battery** (hence preflight).
+- **Two scoring bugs:**
+  - a too-strict regex rejected Qwen's correct "3.25" GiB answer;
+  - strict JSON parsing hid that Llama emitted correct JSON wrapped in a code block.
+
+  Hence lenient vs strict validity are reported separately.
+
+---
+
+## 15. Interview checklist → evidence
+
+| Question | Answered by your own result in |
+|---|---|
+| Why does temperature change the distribution but not the weights? | E3 (distribution figure, entropy vs T) |
+| Top-k vs top-p? | E4 (nucleus size vs entropy) |
+| What is quantization and why does it reduce memory? | E2 (H2.1) |
+| Why might 4-bit not be faster in every case? | E2 (H2.3 prefill), E6 (H6.2 short-context KV quant) |
+| What happens in prefill vs decode? | E5 (H5.1, H5.2), E1 (H1.1, H1.2) |
+| Why does the KV cache exist? | E6 (H6.3 rotating window), E5 (H5.6 prompt cache) |
+| How does the KV cache grow with context? | E5 (H5.4, slopes vs §4.2) |
+| TTFT vs tokens/sec? | E5, E7 (H7.1) |
+| How do you compare two models fairly? | §7 rules, pilot lessons (§14) |
+| Why is perplexity insufficient for instruction models? | E2 (perplexity vs task accuracy disagreement), §6.2 |
+| Is a larger model worth its cost? | E1 + E2 Pareto frontier |
+| How does constrained (JSON) decoding work, and what doesn't it fix? | E10 (H10.1–H10.4) |

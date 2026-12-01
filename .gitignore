@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Model weights: never committed (identifiers and revisions live in configs/models.yaml)
+models/*
+!models/.gitkeep
+*.safetensors
+*.gguf
+
+# Data and results: raw downloads and run outputs are regenerated; curated runs are force-added
+datasets/raw/*
+!datasets/raw/.gitkeep
+results/runs/*
+!results/runs/.gitkeep
+results/*.db
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+.env

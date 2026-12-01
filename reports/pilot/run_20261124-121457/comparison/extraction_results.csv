@@ -1,0 +1,2506 @@
+model_name,mode,prompt_id,prompt,temperature,run,seed,success,first_attempt_valid,first_attempt_lenient_valid,retry_recovered,attempts,total_latency_s,task,due_date,priority,category,normalized_output,raw_first_output,raw_output,error,priority_correct,category_correct,due_date_correct,task_correct,due_date_grounded,all_fields_correct
+llama3.2:3b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,2,1235,False,False,True,False,2,5.6632,,,,,,"```json
+{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted from the text, excluding the date and time. In this case, it's ""renew the software license"".
+- `due_date`: The exact wording from the user's text is copied to the JSON object, including relative expressions like ""at 3 PM"". If no specific date or time were mentioned, it would be set to ""unspecified"", but in this case, a specific date and time are provided.
+- `priority`: The priority level is determined based on the user's language. Since they mention that it's for the office, which implies importance, the priority is set to ""high"".
+- `category`: Based on the context of the task (software license renewal), it falls under the category of ""work"".","```json
+{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted from the text, excluding the date and time. In this case, it's ""renew the software license"".
+- `due_date`: The exact wording from the user's text is copied to the JSON object, including relative expressions like ""at 3 PM"". 
+- `priority`: The priority level is determined based on the user's language. Since they mention that it's for the office, which implies importance, the priority is set to ""high"".
+- `category`: Based on the context of the task (software license renewal), it falls under the category of ""work"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,3,1236,False,False,True,False,2,4.4937,,,,,,"```json
+{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action described in the text, excluding any dates or times. In this case, it's ""pay the electricity bill"".
+- `due_date`: The user mentions a specific time (""tonight at 9""), so we keep that as is. However, since there's no date mentioned, we could have used ""unspecified"" if the schema allowed for it.
+- `priority`: The user explicitly states that paying the electricity bill is ""important"", which aligns with our definition of high priority. Therefore, we use ""high"".
+- `category`: Based on the description provided in the rules, ""personal"" fits best as the category since it involves a personal expense (electricity bill).","```json
+{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action described in the text, excluding any dates or times. In this case, it's ""pay the electricity bill"".
+- `due_date`: The user mentions a specific time (""tonight at 9""), so we keep that as is.
+- `priority`: The user explicitly states that paying the electricity bill is ""important"", which aligns with our definition of high priority.
+- `category`: Based on the description provided in the rules, ""personal"" fits best as the category since it involves a personal expense (electricity bill).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,1,1234,True,True,True,False,1,0.532,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+llama3.2:3b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,3,1236,True,True,True,False,1,0.5824,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+llama3.2:3b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,1,1234,True,True,True,False,1,0.5752,book a dentist appointment,sometime next week,low,other,"{""category"": ""other"", ""due_date"": ""sometime next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}",,True,False,True,True,True,False
+llama3.2:3b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,3,1236,True,True,True,False,1,0.5677,review my colleague,Monday 10 AM,high,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""high"", ""task"": ""review my colleague""}","{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,False,True,False
+llama3.2:3b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,3,1236,False,False,True,False,2,4.7683,,,,,,"```json
+{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""call my advisor about the research proposal"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date or time mentioned, I've left it as ""tomorrow afternoon"".
+- `priority`: The priority stated by the user. If they say it is important or urgent, I use high; if they say it is not urgent or low priority, I use low; otherwise, I use medium.
+- `category`: Mapping the category to its corresponding type based on the user's description. In this case, ""academic"" corresponds to school, courses, research, advisors, seminars.","```json
+{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""call my advisor about the research proposal"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date or time mentioned, I've left it as ""tomorrow afternoon"".
+- `priority`: The priority stated by the user. In this case, they say it is important and urgent, so I use high.
+- `category`: Mapping the category to its corresponding type based on the user's description. In this case, ""academic"" corresponds to school, courses, research, advisors, seminars.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,1,1234,False,False,True,False,2,4.8199,,,,,,"```json
+{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""call my advisor about the research proposal"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date or time mentioned, I've left it as ""tomorrow afternoon"".
+- `priority`: The priority stated by the user. If they say it is important or urgent, I use high; if they say it is not urgent or low priority, I use low; otherwise, I use medium.
+- `category`: Mapping the category to its corresponding type based on the user's description. In this case, ""academic"" corresponds to school, courses, research, advisors, seminars.","```json
+{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""call my advisor about the research proposal"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date or time mentioned, I've left it as ""tomorrow afternoon"".
+- `priority`: The priority stated by the user. In this case, they say it is important and urgent, so I use high.
+- `category`: Mapping the category to its corresponding type based on the user's description. In this case, ""academic"" corresponds to school, courses, research, advisors, seminars.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,2,1235,True,True,True,False,1,0.5507,review my colleague,Monday 10 AM,high,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""high"", ""task"": ""review my colleague""}","{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,False,True,False
+llama3.2:3b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,2,1235,False,False,True,False,2,4.2406,,,,,,"```json
+{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""send the Q2 sales deck"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date mentioned, I've left it as ""next Friday morning"". If a specific date was mentioned, I would have extracted that instead.
+- `priority`: The priority stated by the user. In this case, it's ""medium"", which falls in between ""low"" and ""high"".
+- `category`: The category stated by the user. Based on the provided rules, I've categorized it as ""work"".","```json
+{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The short description of the action itself, without the date or time.
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date mentioned, it remains as ""next Friday morning"".
+- `priority`: The priority stated by the user, which falls in between ""low"" and ""high"", thus categorized as ""medium"".
+- `category`: The category stated by the user, based on the provided rules.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,1,1234,False,False,True,False,2,4.537,,,,,,"```json
+{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted, excluding the date and time. In this case, it's ""submit my AI assignment"".
+- `due_date`: The wording from the user's text is copied, including relative expressions like ""tomorrow at 8 PM"". This is kept as-is without any changes.
+- `priority`: The priority level is determined based on the user's statement. Since they mentioned ""high priority"", it's assigned to high. If they said anything else, it would be medium or low depending on their wording.
+- `category`: Based on the user's text, the category is assigned as ""work"" since they mentioned a job and office.","```json
+{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted, excluding the date and time. In this case, it's ""submit my AI assignment"".
+- `due_date`: The wording from the user's text is copied, including relative expressions like ""tomorrow at 8 PM"". This is kept as-is without any changes.
+- `priority`: The priority level is determined based on the user's statement. Since they mentioned ""high priority"", it's assigned to high. If they said anything else, it would be medium or low depending on their wording.
+- `category`: Based on the user's text, the category is assigned as ""work"" since they mentioned a job and office.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,2,1235,False,False,True,False,2,4.5445,,,,,,"```json
+{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted, excluding the date and time. In this case, it's ""submit my AI assignment"".
+- `due_date`: The wording from the user's text is copied, including relative expressions like ""tomorrow at 8 PM"". This is kept as-is without any changes.
+- `priority`: The priority level is determined based on the user's statement. Since they mentioned ""high priority"", it's assigned to high. If they said anything else, it would be medium or low depending on their wording.
+- `category`: Based on the user's text, the category is assigned as ""work"" since they mentioned a job and office.","```json
+{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted, excluding the date and time. In this case, it's ""submit my AI assignment"".
+- `due_date`: The wording from the user's text is copied, including relative expressions like ""tomorrow at 8 PM"". This is kept as-is without any changes.
+- `priority`: The priority level is determined based on the user's statement. Since they mentioned ""high priority"", it's assigned to high. If they said anything else, it would be medium or low depending on their wording.
+- `category`: Based on the user's text, the category is assigned as ""work"" since they mentioned a job and office.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,1,1234,True,True,True,False,1,0.5237,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+llama3.2:3b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,2,1235,True,True,True,False,1,0.576,book a dentist appointment,sometime next week,low,other,"{""category"": ""other"", ""due_date"": ""sometime next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}",,True,False,True,True,True,False
+llama3.2:3b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,3,1236,True,True,True,False,1,0.5309,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+llama3.2:3b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,3,1236,False,False,True,False,2,4.3525,,,,,,"```json
+{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The user mentioned preparing slides, so I extracted that as the task.
+- `due_date`: The user mentioned a specific day and time (""Wednesday evening""), which I copied verbatim. Since it's not a standard date format, I left it as is.
+- `priority`: The user didn't explicitly state ""high"" or ""low"", but they did say ""by Wednesday evening"", implying that the task is urgent. Therefore, I assigned ""high"" priority.
+- `category`: Based on the context of preparing slides for a machine learning seminar, I categorized it as academic (school, courses, research, advisors, seminars).","```json
+{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The user mentioned preparing slides, so it's extracted as the task.
+- `due_date`: The user mentioned a specific day and time (""Wednesday evening""), which is copied verbatim. Since it's not a standard date format, it remains unchanged.
+- `priority`: Although the user didn't explicitly state ""high"" or ""low"", they implied that the task was urgent by mentioning a deadline (""by Wednesday evening""). Therefore, high priority is assigned.
+- `category`: Based on the context of preparing slides for a machine learning seminar, it's categorized as academic (school, courses, research, advisors, seminars).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,1,1234,True,True,True,False,1,0.5573,clean out the garage,this weekend,high,other,"{""category"": ""other"", ""due_date"": ""this weekend"", ""priority"": ""high"", ""task"": ""clean out the garage""}","{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}","{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}",,False,False,True,True,True,False
+llama3.2:3b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,3,1236,True,True,True,False,1,0.5839,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+llama3.2:3b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,2,1235,True,True,True,False,1,0.6207,renew the software license,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+llama3.2:3b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,1,1234,True,True,True,False,1,0.5851,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+llama3.2:3b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,2,1235,False,False,True,False,2,4.2582,,,,,,"```json
+{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The user's text is converted to a short description of the action itself, excluding any date or time. In this case, it becomes ""book a dentist appointment"".
+- `due_date`: The user mentions ""sometime next week"", which is a relative expression. This is preserved in the output JSON.
+- `priority`: The user states that the task is not urgent, so we assign a priority of ""low"". They also mention it's not high priority, but don't say anything about medium, so we default to low.
+- `category`: Based on the context, we categorize this as ""other"", since it doesn't fit into any of the other categories (academic, work, personal).","```json
+{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction from user text. The `task` is a short description of the action itself, excluding any date or time. The `due_date` is copied from the user's text, preserving relative expressions. The `priority` is assigned based on the user's statement, defaulting to ""low"" if no specific priority is mentioned. Finally, the `category` is categorized as ""other"", as it doesn't fit into any of the other categories (academic, work, personal).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,1,1234,True,True,True,False,1,0.5695,review my colleague,Monday 10 AM,high,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""high"", ""task"": ""review my colleague""}","{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,False,True,False
+llama3.2:3b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,1,1234,False,False,True,False,2,3.9165,,,,,,"```json
+{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is to review a pull request, so I extracted that part.
+- `due_date`: The user mentioned Monday at 10 AM, which is a specific date and time. Since it's not relative (e.g., today, tomorrow), I kept it as is.
+- `priority`: The user didn't explicitly state the priority level, but they did mention ""benchmark code"", which implies some importance. Therefore, I assigned high priority to this task.
+- `category`: Based on the context, I categorized this task as work-related, as it involves a colleague and a job-related activity (reviewing a pull request).","```json
+{
+  ""task"": ""reviewing a pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action is to review a pull request, without the date or time.
+- `due_date`: The user mentioned Monday at 10 AM, which is kept as is since it's not relative.
+- `priority`: High priority is assigned due to the mention of ""benchmark code"", implying some importance.
+- `category`: This task is categorized as work-related based on the context.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,2,1235,True,True,True,False,1,0.5787,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+llama3.2:3b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,2,1235,False,False,True,False,2,3.4965,,,,,,"```json
+{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action being performed, which is ""grocery shopping"".
+- `due_date`: The day of the week when the task needs to be done, as stated by the user.
+- `priority`: The level of importance or urgency assigned by the user. Since the user states it's low priority and not urgent, we use ""low"" as the value.
+- `category`: The type of task being performed, which falls under the category of ""personal"".","```json
+{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}
+```
+
+Explanation:
+
+- `task`: The main action being performed, which is ""grocery shopping"".
+- `due_date`: The day of the week when the task needs to be done, as stated by the user.
+- `priority`: The level of importance or urgency assigned by the user. Since the user states it's low priority and not urgent, we use ""low"" as the value.
+- `category`: The type of task being performed, which falls under the category of ""personal"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,3,1236,True,True,True,False,1,0.5718,book a dentist appointment,sometime next week,low,other,"{""category"": ""other"", ""due_date"": ""sometime next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}",,True,False,True,True,True,False
+llama3.2:3b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,3,1236,False,False,True,False,2,4.2078,,,,,,"```json
+{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The user's text is converted to a short description of the action itself, excluding any date or time. In this case, it becomes ""book a dentist appointment"".
+- `due_date`: The user mentions ""sometime next week"", which is a relative expression. This is preserved in the output JSON.
+- `priority`: The user states that the task is not urgent, so we assign a priority of ""low"". They also mention it's not high priority, but don't say anything about medium, so we default to low.
+- `category`: Based on the context, we categorize this as ""other"", since it doesn't fit into any of the other categories (academic, work, personal).","```json
+{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction from user text. The `task` is a short description of the action itself, excluding any date or time. The `due_date` is copied from the user's text, preserving relative expressions. The `priority` is assigned based on the user's statement, defaulting to ""low"" if no specific priority is mentioned. Finally, the `category` is categorized as ""other"", as it doesn't fit into any of the other categories (academic, work, personal).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,1,1234,False,False,True,False,2,4.5369,,,,,,"```json
+{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action described in the text, excluding any dates or times. In this case, it's ""pay the electricity bill"".
+- `due_date`: The user mentions a specific time (""tonight at 9""), so we keep that as is. However, since there's no date mentioned, we could have used ""unspecified"" if the schema allowed for it.
+- `priority`: The user explicitly states that paying the electricity bill is ""important"", which aligns with our definition of high priority. Therefore, we use ""high"".
+- `category`: Based on the description provided in the rules, ""personal"" fits best as the category since it involves a personal expense (electricity bill).","```json
+{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action described in the text, excluding any dates or times. In this case, it's ""pay the electricity bill"".
+- `due_date`: The user mentions a specific time (""tonight at 9""), so we keep that as is.
+- `priority`: The user explicitly states that paying the electricity bill is ""important"", which aligns with our definition of high priority.
+- `category`: Based on the description provided in the rules, ""personal"" fits best as the category since it involves a personal expense (electricity bill).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,2,1235,False,False,True,False,2,4.3739,,,,,,"```json
+{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The user mentioned preparing slides, so I extracted that as the task.
+- `due_date`: The user mentioned a specific day and time (""Wednesday evening""), which I copied verbatim. Since it's not a standard date format, I left it as is.
+- `priority`: The user didn't explicitly state ""high"" or ""low"", but they did say ""by Wednesday evening"", implying that the task is urgent. Therefore, I assigned ""high"" priority.
+- `category`: Based on the context of preparing slides for a machine learning seminar, I categorized it as academic (school, courses, research, advisors, seminars).","```json
+{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The user mentioned preparing slides, so it's extracted as the task.
+- `due_date`: The user mentioned a specific day and time (""Wednesday evening""), which is copied verbatim. Since it's not a standard date format, it remains unchanged.
+- `priority`: Although the user didn't explicitly state ""high"" or ""low"", they implied that the task was urgent by mentioning a deadline (""by Wednesday evening""). Therefore, high priority is assigned.
+- `category`: Based on the context of preparing slides for a machine learning seminar, it's categorized as academic (school, courses, research, advisors, seminars).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,2,1235,False,False,True,False,2,4.7571,,,,,,"```json
+{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""call my advisor about the research proposal"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date or time mentioned, I've left it as ""tomorrow afternoon"".
+- `priority`: The priority stated by the user. If they say it is important or urgent, I use high; if they say it is not urgent or low priority, I use low; otherwise, I use medium.
+- `category`: Mapping the category to its corresponding type based on the user's description. In this case, ""academic"" corresponds to school, courses, research, advisors, seminars.","```json
+{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""call my advisor about the research proposal"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date or time mentioned, I've left it as ""tomorrow afternoon"".
+- `priority`: The priority stated by the user. In this case, they say it is important and urgent, so I use high.
+- `category`: Mapping the category to its corresponding type based on the user's description. In this case, ""academic"" corresponds to school, courses, research, advisors, seminars.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,2,1235,False,False,True,False,2,4.8638,,,,,,"```json
+{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action being performed, without any date or time. In this case, it's cleaning out the garage.
+- `due_date`: The user mentions ""this weekend"", which is a relative expression and should be kept as is. No date or time was invented.
+- `priority`: The user doesn't explicitly state importance or urgency, but they do say ""donate old clothes"", implying that this task is important. Therefore, the priority is set to high.
+- `category`: Based on the description, it's clear that the garage cleaning and donating old clothes are not related to school, work, personal health, home, errands, shopping, bills, or finances. So, the category is set to ""other"".","```json
+{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action being performed, without any date or time. In this case, it's cleaning out the garage.
+- `due_date`: The user mentions ""this weekend"", which is a relative expression and should be kept as is. No date or time was invented.
+- `priority`: The user doesn't explicitly state importance or urgency, but they do say ""donate old clothes"", implying that this task is important. Therefore, the priority is set to high.
+- `category`: Based on the description, it's clear that the garage cleaning and donating old clothes are not related to school, work, personal health, home, errands, shopping, bills, or finances. So, the category is set to ""other"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,2,1235,True,True,True,False,1,0.6144,call my advisor about the research proposal,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor about the research proposal""}","{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+llama3.2:3b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,3,1236,True,True,True,False,1,0.5704,call my advisor about the research proposal,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor about the research proposal""}","{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+llama3.2:3b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,3,1236,True,True,True,False,1,0.5547,clean out the garage,this weekend,high,other,"{""category"": ""other"", ""due_date"": ""this weekend"", ""priority"": ""high"", ""task"": ""clean out the garage""}","{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}","{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}",,False,False,True,True,True,False
+llama3.2:3b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,1,1234,False,False,True,False,2,4.8488,,,,,,"```json
+{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action being performed, without any date or time. In this case, it's cleaning out the garage.
+- `due_date`: The user mentions ""this weekend"", which is a relative expression and should be kept as is. No date or time was invented.
+- `priority`: The user doesn't explicitly state importance or urgency, but they do say ""donate old clothes"", implying that this task is important. Therefore, the priority is set to high.
+- `category`: Based on the description, it's clear that the garage cleaning and donating old clothes are not related to school, work, personal health, home, errands, shopping, bills, or finances. So, the category is set to ""other"".","```json
+{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action being performed, without any date or time. In this case, it's cleaning out the garage.
+- `due_date`: The user mentions ""this weekend"", which is a relative expression and should be kept as is. No date or time was invented.
+- `priority`: The user doesn't explicitly state importance or urgency, but they do say ""donate old clothes"", implying that this task is important. Therefore, the priority is set to high.
+- `category`: Based on the description, it's clear that the garage cleaning and donating old clothes are not related to school, work, personal health, home, errands, shopping, bills, or finances. So, the category is set to ""other"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,3,1236,False,False,True,False,2,4.268,,,,,,"```json
+{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""send the Q2 sales deck"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date mentioned, I've left it as ""next Friday morning"". If a specific date was mentioned, I would have extracted that instead.
+- `priority`: The priority stated by the user. In this case, it's ""medium"", which falls in between ""low"" and ""high"".
+- `category`: The category stated by the user. Based on the provided rules, I've categorized it as ""work"".","```json
+{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The short description of the action itself, without the date or time.
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date mentioned, it remains as ""next Friday morning"".
+- `priority`: The priority stated by the user, which falls in between ""low"" and ""high"", thus categorized as ""medium"".
+- `category`: The category stated by the user, based on the provided rules.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,3,1236,False,False,True,False,2,4.872,,,,,,"```json
+{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action being performed, without any date or time. In this case, it's cleaning out the garage.
+- `due_date`: The user mentions ""this weekend"", which is a relative expression and should be kept as is. No date or time was invented.
+- `priority`: The user doesn't explicitly state importance or urgency, but they do say ""donate old clothes"", implying that this task is important. Therefore, the priority is set to high.
+- `category`: Based on the description, it's clear that the garage cleaning and donating old clothes are not related to school, work, personal health, home, errands, shopping, bills, or finances. So, the category is set to ""other"".","```json
+{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action being performed, without any date or time. In this case, it's cleaning out the garage.
+- `due_date`: The user mentions ""this weekend"", which is a relative expression and should be kept as is. No date or time was invented.
+- `priority`: The user doesn't explicitly state importance or urgency, but they do say ""donate old clothes"", implying that this task is important. Therefore, the priority is set to high.
+- `category`: Based on the description, it's clear that the garage cleaning and donating old clothes are not related to school, work, personal health, home, errands, shopping, bills, or finances. So, the category is set to ""other"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,1,1234,False,False,True,False,2,4.2625,,,,,,"```json
+{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The short description of the action itself, without the date or time. In this case, it's ""send the Q2 sales deck"".
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date mentioned, I've left it as ""next Friday morning"". If a specific date was mentioned, I would have extracted that instead.
+- `priority`: The priority stated by the user. In this case, it's ""medium"", which falls in between ""low"" and ""high"".
+- `category`: The category stated by the user. Based on the provided rules, I've categorized it as ""work"".","```json
+{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The short description of the action itself, without the date or time.
+- `due_date`: Copying the wording from the user's text, keeping relative expressions relative. Since there is no specific date mentioned, it remains as ""next Friday morning"".
+- `priority`: The priority stated by the user, which falls in between ""low"" and ""high"", thus categorized as ""medium"".
+- `category`: The category stated by the user, based on the provided rules.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,3,1236,False,False,True,False,2,3.9548,,,,,,"```json
+{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is to review a pull request, so I extracted that part.
+- `due_date`: The user mentioned Monday at 10 AM, which is a specific date and time. Since it's not relative (e.g., today, tomorrow), I kept it as is.
+- `priority`: The user didn't explicitly state the priority level, but they did mention ""benchmark code"", which implies some importance. Therefore, I assigned high priority to this task.
+- `category`: Based on the context, I categorized this task as work-related, as it involves a colleague and a job-related activity (reviewing a pull request).","```json
+{
+  ""task"": ""reviewing a pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action is to review a pull request, without the date or time.
+- `due_date`: The user mentioned Monday at 10 AM, which is kept as is since it's not relative.
+- `priority`: High priority is assigned due to the mention of ""benchmark code"", implying some importance.
+- `category`: This task is categorized as work-related based on the context.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,1,1234,True,True,True,False,1,0.5959,call my advisor about the research proposal,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor about the research proposal""}","{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor about the research proposal"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+llama3.2:3b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,1,1234,False,False,True,False,2,3.5,,,,,,"```json
+{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action being performed, which is ""grocery shopping"".
+- `due_date`: The day of the week when the task needs to be done, as stated by the user.
+- `priority`: The level of importance or urgency assigned by the user. Since the user states it's low priority and not urgent, we use ""low"" as the value.
+- `category`: The type of task being performed, which falls under the category of ""personal"".","```json
+{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}
+```
+
+Explanation:
+
+- `task`: The main action being performed, which is ""grocery shopping"".
+- `due_date`: The day of the week when the task needs to be done, as stated by the user.
+- `priority`: The level of importance or urgency assigned by the user. Since the user states it's low priority and not urgent, we use ""low"" as the value.
+- `category`: The type of task being performed, which falls under the category of ""personal"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,3,1236,False,False,True,False,2,3.493,,,,,,"```json
+{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action being performed, which is ""grocery shopping"".
+- `due_date`: The day of the week when the task needs to be done, as stated by the user.
+- `priority`: The level of importance or urgency assigned by the user. Since the user states it's low priority and not urgent, we use ""low"" as the value.
+- `category`: The type of task being performed, which falls under the category of ""personal"".","```json
+{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}
+```
+
+Explanation:
+
+- `task`: The main action being performed, which is ""grocery shopping"".
+- `due_date`: The day of the week when the task needs to be done, as stated by the user.
+- `priority`: The level of importance or urgency assigned by the user. Since the user states it's low priority and not urgent, we use ""low"" as the value.
+- `category`: The type of task being performed, which falls under the category of ""personal"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,3,1236,False,False,True,False,2,4.689,,,,,,"```json
+{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted from the text, excluding the date and time. In this case, it's ""renew the software license"".
+- `due_date`: The exact wording from the user's text is copied to the JSON object, including relative expressions like ""at 3 PM"". If no specific date or time were mentioned, it would be set to ""unspecified"", but in this case, a specific date and time are provided.
+- `priority`: The priority level is determined based on the user's language. Since they mention that it's for the office, which implies importance, the priority is set to ""high"".
+- `category`: Based on the context of the task (software license renewal), it falls under the category of ""work"".","```json
+{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted from the text, excluding the date and time. In this case, it's ""renew the software license"".
+- `due_date`: The exact wording from the user's text is copied to the JSON object, including relative expressions like ""at 3 PM"". 
+- `priority`: The priority level is determined based on the user's language. Since they mention that it's for the office, which implies importance, the priority is set to ""high"".
+- `category`: Based on the context of the task (software license renewal), it falls under the category of ""work"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,3,1236,True,True,True,False,1,0.5312,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+llama3.2:3b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,1,1234,False,False,True,False,2,4.685,,,,,,"```json
+{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted from the text, excluding the date and time. In this case, it's ""renew the software license"".
+- `due_date`: The exact wording from the user's text is copied to the JSON object, including relative expressions like ""at 3 PM"". If no specific date or time were mentioned, it would be set to ""unspecified"", but in this case, a specific date and time are provided.
+- `priority`: The priority level is determined based on the user's language. Since they mention that it's for the office, which implies importance, the priority is set to ""high"".
+- `category`: Based on the context of the task (software license renewal), it falls under the category of ""work"".","```json
+{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted from the text, excluding the date and time. In this case, it's ""renew the software license"".
+- `due_date`: The exact wording from the user's text is copied to the JSON object, including relative expressions like ""at 3 PM"". 
+- `priority`: The priority level is determined based on the user's language. Since they mention that it's for the office, which implies importance, the priority is set to ""high"".
+- `category`: Based on the context of the task (software license renewal), it falls under the category of ""work"".",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,2,1235,True,True,True,False,1,0.5954,submit my AI assignment,tomorrow at 8 PM,high,work,"{""category"": ""work"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,True,False,True,True,True,False
+llama3.2:3b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,1,1234,False,False,True,False,2,4.2681,,,,,,"```json
+{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The user's text is converted to a short description of the action itself, excluding any date or time. In this case, it becomes ""book a dentist appointment"".
+- `due_date`: The user mentions ""sometime next week"", which is a relative expression. This is preserved in the output JSON.
+- `priority`: The user states that the task is not urgent, so we assign a priority of ""low"". They also mention it's not high priority, but don't say anything about medium, so we default to low.
+- `category`: Based on the context, we categorize this as ""other"", since it doesn't fit into any of the other categories (academic, work, personal).","```json
+{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""sometime next week"",
+  ""priority"": ""low"",
+  ""category"": ""other""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction from user text. The `task` is a short description of the action itself, excluding any date or time. The `due_date` is copied from the user's text, preserving relative expressions. The `priority` is assigned based on the user's statement, defaulting to ""low"" if no specific priority is mentioned. Finally, the `category` is categorized as ""other"", as it doesn't fit into any of the other categories (academic, work, personal).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,2,1235,False,False,True,False,2,4.4561,,,,,,"```json
+{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action described in the text, excluding any dates or times. In this case, it's ""pay the electricity bill"".
+- `due_date`: The user mentions a specific time (""tonight at 9""), so we keep that as is. However, since there's no date mentioned, we could have used ""unspecified"" if the schema allowed for it.
+- `priority`: The user explicitly states that paying the electricity bill is ""important"", which aligns with our definition of high priority. Therefore, we use ""high"".
+- `category`: Based on the description provided in the rules, ""personal"" fits best as the category since it involves a personal expense (electricity bill).","```json
+{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action described in the text, excluding any dates or times. In this case, it's ""pay the electricity bill"".
+- `due_date`: The user mentions a specific time (""tonight at 9""), so we keep that as is.
+- `priority`: The user explicitly states that paying the electricity bill is ""important"", which aligns with our definition of high priority.
+- `category`: Based on the description provided in the rules, ""personal"" fits best as the category since it involves a personal expense (electricity bill).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,1,1234,True,True,True,False,1,0.5888,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+llama3.2:3b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,2,1235,True,True,True,False,1,0.5574,clean out the garage,this weekend,high,other,"{""category"": ""other"", ""due_date"": ""this weekend"", ""priority"": ""high"", ""task"": ""clean out the garage""}","{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}","{
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""high"",
+  ""category"": ""other""
+}",,False,False,True,True,True,False
+llama3.2:3b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,3,1236,True,True,True,False,1,0.6163,renew the software license,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+llama3.2:3b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,1,1234,True,True,True,False,1,0.5907,renew the software license,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+llama3.2:3b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,3,1236,True,True,True,False,1,0.5944,submit my AI assignment,tomorrow at 8 PM,high,work,"{""category"": ""work"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,True,False,True,True,True,False
+llama3.2:3b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,2,1235,True,True,True,False,1,0.5288,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+llama3.2:3b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,1,1234,False,False,True,False,2,4.3592,,,,,,"```json
+{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The user mentioned preparing slides, so I extracted that as the task.
+- `due_date`: The user mentioned a specific day and time (""Wednesday evening""), which I copied verbatim. Since it's not a standard date format, I left it as is.
+- `priority`: The user didn't explicitly state ""high"" or ""low"", but they did say ""by Wednesday evening"", implying that the task is urgent. Therefore, I assigned ""high"" priority.
+- `category`: Based on the context of preparing slides for a machine learning seminar, I categorized it as academic (school, courses, research, advisors, seminars).","```json
+{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The user mentioned preparing slides, so it's extracted as the task.
+- `due_date`: The user mentioned a specific day and time (""Wednesday evening""), which is copied verbatim. Since it's not a standard date format, it remains unchanged.
+- `priority`: Although the user didn't explicitly state ""high"" or ""low"", they implied that the task was urgent by mentioning a deadline (""by Wednesday evening""). Therefore, high priority is assigned.
+- `category`: Based on the context of preparing slides for a machine learning seminar, it's categorized as academic (school, courses, research, advisors, seminars).",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,3,1236,False,False,True,False,2,4.5293,,,,,,"```json
+{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted, excluding the date and time. In this case, it's ""submit my AI assignment"".
+- `due_date`: The wording from the user's text is copied, including relative expressions like ""tomorrow at 8 PM"". This is kept as-is without any changes.
+- `priority`: The priority level is determined based on the user's statement. Since they mentioned ""high priority"", it's assigned to high. If they said anything else, it would be medium or low depending on their wording.
+- `category`: Based on the user's text, the category is assigned as ""work"" since they mentioned a job and office.","```json
+{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is extracted, excluding the date and time. In this case, it's ""submit my AI assignment"".
+- `due_date`: The wording from the user's text is copied, including relative expressions like ""tomorrow at 8 PM"". This is kept as-is without any changes.
+- `priority`: The priority level is determined based on the user's statement. Since they mentioned ""high priority"", it's assigned to high. If they said anything else, it would be medium or low depending on their wording.
+- `category`: Based on the user's text, the category is assigned as ""work"" since they mentioned a job and office.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,1,1234,True,True,True,False,1,0.5988,submit my AI assignment,tomorrow at 8 PM,high,work,"{""category"": ""work"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,True,False,True,True,True,False
+llama3.2:3b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,2,1235,True,True,True,False,1,0.5866,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+llama3.2:3b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,2,1235,False,False,True,False,2,3.9656,,,,,,"```json
+{
+  ""task"": ""review my colleague"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+Explanation of the conversion:
+
+- `task`: The main action is to review a pull request, so I extracted that part.
+- `due_date`: The user mentioned Monday at 10 AM, which is a specific date and time. Since it's not relative (e.g., today, tomorrow), I kept it as is.
+- `priority`: The user didn't explicitly state the priority level, but they did mention ""benchmark code"", which implies some importance. Therefore, I assigned high priority to this task.
+- `category`: Based on the context, I categorized this task as work-related, as it involves a colleague and a job-related activity (reviewing a pull request).","```json
+{
+  ""task"": ""reviewing a pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}
+```
+
+This output matches the provided schema and follows the rules for task extraction:
+
+- `task`: The main action is to review a pull request, without the date or time.
+- `due_date`: The user mentioned Monday at 10 AM, which is kept as is since it's not relative.
+- `priority`: High priority is assigned due to the mention of ""benchmark code"", implying some importance.
+- `category`: This task is categorized as work-related based on the context.",Model failed to return valid JSON after retry.,False,False,False,False,,False
+llama3.2:3b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,2,1235,True,True,True,False,1,0.5302,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,2,1235,True,True,True,False,1,4.3626,Book a dentist appointment,next week,medium,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""medium"", ""task"": ""Book a dentist appointment""}"," {
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,1,1234,True,True,True,False,1,0.94,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,1,1234,True,True,True,False,1,1.0371,submit AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit AI assignment""}","{
+  ""task"": ""submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,2,1235,True,True,True,False,1,1.1172,Prepare slides for the machine learning seminar,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""Prepare slides for the machine learning seminar""}","{
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,3,1236,True,True,True,False,1,1.0425,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,1,1234,True,True,True,False,1,1.0024,Pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""Pay the electricity bill""}"," {
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,1,1234,True,True,True,False,1,1.0191,Send Q2 sales deck to Maria,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""Send Q2 sales deck to Maria""}","{
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,2,1235,True,True,True,False,1,1.0376,Call advisor about research proposal,Tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""Tomorrow afternoon"", ""priority"": ""high"", ""task"": ""Call advisor about research proposal""}"," {
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,3,1236,True,True,True,False,1,1.1191,Prepare slides for the machine learning seminar,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""Prepare slides for the machine learning seminar""}"," {
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,1,1234,True,True,True,False,1,1.0476,Prepare slides for the machine learning seminar,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""Prepare slides for the machine learning seminar""}"," {
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,3,1236,True,True,True,False,1,1.0396,Call advisor about research proposal,Tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""Tomorrow afternoon"", ""priority"": ""high"", ""task"": ""Call advisor about research proposal""}","{
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,3,1236,True,True,True,False,1,1.0138,Send Q2 sales deck to Maria,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""Send Q2 sales deck to Maria""}","{
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,2,1235,True,True,True,False,1,1.1791,Review colleague's pull request for benchmark code,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""Review colleague's pull request for benchmark code""}","{
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,3,1236,True,True,True,False,1,1.0007,Pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""Pay the electricity bill""}"," {
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,1,1234,True,True,True,False,1,1.1737,Renew the software license for the office,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""Renew the software license for the office""}"," {
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,3,1236,True,True,True,False,1,1.0345,Submit AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""Submit AI assignment""}"," {
+  ""task"": ""Submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,3,1236,True,True,True,False,1,0.9966,Pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""Pay the electricity bill""}","{
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,1,1234,True,True,True,False,1,1.1766,Review colleague's pull request for benchmark code,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""Review colleague's pull request for benchmark code""}"," {
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,2,1235,True,True,True,False,1,1.1743,Renew the software license for the office,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""Renew the software license for the office""}"," {
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,2,1235,True,True,True,False,1,1.1742,Review colleague's pull request for benchmark code,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""Review colleague's pull request for benchmark code""}"," {
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,2,1235,True,True,True,False,1,0.9354,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}"," {
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,2,1235,True,True,True,False,1,1.1212,Prepare slides for the machine learning seminar,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""Prepare slides for the machine learning seminar""}"," {
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,1,1234,True,True,True,False,1,0.958,Book a dentist appointment,next week,medium,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""medium"", ""task"": ""Book a dentist appointment""}"," {
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,3,1236,True,True,True,False,1,1.1184,Prepare slides for the machine learning seminar,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""Prepare slides for the machine learning seminar""}","{
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,1,1234,True,True,True,False,1,1.0417,Call advisor about research proposal,Tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""Tomorrow afternoon"", ""priority"": ""high"", ""task"": ""Call advisor about research proposal""}","{
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,1,1234,True,True,True,False,1,0.9571,Book a dentist appointment,next week,medium,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""medium"", ""task"": ""Book a dentist appointment""}","{
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,1,1234,True,True,True,False,1,0.9992,Pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""Pay the electricity bill""}","{
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,3,1236,True,True,True,False,1,1.1736,Renew the software license for the office,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""Renew the software license for the office""}"," {
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,3,1236,True,True,True,False,1,0.9599,Book a dentist appointment,next week,medium,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""medium"", ""task"": ""Book a dentist appointment""}","{
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,3,1236,True,True,True,False,1,0.9396,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,2,1235,True,True,True,False,1,1.038,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}"," {
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,3,1236,True,True,True,False,1,1.1795,Renew the software license for the office,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""Renew the software license for the office""}","{
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,3,1236,True,True,True,False,1,0.9392,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}"," {
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,2,1235,True,True,True,False,1,1.1774,Renew the software license for the office,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""Renew the software license for the office""}","{
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,1,1234,True,True,True,False,1,1.0393,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,3,1236,True,True,True,False,1,1.0109,Send Q2 sales deck to Maria,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""Send Q2 sales deck to Maria""}"," {
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,1,1234,True,True,True,False,1,0.9386,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}"," {
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,3,1236,True,True,True,False,1,0.958,Book a dentist appointment,next week,medium,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""medium"", ""task"": ""Book a dentist appointment""}"," {
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,False,True,True,True,True,False
+mistral:7b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,3,1236,True,True,True,False,1,1.1805,Review colleague's pull request for benchmark code,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""Review colleague's pull request for benchmark code""}","{
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,3,1236,True,True,True,False,1,1.0342,submit AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit AI assignment""}","{
+  ""task"": ""submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,3,1236,True,True,True,False,1,1.1753,Review colleague's pull request for benchmark code,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""Review colleague's pull request for benchmark code""}"," {
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,2,1235,True,True,True,False,1,1.0015,Pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""Pay the electricity bill""}","{
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,3,1236,True,True,True,False,1,1.0417,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}"," {
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,1,1234,True,True,True,False,1,1.1158,Prepare slides for the machine learning seminar,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""Prepare slides for the machine learning seminar""}","{
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""Prepare slides for the machine learning seminar"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,1,1234,True,True,True,False,1,1.0343,Call advisor about research proposal,Tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""Tomorrow afternoon"", ""priority"": ""high"", ""task"": ""Call advisor about research proposal""}"," {
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,2,1235,True,True,True,False,1,1.0195,Send Q2 sales deck to Maria,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""Send Q2 sales deck to Maria""}","{
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,2,1235,True,True,True,False,1,0.9993,Pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""Pay the electricity bill""}"," {
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""Pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,2,1235,True,True,True,False,1,1.0357,submit AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit AI assignment""}","{
+  ""task"": ""submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,1,1234,True,True,True,False,1,1.0158,Send Q2 sales deck to Maria,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""Send Q2 sales deck to Maria""}"," {
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,2,1235,True,True,True,False,1,0.9618,Book a dentist appointment,next week,medium,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""medium"", ""task"": ""Book a dentist appointment""}","{
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""Book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,False,True,True,True,True,False
+mistral:7b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,3,1236,True,True,True,False,1,1.0373,Call advisor about research proposal,Tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""Tomorrow afternoon"", ""priority"": ""high"", ""task"": ""Call advisor about research proposal""}"," {
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,2,1235,True,True,True,False,1,1.0377,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,1,1234,True,False,False,True,2,2.215,clean out the garage,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage""}"," {
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""unspecified"",
+  ""category"": ""personal""
+}"," {
+  ""task"": ""clean out the garage"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,2,1235,True,True,True,False,1,1.039,Call advisor about research proposal,Tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""Tomorrow afternoon"", ""priority"": ""high"", ""task"": ""Call advisor about research proposal""}","{
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""Call advisor about research proposal"",
+  ""due_date"": ""Tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,2,1235,True,True,True,False,1,0.9493,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,2,1235,True,True,True,False,1,1.037,Submit AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""Submit AI assignment""}"," {
+  ""task"": ""Submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,1,1234,True,True,True,False,1,0.9649,Submit AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""Submit AI assignment""}"," {
+  ""task"": ""Submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}"," {
+  ""task"": ""Submit AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+mistral:7b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,2,1235,True,True,True,False,1,1.0139,Send Q2 sales deck to Maria,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""Send Q2 sales deck to Maria""}"," {
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}"," {
+  ""task"": ""Send Q2 sales deck to Maria"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,1,1234,True,True,True,False,1,1.1823,Review colleague's pull request for benchmark code,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""Review colleague's pull request for benchmark code""}","{
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Review colleague's pull request for benchmark code"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+mistral:7b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,1,1234,True,True,True,False,1,1.1806,Renew the software license for the office,June 20 at 3 PM,high,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""high"", ""task"": ""Renew the software license for the office""}","{
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}","{
+  ""task"": ""Renew the software license for the office"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""high"",
+  ""category"": ""work""
+}",,False,True,True,True,True,False
+qwen2.5:7b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,3,1236,True,True,True,False,1,3.9179,review colleague's pull request,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""review colleague's pull request""}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,1,1234,True,True,True,False,1,0.9149,review colleague's pull request,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""review colleague's pull request""}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,3,1236,True,True,True,False,1,0.9733,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,1,1234,True,True,True,False,1,0.979,submit my AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,2,1235,True,True,True,False,1,0.9537,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,2,1235,True,True,True,False,1,0.9755,submit my AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,1,1234,True,True,True,False,1,0.8593,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,1,1234,True,True,True,False,1,0.9584,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,1,1234,True,True,True,False,1,0.9786,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,1,1234,True,True,True,False,1,0.912,book a dentist appointment,next week,low,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,1,1234,True,True,True,False,1,0.874,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+qwen2.5:7b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,1,1234,True,True,True,False,1,0.9769,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,2,1235,True,True,True,False,1,1.0388,renew the software license,June 20 at 3 PM,medium,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""medium"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,3,1236,True,True,True,False,1,0.9585,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,2,1235,True,True,True,False,1,0.8569,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,1,1234,True,True,True,False,1,0.8953,call my advisor,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor""}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,2,1235,True,True,True,False,1,0.957,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,3,1236,True,True,True,False,1,0.8565,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+qwen2.5:7b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,3,1236,True,True,True,False,1,0.9011,call my advisor,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor""}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,1,1234,True,True,True,False,1,0.8739,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+qwen2.5:7b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,1,1234,True,True,True,False,1,0.8703,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,3,1236,True,True,True,False,1,0.9862,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,3,1236,True,True,True,False,1,0.9594,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,2,1235,True,True,True,False,1,0.9019,call my advisor,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor""}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,1,1234,True,True,True,False,1,0.8326,call my advisor,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor""}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,3,1236,True,True,True,False,1,1.0282,call my advisor,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor""}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,2,1235,True,True,True,False,1,1.0929,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,1,1234,True,True,True,False,1,1.0951,renew the software license,June 20 at 3 PM,medium,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""medium"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,2,1235,True,True,True,False,1,0.9055,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+qwen2.5:7b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,3,1236,True,True,True,False,1,1.0296,review colleague's pull request,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""review colleague's pull request""}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,2,1235,True,True,True,False,1,1.09,renew the software license,June 20 at 3 PM,medium,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""medium"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,3,1236,True,True,True,False,1,0.9026,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,3,1236,True,True,True,False,1,0.9425,book a dentist appointment,next week,low,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,3,1236,True,True,True,False,1,1.0263,submit my AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,1,1234,True,True,True,False,1,1.0107,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,1,1234,True,True,True,False,1,1.0263,submit my AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,2,1235,True,True,True,False,1,0.9386,book a dentist appointment,next week,low,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,2,1235,True,True,True,False,1,1.0332,review colleague's pull request,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""review colleague's pull request""}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,3,1236,True,True,True,False,1,1.0379,submit my AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_01,Remind me to submit my AI assignment tomorrow at 8 PM and mark it high priority.,0.0,2,1235,True,True,True,False,1,0.9623,submit my AI assignment,tomorrow at 8 PM,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow at 8 PM"", ""priority"": ""high"", ""task"": ""submit my AI assignment""}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""submit my AI assignment"",
+  ""due_date"": ""tomorrow at 8 PM"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,2,1235,True,True,True,False,1,1.0314,review colleague's pull request,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""review colleague's pull request""}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,3,1236,True,True,True,False,1,1.0078,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,1,1234,True,True,True,False,1,1.0076,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,3,1236,True,True,True,False,1,0.9444,book a dentist appointment,next week,low,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,2,1235,True,True,True,False,1,0.8963,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,2,1235,True,True,True,False,1,1.007,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,3,1236,True,True,True,False,1,1.0878,renew the software license,June 20 at 3 PM,medium,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""medium"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,3,1236,True,True,True,False,1,1.0187,renew the software license,June 20 at 3 PM,medium,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""medium"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_02,Add a task to send the Q2 sales deck to Maria next Friday morning. It is work and medium priority.,0.0,1,1234,True,True,True,False,1,1.0061,send the Q2 sales deck,next Friday morning,medium,work,"{""category"": ""work"", ""due_date"": ""next Friday morning"", ""priority"": ""medium"", ""task"": ""send the Q2 sales deck""}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""send the Q2 sales deck"",
+  ""due_date"": ""next Friday morning"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_04,Please remind me tonight at 9 to pay the electricity bill. This is important.,0.0,2,1235,True,True,True,False,1,1.0081,pay the electricity bill,tonight at 9,high,personal,"{""category"": ""personal"", ""due_date"": ""tonight at 9"", ""priority"": ""high"", ""task"": ""pay the electricity bill""}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""pay the electricity bill"",
+  ""due_date"": ""tonight at 9"",
+  ""priority"": ""high"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,1,1234,True,True,True,False,1,0.9431,book a dentist appointment,next week,low,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_07,Put grocery shopping for Saturday on my list. It is personal and low priority.,0.0,3,1236,True,True,True,False,1,0.8963,grocery shopping,Saturday,low,personal,"{""category"": ""personal"", ""due_date"": ""Saturday"", ""priority"": ""low"", ""task"": ""grocery shopping""}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""grocery shopping"",
+  ""due_date"": ""Saturday"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_03,"I need to book a dentist appointment sometime next week, not urgent.",0.0,2,1235,True,True,True,False,1,0.9422,book a dentist appointment,next week,low,personal,"{""category"": ""personal"", ""due_date"": ""next week"", ""priority"": ""low"", ""task"": ""book a dentist appointment""}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""book a dentist appointment"",
+  ""due_date"": ""next week"",
+  ""priority"": ""low"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_08,Remind me on June 20 at 3 PM to renew the software license for the office.,0.0,1,1234,True,True,True,False,1,1.086,renew the software license,June 20 at 3 PM,medium,work,"{""category"": ""work"", ""due_date"": ""June 20 at 3 PM"", ""priority"": ""medium"", ""task"": ""renew the software license""}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""renew the software license"",
+  ""due_date"": ""June 20 at 3 PM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,2,1235,True,True,True,False,1,1.0256,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,2,1235,True,True,True,False,1,0.8998,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
+qwen2.5:7b,constrained,task_05,Create a reminder for Monday 10 AM to review my colleague's pull request for the benchmark code.,0.0,1,1234,True,True,True,False,1,1.0273,review colleague's pull request,Monday 10 AM,medium,work,"{""category"": ""work"", ""due_date"": ""Monday 10 AM"", ""priority"": ""medium"", ""task"": ""review colleague's pull request""}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}","{
+  ""task"": ""review colleague's pull request"",
+  ""due_date"": ""Monday 10 AM"",
+  ""priority"": ""medium"",
+  ""category"": ""work""
+}",,True,True,True,True,True,True
+qwen2.5:7b,constrained,task_06,"Tomorrow afternoon I should call my advisor about the research proposal, high priority.",0.0,2,1235,True,True,True,False,1,0.8957,call my advisor,tomorrow afternoon,high,academic,"{""category"": ""academic"", ""due_date"": ""tomorrow afternoon"", ""priority"": ""high"", ""task"": ""call my advisor""}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""call my advisor"",
+  ""due_date"": ""tomorrow afternoon"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_10,Set a task for this weekend: clean out the garage and donate old clothes.,0.0,3,1236,True,True,True,False,1,0.9765,clean out the garage and donate old clothes,this weekend,medium,personal,"{""category"": ""personal"", ""due_date"": ""this weekend"", ""priority"": ""medium"", ""task"": ""clean out the garage and donate old clothes""}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}","{
+  ""task"": ""clean out the garage and donate old clothes"",
+  ""due_date"": ""this weekend"",
+  ""priority"": ""medium"",
+  ""category"": ""personal""
+}",,True,True,True,True,True,True
+qwen2.5:7b,prompt_only,task_09,Need to prepare slides for the machine learning seminar by Wednesday evening.,0.0,3,1236,True,True,True,False,1,0.8667,prepare slides,Wednesday evening,high,academic,"{""category"": ""academic"", ""due_date"": ""Wednesday evening"", ""priority"": ""high"", ""task"": ""prepare slides""}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}","{
+  ""task"": ""prepare slides"",
+  ""due_date"": ""Wednesday evening"",
+  ""priority"": ""high"",
+  ""category"": ""academic""
+}",,False,True,True,True,True,False
