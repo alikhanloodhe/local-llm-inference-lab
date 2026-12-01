@@ -1,0 +1,141 @@
+"""Configuration schema: the model registry and experiment configs (docs/DESIGN.md §5.3).
+
+An experiment config is runtime-independent YAML. It names models by registry id, so the
+repo and revision come from one place (`configs/models.yaml`). The config hash covers the
+fully resolved config: two runs with the same hash ran the same models, settings and prompts.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+ROOT = Path(__file__).resolve().parents[3]
+MODELS_YAML = ROOT / "configs" / "models.yaml"
+
+
+class _Strict(BaseModel):
+    # Unknown keys are errors: a typo such as `temprature:` must not silently fall back to a default.
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class QuantSpec(_Strict):
+    bits: int
+    group_size: int = 64
+
+
+class ModelSpec(_Strict):
+    """One model: a Hugging Face repo pinned to a commit, or a local directory (converted in M3)."""
+
+    id: str
+    repo: str | None = None
+    revision: str | None = None
+    path: str | None = None
+    params_b: float | None = None
+    quant: QuantSpec | Literal["bf16"] = "bf16"
+    stage: str | None = None
+
+    @model_validator(mode="after")
+    def _one_source(self) -> "ModelSpec":
+        if (self.repo is None) == (self.path is None):
+            raise ValueError(f"model {self.id!r}: give exactly one of `repo` or `path`")
+        if self.repo is not None and (self.revision is None or len(self.revision) != 40):
+            raise ValueError(f"model {self.id!r}: `revision` must be a full 40-character commit SHA")
+        return self
+
+    @property
+    def quant_label(self) -> str:
+        return "bf16" if self.quant == "bf16" else f"q{self.quant.bits}g{self.quant.group_size}"
+
+
+class Registry(_Strict):
+    family: str
+    models: list[ModelSpec]
+
+    def get(self, model_id: str) -> ModelSpec:
+        for model in self.models:
+            if model.id == model_id:
+                return model
+        known = ", ".join(m.id for m in self.models)
+        raise KeyError(f"unknown model id {model_id!r}; known: {known}")
+
+
+def load_registry(path: Path = MODELS_YAML) -> Registry:
+    return Registry.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+class GenerationConfig(_Strict):
+    """Held fixed across every model in an experiment (methodology rule 1)."""
+
+    temperature: float = 0.0
+    top_p: float = 1.0          # 1.0 = off
+    top_k: int = 0              # 0 = off
+    min_p: float = 0.0
+    max_tokens: int = 256
+    seed: int = 1234
+    system_prompt: str = "You are a helpful assistant."
+
+
+class BenchmarkConfig(_Strict):
+    warmup_runs: int = Field(1, ge=0)
+    repetitions: int = Field(3, ge=1)
+
+
+class PreflightConfig(_Strict):
+    require_ac_power: bool = True
+    max_background_cpu: float = 20.0   # percent; above this, warn
+
+
+class Prompt(_Strict):
+    id: str
+    text: str
+
+
+class ExperimentConfig(_Strict):
+    experiment: str
+    description: str = ""
+    hypotheses: list[str] = []
+    runtime: Literal["mlx", "fake", "ollama"] = "mlx"
+    models: list[str]
+    generation: GenerationConfig = GenerationConfig()
+    benchmark: BenchmarkConfig = BenchmarkConfig()
+    preflight: PreflightConfig = PreflightConfig()
+    prompts: list[Prompt] = []      # inline prompts (smoke tests); datasets arrive in M2
+
+    @model_validator(mode="after")
+    def _unique_prompt_ids(self) -> "ExperimentConfig":
+        ids = [p.id for p in self.prompts]
+        if len(ids) != len(set(ids)):
+            raise ValueError("prompt ids must be unique")
+        return self
+
+
+class ResolvedExperiment(BaseModel):
+    """The config plus the full specs of its models: what actually ran."""
+
+    model_config = ConfigDict(frozen=True)
+
+    config: ExperimentConfig
+    models: list[ModelSpec]
+
+    def to_dict(self) -> dict:
+        return {"config": self.config.model_dump(mode="json"), "models": [m.model_dump(mode="json") for m in self.models]}
+
+    @property
+    def config_hash(self) -> str:
+        canonical = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(canonical.encode()).hexdigest()[:12]
+
+
+def load_experiment(path: Path, registry: Registry | None = None, runtime: str | None = None) -> ResolvedExperiment:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if runtime is not None:
+        raw["runtime"] = runtime
+    config = ExperimentConfig.model_validate(raw)
+    registry = registry or load_registry()
+    return ResolvedExperiment(config=config, models=[registry.get(m) for m in config.models])

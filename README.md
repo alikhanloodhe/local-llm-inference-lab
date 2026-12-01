@@ -4,7 +4,7 @@ A reproducible study of how **model size, quantization, decoding strategy and co
 affect the **quality, speed and memory** of open-weight LLMs running locally on Apple Silicon,
 and whether first-principles models of transformer inference predict those effects.
 
-> **Status:** building (module M0). No results yet. The design, hypotheses and build plan are in
+> **Status:** building (M0 foundation done; next M1). No experiment results yet. The design, hypotheses and build plan are in
 > **[docs/DESIGN.md](docs/DESIGN.md)**. Earlier pilot results are in [reports/pilot/](reports/pilot/).
 
 ## Approach
@@ -43,9 +43,12 @@ tests/
 
 ```bash
 python3.11 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-pytest
-lab info
+pip install -e ".[dev,eval]"
+pytest                                   # offline (FakeRuntime)
+lab models                               # registry + download status
+lab run configs/experiments/smoke.yaml   # end-to-end on Qwen2.5-0.5B 4-bit
+lab calibrate                            # E0 -> results/hardware_constants.json
+lab db rebuild                           # SQLite index from the JSONL runs
 ```
 
 Hardware used: MacBook Pro, Apple M4 Pro (14-core CPU, 20-core GPU), 24 GB unified memory.

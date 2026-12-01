@@ -1,6 +1,6 @@
 # Open LLM Systems Lab: Design Document
 
-**Status:** v1.2 (agreed design, build not started; fine-tuning removed, E10 added, Ollama optional) · **Date:** 2026-12-01
+**Status:** v1.3 (M0 foundation done; fine-tuning removed, E10 added, Ollama optional) · **Date:** 2026-12-01
 **Hardware:** MacBook Pro, Apple M4 Pro (14-core CPU, 20-core GPU), 24 GB unified memory, macOS
 **How to use this document:** it is the single source of truth for scope, methodology and build order.
 Each build module (§11) is implemented and reviewed one at a time. When a decision changes, update this file first.
@@ -58,6 +58,10 @@ Every experiment follows the same loop. This loop is what makes the results defe
 | GPU matmul throughput | to be measured | Prefill ceiling ≈ FLOPs / (2N + attention) | E0 (MLX bf16 matmul microbenchmark) |
 | Per-token fixed overhead | to be measured | Explains why tiny models miss the bandwidth line | E0 (0.5B model, very short outputs) |
 | GPU wired-memory limit | ~75% of 24 GB by default | Decides whether 7B bf16 (15.2 GB) can run | E0 (inspect `iogpu.wired_limit_mb`) |
+
+E0 is implemented as `lab calibrate`, which writes the measured values to `results/hardware_constants.json`. Predictions read that file, never this table.
+- **Bandwidth constant:** the 4-bit quantized matrix-vector kernel (65536×8192, group 64), because that is the operation decode actually runs. A plain reduce and a copy are measured alongside it for comparison.
+- **Overhead method:** t_token(0.5B) − weight_bytes / BW_qmatvec. This assumes t_token = overhead + bytes/BW, which M1 tests across four sizes.
 
 **Pilot evidence (Ollama, Nov 2026):** the bandwidth model already explains decode speed. Measured speeds were 80–99% of 273 GB/s ÷ model size for llama3.2:3b (109 tok/s), mistral:7b (54) and qwen2.5:7b (57.5). See §14.
 
@@ -170,13 +174,16 @@ class Runtime(Protocol):
     def environment(self) -> dict: ...                          # versions, model digests/revisions
 ```
 
-MLX implementation notes (to be checked against the pinned `mlx-lm` version in M0):
+MLX implementation notes (verified against the pinned `mlx-lm` 0.32.2 / `mlx` 0.32.5 in M0):
 - generation uses `mlx_lm.stream_generate`;
 - sampling uses `make_sampler(temp, top_p, top_k, min_p)`;
 - peak memory comes from `mx.get_peak_memory()`, reset before each request;
 - KV-cache options are `kv_bits`, `kv_group_size` and `max_kv_size`;
 - prompt caching uses `make_prompt_cache`;
 - logprobs are the full next-token distribution, which enables the entropy and nucleus-size measurements (E3/E4).
+- **Timing:** the lab timestamps each streamed token itself. mlx-lm's own `generation_tps` divides N tokens by the time of N−1 decode steps, which inflates short outputs (2× for a 2-token answer). It is stored in `runtime_reported` only, for cross-checking.
+- **Sampler order:** `make_sampler` applies top-p/top-k to the *untempered* log-probs and divides by T afterwards, inside `categorical_sampling`. So in mlx-lm, T does **not** change which tokens survive top-p. This bears on H4.3 and is re-checked in M4.
+- **Loading never downloads.** Models resolve from the HF cache at the pinned full SHA (`local_files_only`). `lab models --download <id>` fetches them explicitly.
 
 ### 5.3 Configuration schema (example)
 
@@ -329,7 +336,7 @@ Each experiment lists: question → hypotheses with predictions → design → o
 - **Outputs:** accuracy, diversity, and **nucleus size per step** (tokens kept), computed from logprobs.
 - **H4.1** Top-p adapts the candidate set to the model's confidence: about 1 token when confident, many when uncertain. Top-k keeps a fixed number regardless.
 - **H4.2** Low top-p cancels high temperature: T=1.3 with p=0.5 is about as accurate as T=0.7 with p=1.0.
-- **H4.3** Raising T enlarges the nucleus at fixed p. This assumes temperature is applied before top-p filtering, so the order in the pinned mlx-lm sampler must be verified in M4 and documented.
+- **H4.3** Raising T enlarges the nucleus at fixed p. This assumes temperature is applied before top-p filtering. *M0 finding: mlx-lm 0.32.2 applies top-p first (see §5.2), so with the stock sampler the nucleus does not depend on T. M4 must either test H4.3 with a custom sampler that tempers first, or restate it as a prediction about the stock sampler.*
 - **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*
 
 ### E5: Context length, prefill vs decode, prompt caching
@@ -454,15 +461,18 @@ open-llm-systems-lab/            (~/Documents/Projects/open-llm-systems-lab; fre
 
 | Current | Becomes | Action |
 |---|---|---|
-| `app/stats.py` | `src/lab/analysis/stats.py` | port (bootstrap CIs, paired diffs) |
-| `app/checks.py` | `src/lab/evaluation/instructions.py` | port and extend for IFEval |
-| `app/extraction_eval.py` | `src/lab/evaluation/extraction.py` | port; add P/R/F1 and the synthetic generator |
-| `app/runtime.py` | `src/lab/core/environment.py`, `preflight.py` | port; add MLX versions, enforce AC power |
+| `app/stats.py` | `src/lab/analysis/stats.py` | **ported in M0** (bootstrap CIs, paired diffs) |
+| `app/checks.py` | `src/lab/evaluation/instructions.py` | port in M2 and extend for IFEval |
+| `app/extraction_eval.py` | `src/lab/evaluation/extraction.py` | port in M2; add P/R/F1 and the synthetic generator |
+| `app/runtime.py` | `src/lab/core/environment.py`, `preflight.py` | **ported in M0**; MLX versions added, AC power enforced |
+| `tests/fakes.py` | `src/lab/runtimes/fake.py` | **rewritten in M0** as `FakeRuntime` |
 | `app/ollama_client.py` | `src/lab/runtimes/ollama_runtime.py` | port behind the Runtime interface |
 | `app/main.py` | `src/lab/api/` | rewrite as a thin API over the lab |
 | `app/benchmark.py`, `studies.py`, `pipeline.py`, `reporting.py` | `benchmarking/`, `experiments/`, `analysis/report.py` | reuse ideas; rewrite on the new interfaces |
 | `reports/runs/20261124-121457` | `reports/pilot/run_20261124-121457/` | copied (done); summarized in `reports/pilot/README.md` |
 | `app/`, `run_*.py` | — | removed once ported (git history keeps them) |
+
+The ports are taken from the pilot repo at commit `51fbae0`. The evaluator ports moved from M0 to M2, which is where they are extended and spot-checked on real outputs.
 
 ---
 
@@ -525,7 +535,7 @@ Every number in the report is generated from stored runs.
 | Item | Risk / decision | Default |
 |---|---|---|
 | Model family | Qwen2.5 vs Qwen3 (thinking mode confounds timing and eval) | **Decided: Qwen2.5** (2026-12-01) |
-| 7B bf16 (15.2 GB) | May exceed the default GPU wired-memory limit | Try it; if needed, raise `iogpu.wired_limit_mb` (needs your `sudo`), else fall back to the 3B full ladder |
+| 7B bf16 (15.2 GB) | May exceed the default GPU wired-memory limit | E0: the default working set is 19.1 GB (`iogpu.wired_limit_mb`=0), leaving ~3.9 GB for KV cache and activations. Short contexts should fit without `sudo`; long contexts may still need the limit raised |
 | Thermal throttling | Long runs on a laptop slow down over time | Randomized blocks, log thermal state, cool-down between blocks |
 | Benchmark contamination | GSM8K and TriviaQA may be in the training data | Stated in limitations; synthetic extraction set is contamination-free |
 | Small n | 30–40 items per category means wide CIs | Report CIs; expand manifests where a hypothesis needs it |

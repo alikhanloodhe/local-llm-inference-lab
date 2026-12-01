@@ -1,0 +1,125 @@
+{
+  "spec": {
+    "bandwidth_gbs": 273.0
+  },
+  "bandwidth": {
+    "reduce": {
+      "gb_per_s": 238.14732427427433,
+      "gb_per_s_max": 246.35813334054265,
+      "n": 20,
+      "bytes_moved": 1073741824
+    },
+    "copy": {
+      "gb_per_s": 218.50489023296396,
+      "gb_per_s_max": 224.77718104423423,
+      "n": 20,
+      "bytes_moved": 2147483648
+    },
+    "qmatvec_4bit": {
+      "gb_per_s": 236.4361112942051,
+      "gb_per_s_max": 247.93385981416927,
+      "n": 20,
+      "bytes_moved": 2415919104,
+      "weight_bytes": 301989888,
+      "shape": [
+        65536,
+        8192
+      ],
+      "group_size": 64
+    }
+  },
+  "matmul_bf16": {
+    "2048": {
+      "tflops": 6.837368646426314,
+      "tflops_max": 6.942298171255441,
+      "n": 10
+    },
+    "4096": {
+      "tflops": 7.341743941656047,
+      "tflops_max": 7.4996360931862025,
+      "n": 10
+    },
+    "8192": {
+      "tflops": 7.433556521626149,
+      "tflops_max": 7.478363037113817,
+      "n": 10
+    }
+  },
+  "per_token_overhead": {
+    "model_id": "qwen0.5b-q4",
+    "weight_bytes": 278064920,
+    "output_tokens": [
+      128,
+      128,
+      128,
+      128,
+      128
+    ],
+    "ms_per_token_runs": [
+      2.3079409447817616,
+      2.3111650313701717,
+      2.3618638423806804,
+      2.3382851023476308,
+      2.298708992055067
+    ],
+    "mlx_reported_generation_tps": [
+      436.68122268262977,
+      436.06489577092356,
+      426.7102266446488,
+      431.0043055092169,
+      438.4355557224194
+    ],
+    "bandwidth_used_gbs": 236.4361112942051,
+    "ms_per_token": 2.3111650313701717,
+    "weight_stream_ms": 1.176067896219097,
+    "overhead_ms": 1.1350971351510748,
+    "overhead_share": 0.4911363402197781,
+    "implied_bandwidth_gbs": 120.31374489737304
+  },
+  "memory_limits": {
+    "iogpu_wired_limit_mb": 0,
+    "max_recommended_working_set_bytes": 19069665280,
+    "memory_size_bytes": 25769803776,
+    "recommended_share": 0.7400004069010416,
+    "device_name": "Apple M4 Pro"
+  },
+  "constants": {
+    "bandwidth_gbs": 236.4361112942051,
+    "bandwidth_share_of_spec": 0.866066341737015,
+    "matmul_tflops_bf16": 7.433556521626149,
+    "per_token_overhead_ms": 1.1350971351510748,
+    "gpu_working_set_bytes": 19069665280
+  },
+  "environment": {
+    "captured_at": "2026-12-01T17:52:13",
+    "command": "lab calibrate",
+    "python": "3.11.15",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "hardware_model": "Mac16,7",
+    "cpu_brand": "Apple M4 Pro",
+    "cpu_physical_cores": 14,
+    "total_memory_bytes": 25769803776,
+    "available_memory_bytes": 9688367104,
+    "on_ac_power": true,
+    "battery_percent": 68,
+    "thermal_state": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+    "iogpu_wired_limit_mb": 0,
+    "packages": {
+      "mlx": "0.32.5",
+      "mlx-lm": "0.32.2",
+      "transformers": "5.24.1",
+      "huggingface_hub": "2.5.0",
+      "numpy": "2.4.6",
+      "pydantic": "2.14.4"
+    },
+    "lab_git": {
+      "commit": "4bf82ea1093dc44cf7447d040f25a048cbc280b3",
+      "dirty": true
+    },
+    "preflight": {
+      "on_ac_power": true,
+      "background_cpu_percent": 16.0,
+      "warnings": []
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Model registry. Weights are never committed; this file pins what to download.
-# Revisions are the Hugging Face commit SHAs observed on 2026-12-01 (prefix); the full SHA
-# is resolved and recorded in environment.json at download time.
+# Revisions are the full Hugging Face commit SHAs, verified on 2026-12-01. Loading is pinned to them
+# and never downloads implicitly: `lab models download <id>` fetches a model (ask the user first).
 # Architecture facts (layers, KV heads, ...) are read from each model's config.json at runtime,
 # not duplicated here.
 
@@ -10,25 +10,25 @@ models:
   # Stage A: needed from M0 (scaling ladder, sampling, smoke tests)
   - id: qwen0.5b-q4
     repo: mlx-community/Qwen2.5-0.5B-Instruct-4bit
-    revision: a5339a4131
+    revision: a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3
     params_b: 0.5
     quant: {bits: 4, group_size: 64}
     stage: A
   - id: qwen1.5b-q4
     repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
-    revision: 8b403126fc
+    revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677
     params_b: 1.5
     quant: {bits: 4, group_size: 64}
     stage: A
   - id: qwen3b-q4
     repo: mlx-community/Qwen2.5-3B-Instruct-4bit
-    revision: 4f83f8f146
+    revision: 4f83f8f146fdf28b512a06562b671d7af4fab457
     params_b: 3.1
     quant: {bits: 4, group_size: 64}
     stage: A
   - id: qwen7b-q4
     repo: mlx-community/Qwen2.5-7B-Instruct-4bit
-    revision: c26a38f6a3
+    revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
     params_b: 7.6
     quant: {bits: 4, group_size: 64}
     stage: A
@@ -36,19 +36,19 @@ models:
   # Stage B: needed from M3 (top of scaling ladder, quantization baselines)
   - id: qwen14b-q4
     repo: mlx-community/Qwen2.5-14B-Instruct-4bit
-    revision: dad510143a
+    revision: dad510143ae5cdb1466778bde3161460f9e9f604
     params_b: 14.7
     quant: {bits: 4, group_size: 64}
     stage: B
   - id: qwen7b-bf16
     repo: Qwen/Qwen2.5-7B-Instruct
-    revision: a09a35458c
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
     params_b: 7.6
     quant: bf16
     stage: B
   - id: qwen3b-bf16
     repo: Qwen/Qwen2.5-3B-Instruct
-    revision: aa8e725379
+    revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
     params_b: 3.1
     quant: bf16
     stage: B

@@ -27,21 +27,22 @@
 - **Fine-tuning/LoRA is out of scope** (the user does it in another project). E8 and M7 are unused IDs.
 - **E10 (constrained vs prompt-only JSON decoding)** is included, in module M4.
 - Quantized variants are converted locally with `mlx_lm.convert` from the same bf16 weights (group size 64).
-- Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub during M0. The local copy was deleted.
+- Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2; the Ollama client in M6, only if E9 is run. The local copy was deleted.
 
 ## Current status
-- Scaffold done (repo layout, `configs/models.yaml`, `lab info`, 3 structure tests).
-- **Next: M0 (Foundation).** Waiting on the user's go-ahead for:
-  1. creating `.venv` (Python 3.11) and `pip install -e ".[dev,eval]"`, which installs mlx and mlx-lm;
-  2. downloading stage-A models (~7 GB): `mlx-community/Qwen2.5-{0.5B,1.5B,3B,7B}-Instruct-4bit`.
-
-  Then pin `mlx-lm` in `pyproject.toml`.
-
-Update this "Current status" section at the end of every module.
+- **M0 (Foundation) done, awaiting review (2026-12-01).** `.venv` (Python 3.11) with `mlx==0.32.5` and `mlx-lm==0.32.2` (pinned). The 0.5B 4-bit model is downloaded; the 1.5B/3B/7B downloads wait for the start of M1 (the user chose to defer them).
+  - `lab run configs/experiments/smoke.yaml` works.
+  - `results/hardware_constants.json` was produced by `lab calibrate`.
+  - 18 offline tests pass.
+- The pilot's evaluator ports (`checks.py`, `extraction_eval.py`, from Local-LLM-Analysis@51fbae0) moved to M2.
+- **Next: M1 (Benchmark engine).** At its start, ask before downloading `mlx-community/Qwen2.5-{1.5B,3B,7B}-Instruct-4bit` (0.87 + 1.74 + 4.28 GB).
 
 ## Commands
 ```bash
 source .venv/bin/activate
-pytest            # offline tests (FakeRuntime; no models needed)
-lab info
+pytest                                   # offline tests (FakeRuntime; no models needed)
+lab models [--download ID ...]           # registry + download status (ask before downloading)
+lab run configs/experiments/smoke.yaml   # [--runtime fake] [--allow-battery]
+lab calibrate                            # E0 -> results/hardware_constants.json
+lab db rebuild                           # SQLite index from results/runs/*/records.jsonl
 ```

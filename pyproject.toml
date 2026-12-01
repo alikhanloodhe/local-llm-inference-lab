@@ -9,7 +9,8 @@ description = "Controlled experiments on the quality, speed and memory of locall
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "mlx-lm",          # pinned to an exact version in M0 once installed
+    "mlx==0.32.5",     # pinned in M0; APIs drift between versions (DESIGN.md §13)
+    "mlx-lm==0.32.2",
     "pydantic>=2.7",
     "pyyaml>=6.0",
     "numpy>=1.26",

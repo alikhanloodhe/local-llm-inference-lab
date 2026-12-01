@@ -1,0 +1,24 @@
+# Smoke test: proves the pipeline end to end (load -> generate -> records.jsonl -> lab.db).
+# Not an experiment: no hypotheses, three toy prompts, short outputs.
+experiment: smoke
+description: End-to-end pipeline check on the smallest model.
+runtime: mlx
+models: [qwen0.5b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 64
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+benchmark:
+  warmup_runs: 1
+  repetitions: 3
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20
+prompts:
+  - id: capital
+    text: "What is the capital of France? Answer in one word."
+  - id: arithmetic
+    text: "What is 17 * 23? Give only the number."
+  - id: explain
+    text: "In two sentences, explain what a KV cache is in a transformer."
