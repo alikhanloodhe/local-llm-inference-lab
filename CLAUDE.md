@@ -30,14 +30,14 @@
 - Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2; the Ollama client in M6, only if E9 is run. The local copy was deleted.
 
 ## Current status
-- **M0 (Foundation) done and committed.**
-- **M1 (Benchmark engine) done, awaiting review (2026-12-01).** The four stage-A models are downloaded.
-  - `lab bench configs/experiments/bench_stage_a.yaml` → run `20261201-193453-bench_stage_a` with `report.md` and chart.
-  - The overhead model predicts decode within 2%. Resident memory is within 1.5% of the prediction.
-  - H1.1 is partly supported and H1.2 fails for 3B/7B (see DESIGN.md §11.1).
-  - 31 offline tests pass.
-  - A first run with colliding block IDs is kept in `results/runs/_invalid/`.
-- **Next: M2 (Evaluation engine).** Port `checks.py` and `extraction_eval.py` from Local-LLM-Analysis@51fbae0. No new models are needed.
+- **M0 (Foundation) and M1 (Benchmark engine) done and committed.**
+- **M2 (Evaluation engine) done, awaiting review (2026-12-01).**
+  - core_v1 has 200 items (50 dev / 150 test). It is built from pinned sources in `datasets/raw/` (git-ignored, ~39 MB); items and manifest are committed.
+  - There are 8 evaluators and a scorer, and 76 offline tests pass.
+  - Deliverable: run `20261201-212010-eval_dev_7b` with `eval_report.md`.
+  - All 50 dev responses were checked by hand; two flaws were fixed (currency prompt, truncation). See DESIGN.md §11.2.
+  - **The test split has never been run.**
+- **Next: M3 (Scaling + quantization).** It needs the stage-B downloads (ask first): `mlx-community/Qwen2.5-14B-Instruct-4bit` (8.31 GB), `Qwen/Qwen2.5-7B-Instruct` bf16 (15.23 GB), `Qwen/Qwen2.5-3B-Instruct` bf16 (6.17 GB).
 
 ## Commands
 ```bash
@@ -48,5 +48,8 @@ lab run configs/experiments/smoke.yaml   # [--runtime fake] [--allow-battery]
 lab calibrate                            # E0 -> results/hardware_constants.json
 lab bench configs/experiments/bench_stage_a.yaml   # predictions -> timed run -> report
 lab report <run_id>                      # regenerate report.md + chart from stored files
+lab data download|build|verify         # pinned dataset sources -> core_v1 items + manifest (hash-checked)
+lab eval configs/experiments/eval_dev_7b.yaml   # generate on dev, then score (test split needs --allow-test)
+lab score <run_id>                       # re-score an eval run from stored records
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl
 ```

@@ -1,7 +1,7 @@
 """Command-line entry point: `lab <command>`.
 
 Commands are added module by module (docs/DESIGN.md §11).
-M0: info, env, models, run, calibrate, db rebuild. M1: bench, report.
+M0: info, env, models, run, calibrate, db rebuild. M1: bench, report. M2: data, eval, score.
 """
 
 from __future__ import annotations
@@ -90,6 +90,49 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _data(args: argparse.Namespace) -> int:
+    from lab.evaluation import datasets
+
+    manifest = datasets.MANIFESTS / f"{args.name}.json"
+    if args.action == "download":
+        datasets.download_sources()
+        print("downloaded pinned sources to datasets/raw/")
+    elif args.action == "build":
+        m = datasets.build_core_v1(args.name)
+        print(f"built {len(m['items'])} items -> datasets/processed/{args.name}.jsonl + {manifest.relative_to(datasets.ROOT)}")
+    elif args.action == "verify":
+        print(f"{datasets.verify(manifest)} items match their manifest hashes")
+    return 0
+
+
+def _eval(args: argparse.Namespace) -> int:
+    from lab.core.config import load_experiment
+    from lab.evaluation.scoring import render_eval
+    from lab.experiments.runner import run_experiment
+
+    resolved = load_experiment(Path(args.config), runtime=args.runtime)
+    ds = resolved.config.dataset
+    if ds is None:
+        raise SystemExit("eval configs need a `dataset:` section")
+    if ds.split in ("test", "all") and not args.allow_test:
+        raise SystemExit("refusing to touch the held-out test split without --allow-test (final runs only)")
+    store = run_experiment(resolved, results_dir=Path(args.results_dir) if args.results_dir else None,
+                           allow_battery=args.allow_battery)
+    print(render_eval(store.run_dir))
+    return 0
+
+
+def _score(args: argparse.Namespace) -> int:
+    from lab.core.storage import results_root
+    from lab.evaluation.scoring import render_eval
+
+    run_dir = Path(args.run)
+    if not run_dir.is_dir():
+        run_dir = (Path(args.results_dir) if args.results_dir else results_root()) / "runs" / args.run
+    print(render_eval(run_dir))
+    return 0
+
+
 def _calibrate(args: argparse.Namespace) -> int:
     from lab.benchmarking.calibration import run_calibration
     from lab.core.config import PreflightConfig, ROOT
@@ -152,6 +195,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("run", help="run id or run directory")
     p.add_argument("--results-dir")
     p.set_defaults(func=_report)
+
+    p = sub.add_parser("data", help="evaluation datasets")
+    p.add_argument("action", choices=["download", "build", "verify"])
+    p.add_argument("--name", default="core_v1")
+    p.set_defaults(func=_data)
+
+    p = sub.add_parser("eval", help="generate on a dataset split, then score")
+    p.add_argument("config")
+    p.add_argument("--runtime", choices=["mlx", "fake"])
+    p.add_argument("--results-dir")
+    p.add_argument("--allow-test", action="store_true", help="allow the held-out test split (final runs only)")
+    p.add_argument("--allow-battery", action="store_true")
+    p.set_defaults(func=_eval)
+
+    p = sub.add_parser("score", help="re-score an eval run from its stored records")
+    p.add_argument("run", help="run id or run directory")
+    p.add_argument("--results-dir")
+    p.set_defaults(func=_score)
 
     p = sub.add_parser("calibrate", help="E0: measure hardware constants")
     p.add_argument("--model", default="qwen0.5b-q4", help="model for the per-token overhead floor")

@@ -558,6 +558,50 @@ H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in 
 
   For E1 (M3), H1.2 is restated as the derived ratio. *This revision was made after seeing M1 data and is reported as such.*
 
+### 11.2 M2 design: evaluation engine (agreed 2026-12-01)
+
+**Sources.** Each source is pinned to a dataset commit and downloaded as a single file to `datasets/raw/` (~39 MB in total). `lab data build` samples the items with a fixed seed and writes:
+- `datasets/processed/core_v1.jsonl`: the items, committed;
+- `datasets/manifests/core_v1.json`: source revisions, the seed, and each item's id, category, split and sha256.
+
+`lab data verify` recomputes the hashes, so a silently edited item is detected.
+
+**Split.** 50 dev / 150 test, stratified by category; for grounded answering, also by answerable vs unanswerable. Dev counts: math 7, QA 10, extraction 10, summarization 8, grounded 8 (4 + 4), instruction 7. `lab eval` refuses `split: test` without `--allow-test`.
+
+**Per-category prompt and primary score.** Every item score is in [0, 1]. The category score is the mean over items with a 95% bootstrap CI.
+
+| Category | Prompt asks for | Primary score | Also reported |
+|---|---|---|---|
+| Math (GSM8K) | step-by-step reasoning, then `Final answer: <number>` | numeric match of the final-answer line; if there is no such line, the last number in the text | answer-line present |
+| QA (TriviaQA) | a short answer only | gold alias appears as a whole-token span in the normalized response | EM, token F1 (max over aliases) |
+| Extraction (synthetic) | JSON with the given keys only | field-level F1 on the lenient parse | strict validity (the whole response is JSON with exactly the keys), lenient validity (after stripping fences or prose), precision and recall |
+| Summarization (CNN/DM) | a 3–4 sentence summary | ROUGE-L F1 against the highlights (with stemming) | — (human ratings come in M8) |
+| Grounded (SQuAD v2) | an answer from the context only, else exactly `unanswerable` | answerable: token F1; unanswerable: 1 if abstained | EM, abstention precision and recall, **hallucination rate** |
+| Instruction (IFEval) | the original prompt | prompt-level strict pass (all instructions obeyed) | instruction-level pass rate |
+
+- **IFEval subset:** only items whose instructions all have a verifier implemented here, a re-implementation of IFEval's rules. `language:response_language` is excluded because it needs a language detector.
+- **The QA containment metric is lenient by design.** The pilot's lesson was that strict matching hides correct answers. EM is reported alongside, so hedged multi-answer responses show up as a gap between the two.
+- **Synthetic extraction:** 4 record types (invoice, meeting, task, shipping notice) × 2 phrasing templates each. Field values are random but realistic, so the labels are exact. Dates use ISO format and amounts are numbers.
+
+**Runner.** Eval configs reference a dataset (`dataset: {manifest, split}`), so the manifest's hash is part of the config hash.
+- Generations are stored in `records.jsonl`, as for benchmarks.
+- Scores are derived: `lab score <run>` recomputes `scores.jsonl` and `eval_report.md` from the records and the verified items, so an evaluator fix never requires re-running a model.
+
+**Validation (part of the deliverable).** Each evaluator is unit-tested on hand-made cases. After the 7B dev run, every dev item's response and score is read by hand, and any disagreement is fixed or reported. Gold answers are audited when the dataset is built.
+
+**Findings from the gold audit and the dev spot-check (2026-12-01).** All 50 responses from the first 7B dev run were read next to their scores.
+- **Evaluator agreement.** The evaluators matched human judgement on every item except one prompt-design flaw (below). The false negatives the pilot suffered did not recur:
+  - math caught a `\boxed{14}` answer without an answer line through the last-number fallback;
+  - QA scored "Dublin, Ireland" and "Liechtenstein" (alias spelling "Lichtenstein") correctly.
+- **Fixed: the currency prompt.** It said only "a string", so the model's `"$"` was a defensible answer and the gold `"USD"` was unfair. The prompt now asks for a 3-letter ISO code. core_v1 was rebuilt; only the 10 invoice items changed, and the ids and splits are identical. The test split had not been touched.
+- **Fixed: truncation.** `max_tokens` 512 truncated one long IFEval answer, so the closing quotation mark never appeared. Eval runs use 1024, and the report counts truncations.
+- **Safeguard.** `lab score` refuses to re-score a run whose dataset hash no longer matches the manifest.
+- **Real model behaviour, not evaluator error:**
+  - extraction strict validity was 0% because every answer was wrapped in a ```json fence, while lenient validity was 100% (the pilot's Llama finding, now for Qwen-7B; motivates E10);
+  - all 4 QA misses were confident wrong answers;
+  - IFEval failures included "my answer is no." where the exact phrase "My answer is no." was required (correct under strict rules).
+- **Alias audit.** TriviaQA alias lists include short forms (`jfk`, `ny`, `7`). One test item (the Big Mac ingredients) is effectively unanswerable under containment and is listed as a known limitation.
+
 ---
 
 ## 12. Dashboard and report

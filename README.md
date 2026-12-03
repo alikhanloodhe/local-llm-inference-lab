@@ -4,7 +4,7 @@ A reproducible study of how **model size, quantization, decoding strategy and co
 affect the **quality, speed and memory** of open-weight LLMs running locally on Apple Silicon,
 and whether first-principles models of transformer inference predict those effects.
 
-> **Status:** building (M0 foundation and M1 benchmark engine done; next M2). Preliminary speed/memory results only. The design, hypotheses and build plan are in
+> **Status:** building (M0 foundation, M1 benchmark engine, M2 evaluation engine done; next M3). Preliminary speed/memory results only. The design, hypotheses and build plan are in
 > **[docs/DESIGN.md](docs/DESIGN.md)**. Earlier pilot results are in [reports/pilot/](reports/pilot/).
 
 ## Approach

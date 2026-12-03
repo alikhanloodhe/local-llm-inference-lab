@@ -1,0 +1,19 @@
+# M2 deliverable: Qwen2.5-7B 4-bit on the dev split of core_v1, greedy.
+experiment: eval_dev_7b
+description: Evaluation engine check on the dev split (50 items). For checking prompts and evaluators, not conclusions.
+runtime: mlx
+models: [qwen7b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 1024        # 512 truncated a long IFEval answer in the first dev run
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+dataset:
+  manifest: datasets/manifests/core_v1.json
+  split: dev
+benchmark:
+  warmup_runs: 1
+  repetitions: 1          # greedy is deterministic (H3.1), so one pass per item
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

@@ -135,6 +135,12 @@ def synthetic_prompts(spec: SyntheticPrompts) -> list["Prompt"]:
     return out
 
 
+class DatasetRef(_Strict):
+    manifest: str                                   # path relative to the repo root
+    split: Literal["dev", "test", "all"] = "dev"
+    categories: list[str] | None = None
+
+
 class ExperimentConfig(_Strict):
     experiment: str
     description: str = ""
@@ -146,9 +152,16 @@ class ExperimentConfig(_Strict):
     preflight: PreflightConfig = PreflightConfig()
     prompts: list[Prompt] = []      # inline prompts (smoke tests); datasets arrive in M2
     synthetic_prompts: SyntheticPrompts | None = None
+    dataset: DatasetRef | None = None               # evaluation items (M2); verified against the manifest
 
     def all_prompts(self) -> list[Prompt]:
-        return list(self.prompts) + (synthetic_prompts(self.synthetic_prompts) if self.synthetic_prompts else [])
+        out = list(self.prompts) + (synthetic_prompts(self.synthetic_prompts) if self.synthetic_prompts else [])
+        if self.dataset:
+            from lab.evaluation.datasets import load_items
+
+            out += [Prompt(id=it["id"], text=it["prompt"])
+                    for it in load_items(ROOT / self.dataset.manifest, self.dataset.split, self.dataset.categories)]
+        return out
 
     @model_validator(mode="after")
     def _unique_prompt_ids(self) -> "ExperimentConfig":
@@ -161,15 +174,19 @@ class ExperimentConfig(_Strict):
 
 
 class ResolvedExperiment(BaseModel):
-    """The config plus the full specs of its models: what actually ran."""
+    """The config plus the full specs of its models (and the manifest's hash): what actually ran."""
 
     model_config = ConfigDict(frozen=True)
 
     config: ExperimentConfig
     models: list[ModelSpec]
+    dataset_sha256: str | None = None
 
     def to_dict(self) -> dict:
-        return {"config": self.config.model_dump(mode="json"), "models": [m.model_dump(mode="json") for m in self.models]}
+        out = {"config": self.config.model_dump(mode="json"), "models": [m.model_dump(mode="json") for m in self.models]}
+        if self.dataset_sha256:
+            out["dataset_sha256"] = self.dataset_sha256
+        return out
 
     @property
     def config_hash(self) -> str:
@@ -183,4 +200,7 @@ def load_experiment(path: Path, registry: Registry | None = None, runtime: str |
         raw["runtime"] = runtime
     config = ExperimentConfig.model_validate(raw)
     registry = registry or load_registry()
-    return ResolvedExperiment(config=config, models=[registry.get(m) for m in config.models])
+    ds_hash = None
+    if config.dataset:
+        ds_hash = hashlib.sha256((ROOT / config.dataset.manifest).read_bytes()).hexdigest()
+    return ResolvedExperiment(config=config, models=[registry.get(m) for m in config.models], dataset_sha256=ds_hash)
