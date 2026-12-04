@@ -53,6 +53,12 @@ models:
     quant: bf16
     stage: B
 
-# Derived locally in M3 with mlx_lm.convert (group size 64) from the bf16 checkpoints above:
-#   qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3  -> models/qwen2.5-7b-q{8,6,4,3}
-#   qwen3b-q8, qwen3b-q4-local                        -> models/qwen2.5-3b-q{8,4}
+  # Stage B, derived locally in M3 Task 4 (E2): `lab convert <id>` runs mlx_lm.convert (affine, group 64)
+  # on the pinned bf16 snapshot above. Weights stay in models/ (git-ignored); conversion.json beside
+  # them records the source revision, library versions and file hashes.
+  - {id: qwen7b-q8, path: models/qwen2.5-7b-q8, derived_from: qwen7b-bf16, params_b: 7.6, quant: {bits: 8, group_size: 64}, stage: B}
+  - {id: qwen7b-q6, path: models/qwen2.5-7b-q6, derived_from: qwen7b-bf16, params_b: 7.6, quant: {bits: 6, group_size: 64}, stage: B}
+  - {id: qwen7b-q4-local, path: models/qwen2.5-7b-q4, derived_from: qwen7b-bf16, params_b: 7.6, quant: {bits: 4, group_size: 64}, stage: B}
+  - {id: qwen7b-q3, path: models/qwen2.5-7b-q3, derived_from: qwen7b-bf16, params_b: 7.6, quant: {bits: 3, group_size: 64}, stage: B}
+  - {id: qwen3b-q8, path: models/qwen2.5-3b-q8, derived_from: qwen3b-bf16, params_b: 3.1, quant: {bits: 8, group_size: 64}, stage: B}
+  - {id: qwen3b-q4-local, path: models/qwen2.5-3b-q4, derived_from: qwen3b-bf16, params_b: 3.1, quant: {bits: 4, group_size: 64}, stage: B}

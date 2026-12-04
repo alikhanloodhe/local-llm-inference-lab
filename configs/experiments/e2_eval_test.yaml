@@ -1,0 +1,23 @@
+# M3 Task 6a / E2 quality: the same weights at different precisions on the held-out TEST split of core_v1.
+# Local conversions only (Task 4, bf16 scales). Rules H2.4a-e and H2.5 were written in DESIGN.md §8 E2
+# before this run. Settings are identical to e1_eval_test, so the mlx-community 4-bit answers from that run
+# can be used as a side comparison without re-running them.
+experiment: e2_eval_test
+description: E2 accuracy and agreement with bf16 on the test split (150 items), Qwen2.5 7B and 3B at bf16/8/6/4/3-bit (H2.4, H2.5).
+hypotheses: [H2.4a, H2.4b, H2.4c, H2.4d, H2.4e, H2.5]
+runtime: mlx
+models: [qwen7b-bf16, qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3, qwen3b-bf16, qwen3b-q8, qwen3b-q4-local]
+generation:
+  temperature: 0.0
+  max_tokens: 1024
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+dataset:
+  manifest: datasets/manifests/core_v1.json
+  split: test
+benchmark:
+  warmup_runs: 1
+  repetitions: 1          # greedy is deterministic, so one pass per item
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

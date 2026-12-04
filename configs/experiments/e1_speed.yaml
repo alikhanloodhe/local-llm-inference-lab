@@ -1,0 +1,28 @@
+# M3 Task 1 / E1 speed + memory: the five Qwen2.5 4-bit sizes, predicted vs measured.
+# Identical to bench_stage_a except that 14B is added, so the M1 results are directly comparable.
+# All five run in one session (randomized blocks), so session-to-session differences cannot bias the comparison.
+experiment: e1_speed
+description: E1 decode / prefill / TTFT / memory of Qwen2.5 0.5B-14B 4-bit (H1.1, H1.2, H1.2b, H1.4).
+hypotheses: [H1.1, H1.2, H1.2b, H1.4]
+runtime: mlx
+models: [qwen0.5b-q4, qwen1.5b-q4, qwen3b-q4, qwen7b-q4, qwen14b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 256
+  ignore_eos: true
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+synthetic_prompts:
+  n: 8
+  words: 512
+  instruction: "Summarize the text above in detail."
+  seed: 0
+benchmark:
+  warmup_runs: 2
+  repetitions: 3
+  order: randomized_blocks
+  order_seed: 0
+  cooldown_s: 5
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

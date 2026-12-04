@@ -21,7 +21,7 @@ from typing import Any
 
 from lab.core.config import ROOT
 
-KV_DTYPE_BYTES = 2      # fp16: the activation dtype of these MLX checkpoints (their scales are F16)
+KV_DTYPE_BYTES = 2      # the activation dtype: float16 (mlx-community scales) or bf16 (bf16 and local conversions)
 
 
 @dataclass(frozen=True)
@@ -120,6 +120,7 @@ def predict(facts: ModelFacts, constants: dict[str, Any], prompt_tokens: int, ou
     params = param_counts(facts.arch)
     return {
         "model_id": facts.model_id,
+        "quant_bits": (facts.arch.get("quantization") or {}).get("bits", 16),
         "inputs": {"prompt_tokens": prompt_tokens, "output_tokens": output_tokens, "mean_decode_context": mean_context,
                    "bandwidth_gbs": constants["bandwidth_gbs"], "per_token_overhead_ms": constants["per_token_overhead_ms"],
                    "matmul_tflops_bf16": constants["matmul_tflops_bf16"]},

@@ -1,0 +1,30 @@
+# M3 Task 5 / E2 speed + memory: the same weights at different precisions, predicted vs measured.
+# 7B at bf16/8/6/4/3-bit and 3B at bf16/8/4-bit, all converted locally from the bf16 checkpoints (Task 4,
+# bf16 scales, so every model computes in bf16). qwen7b-q4 (mlx-community, float16 scales) is a side
+# comparison: effectively the same 4-bit weights, computed in float16. It is not part of the H2.3 test.
+# Workload identical to e1_speed, so the 4-bit results are directly comparable.
+experiment: e2_speed
+description: E2 decode / prefill / memory vs precision for Qwen2.5 7B and 3B (H2.1, H2.2, H2.3).
+hypotheses: [H2.1, H2.2, H2.3]
+runtime: mlx
+models: [qwen7b-bf16, qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3, qwen3b-bf16, qwen3b-q8, qwen3b-q4-local, qwen7b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 256
+  ignore_eos: true
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+synthetic_prompts:
+  n: 8
+  words: 512
+  instruction: "Summarize the text above in detail."
+  seed: 0
+benchmark:
+  warmup_runs: 2
+  repetitions: 3
+  order: randomized_blocks
+  order_seed: 0
+  cooldown_s: 5
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

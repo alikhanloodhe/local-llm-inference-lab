@@ -1,0 +1,56 @@
+# M3 Task 6a: E2 quantization quality report (H2.4a-e, H2.5; rules in DESIGN.md §8 E2).
+# `lab analyze configs/analysis/e2.yaml` regenerates results/analysis/e2_quantization/ from the stored runs only.
+analysis: e2_quantization
+eval_run: 20261204-160336-e2_eval_test
+speed_run: 20261204-150513-e2_speed
+side_eval_run: 20261203-233830-e1_eval_test    # mlx-community 4-bit answers (float16 scales), side comparison only
+side_models: [qwen7b-q4, qwen3b-q4]
+families:
+  7B:
+    reference: qwen7b-bf16
+    quantized: [qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3]
+    side: [qwen7b-q4]
+    bits: {qwen7b-bf16: 16, qwen7b-q8: 8, qwen7b-q6: 6, qwen7b-q4-local: 4, qwen7b-q3: 3, qwen7b-q4: 4}
+  3B:
+    reference: qwen3b-bf16
+    quantized: [qwen3b-q8, qwen3b-q4-local]
+    side: [qwen3b-q4]
+    bits: {qwen3b-bf16: 16, qwen3b-q8: 8, qwen3b-q4-local: 4, qwen3b-q4: 4}
+tests:
+  reference: qwen7b-bf16
+  H2.4a: qwen7b-q8
+  H2.4b: qwen7b-q4-local
+  H2.4c: qwen7b-q3
+  H2.4d: qwen7b-q3
+  H2.4e: [qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3]
+  H2.5: [qwen7b-q4-local, qwen3b-bf16]
+agreement_pairs:              # extra: same 4-bit weights in effect, different scale dtype / mlx-lm version
+  - [qwen7b-q4-local, qwen7b-q4]
+bootstrap:
+  n: 10000
+  seed: 0
+sensitivity:                  # as in E1 (DESIGN.md §8 E1); primary verdicts use all items
+  exclude_items: [instruction-3425, instruction-1216, qa-qg_3766]
+  grounded_answerable_metric: containment
+pareto:                       # M3 Task 7: every E1 and E2 configuration (DESIGN.md §8 E2)
+  eval_runs: [20261203-233830-e1_eval_test, 20261204-160336-e2_eval_test]
+  speed_runs: [20261203-191608-e1_speed, 20261204-150513-e2_speed]      # later run wins for a model in both
+  perplexity_run: 20261204-175306-e2_perplexity
+  groups:
+    size: {label: "size ladder, 4-bit mlx-community (E1)", color: "#00b894", hollow: true}
+    7B: {label: "7B precision ladder (local)", color: "#257de0", line: true}
+    3B: {label: "3B precision ladder (local)", color: "#f47230", line: true}
+  configurations:
+    qwen0.5b-q4: {label: "0.5B 4-bit", group: size, pos: ar}
+    qwen1.5b-q4: {label: "1.5B 4-bit", group: size, pos: ar}
+    qwen3b-q4: {label: "3B 4-bit", group: size, pos: l}
+    qwen7b-q4: {label: "7B 4-bit", group: size, pos: a}
+    qwen14b-q4: {label: "14B 4-bit", group: size, pos: a}
+    qwen7b-bf16: {label: "7B bf16", group: 7B, pos: a}
+    qwen7b-q8: {label: "7B 8-bit", group: 7B, pos: b}
+    qwen7b-q6: {label: "7B 6-bit", group: 7B, pos: a}
+    qwen7b-q4-local: {label: "7B 4-bit (local)", group: 7B, pos: br}
+    qwen7b-q3: {label: "7B 3-bit", group: 7B, pos: b}
+    qwen3b-bf16: {label: "3B bf16", group: 3B, pos: b}
+    qwen3b-q8: {label: "3B 8-bit", group: 3B, pos: a}
+    qwen3b-q4-local: {label: "3B 4-bit (local)", group: 3B, pos: a}

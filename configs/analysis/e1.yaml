@@ -1,0 +1,13 @@
+# M3 Task 3: E1 scaling report. Combines the stored speed run (Task 1) and test-split eval run (Task 2).
+# `lab analyze configs/analysis/e1.yaml` regenerates results/analysis/e1_scaling/ from these files only.
+analysis: e1_scaling
+speed_run: 20261203-191608-e1_speed
+eval_run: 20261203-233830-e1_eval_test
+models: [qwen0.5b-q4, qwen1.5b-q4, qwen3b-q4, qwen7b-q4, qwen14b-q4]   # ascending size
+bootstrap:
+  n: 10000
+  seed: 0
+# Added after the test audit (DESIGN.md §8 E1); the primary verdicts use all items.
+sensitivity:
+  exclude_items: [instruction-3425, instruction-1216, qa-qg_3766]   # >=1200 words; >=800 words; Big Mac
+  grounded_answerable_metric: containment

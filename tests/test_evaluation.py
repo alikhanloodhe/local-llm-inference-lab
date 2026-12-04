@@ -46,6 +46,12 @@ def test_token_f1():
     ("first 10, then 12\nFinal answer: 12", 10, False),     # the final line wins, not the first number
     ("no line, but the result is 7", 7, True),              # fallback: last number
     ("Final answer: −3", -3, True),                         # unicode minus
+    # E1 dev audit (2026-12-03): real 1.5B responses with the number on the lines after the marker
+    ("Total cost} = 72.00 + 60.00 + 48.00 = 180.00\n   \\]\n\n**Final answer:**\n\\[\n\\boxed{180.00}\n\\]", 180, True),
+    ("Rainfall = \\( 5 \\) inches\n\n**Final Answer:**\n- There will be **5 inches** of rain on Tuesday.", 5, True),
+    ("**Final answer:**\n\\[\n\\boxed{15}\n\\]\n\nFinal answer: 15", 15, True),   # repeated marker
+    ("Final answer: the result is \\boxed{12} after 3 days", 12, True),   # boxed wins over the first number
+    ("x = 9\nFinal answer: see above", 9, True),            # marker without a number: last number
 ])
 def test_numeric_match(response, gold, ok):
     assert numeric.numeric_match(response, gold)["score"] == float(ok)

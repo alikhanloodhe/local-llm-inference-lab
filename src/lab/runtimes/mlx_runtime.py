@@ -37,9 +37,13 @@ def resolve_model_path(model: ModelSpec) -> Path:
     """Local directory of the model's weights, without touching the network."""
 
     if model.path is not None:
+        from lab.core.config import ROOT
+
         path = Path(model.path)
+        path = path if path.is_absolute() else ROOT / path
         if not path.is_dir():
-            raise ModelNotDownloaded(f"{model.id}: local path {path} does not exist")
+            hint = f"; create it with `lab convert {model.id}`" if model.derived_from else ""
+            raise ModelNotDownloaded(f"{model.id}: local path {path} does not exist{hint}")
         return path
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError

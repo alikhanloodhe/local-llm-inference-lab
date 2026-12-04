@@ -1,0 +1,21 @@
+# M3 Task 2, step 1: all five Qwen2.5 4-bit sizes on the DEV split of core_v1.
+# Purpose: check that the evaluators judge small models' answers fairly (M2's hand audit covered 7B only),
+# before prompts and evaluators are frozen and the test split is run. Not for conclusions.
+experiment: e1_eval_dev
+description: E1 evaluator check on dev (50 items) for Qwen2.5 0.5B-14B 4-bit, greedy.
+runtime: mlx
+models: [qwen0.5b-q4, qwen1.5b-q4, qwen3b-q4, qwen7b-q4, qwen14b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 1024        # same as eval_dev_7b
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+dataset:
+  manifest: datasets/manifests/core_v1.json
+  split: dev
+benchmark:
+  warmup_runs: 1
+  repetitions: 1          # greedy is deterministic, so one pass per item
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

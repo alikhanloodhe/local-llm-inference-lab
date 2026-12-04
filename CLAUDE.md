@@ -30,15 +30,38 @@
 - Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2; the Ollama client in M6, only if E9 is run. The local copy was deleted.
 
 ## Current status
-- **M0 (Foundation) and M1 (Benchmark engine) done and committed.**
-- **M2 (Evaluation engine) done, awaiting review (2026-12-01).**
+- **M0 (Foundation), M1 (Benchmark engine) and M2 (Evaluation engine) done and committed** (M2: `068108d`).
+- **M2 details (2026-12-01):**
   - core_v1 has 200 items (50 dev / 150 test). It is built from pinned sources in `datasets/raw/` (git-ignored, ~39 MB); items and manifest are committed.
   - There are 8 evaluators and a scorer, and 76 offline tests pass.
   - Deliverable: run `20261201-212010-eval_dev_7b` with `eval_report.md`.
   - All 50 dev responses were checked by hand; two flaws were fixed (currency prompt, truncation). See DESIGN.md §11.2.
-  - **The test split has never been run.**
-- **Next: M3 (Scaling + quantization).** It needs the stage-B downloads (ask first): `mlx-community/Qwen2.5-14B-Instruct-4bit` (8.31 GB), `Qwen/Qwen2.5-7B-Instruct` bf16 (15.23 GB), `Qwen/Qwen2.5-3B-Instruct` bf16 (6.17 GB).
-
+  - The test split was first run in M3 Task 2 (below).
+- **M3 (Scaling + quantization) in progress, split into tasks; each task is proposed, approved by the user, then built.** Stage-B models are downloaded. The user commits once, when all of M3 is done.
+  - **Task 1 done (2026-12-03):** E1 speed + memory on 0.5B–14B 4-bit, run `20261203-191608-e1_speed` (`configs/experiments/e1_speed.yaml`). H1.2b (prefill ÷ decode ratio computed from the constants, ±15%, 3B and up) added to DESIGN.md §8 after M1; supported (3B −2%, 7B −11%, 14B −11%). 14B decode 27.9 tok/s vs 29 predicted.
+  - **Task 2 done (2026-12-04):** E1 accuracy on the test split. H1.3a–d rules (paired CIs) written in DESIGN.md §8 before any test run. Step 1 done: all 5 sizes on dev, run `20261203-231525-e1_eval_dev` (`configs/experiments/e1_eval_dev.yaml`), audited by hand. Extraction, QA, grounded and IFEval graders are fair. **Math parser bug found and fixed** (number on the lines after the "Final answer" marker; 1.5B dev math 0.57 → 0.86; 82 tests pass). Prompts and evaluators frozen. **Step 2 done: first test-split run `20261203-233830-e1_eval_test`** (`configs/experiments/e1_eval_test.yaml`, 2026-12-03 23:38–00:05). Macro overall 0.22 / 0.46 / 0.61 / 0.70 / 0.72 (0.5B→14B). The test spot-check found 3 item-level flaws, not fixed because the test split is frozen: instruction-3425 asks for ≥1200 words, impossible within 1024 tokens; instruction-1216 (≥800 words) is borderline; QA "Big Mac" gives credit for echoing the question. Grounded "hallucinations" of 3B–14B are all 2 SQuAD false-premise items. The user chose (b): primary verdicts on all items, plus a sensitivity analysis (DESIGN.md §8 E1).
+  - **Task 3 done (2026-12-04), awaiting review:** `lab analyze configs/analysis/e1.yaml` → `results/analysis/e1_scaling/` (report.md, 3 charts, summary.json), via `src/lab/analysis/scaling.py` (paired, stratified bootstrap, 10k draws). Primary verdicts: H1.3a partly (7B→14B +0.020, CI −0.027 to +0.068), H1.3b supported, **H1.3c not supported** (QA gain ranks 5th of 6), H1.3d supported. The sensitivity analysis changes no verdict. An exploratory ceiling analysis was added at the user's request (7B→14B without math/extraction: +0.041, CI includes 0). Bootstrap cross-checked by an independent naive loop; 103 tests pass.
+  - Note for the M3 commit: `results/runs/*` is git-ignored; the E1 runs must be force-added (`git add -f`) for the report to be reproducible from the repo.
+  - 4-bit storage lesson given (real 7B tensors; scale/bias per group of 64, 4.5 bits/weight, zero-point stretching).
+  - **Task 4 done (2026-12-04):** `lab convert` (`src/lab/core/convert.py`; `derived_from` in the registry). All 6 derived models converted into `models/` (bf16 scales, chosen by the user; see DESIGN.md §8 E2). Sizes match the prediction within 0.006%; all load and answer. Local 4-bit ≠ mlx-community 4-bit byte for byte (float16 scales, mlx-lm 0.18.1), same weight error. 110 tests pass.
+  - **Task 5 done (2026-12-04):** run `20261204-150513-e2_speed` (36.5 min). H2.1, H2.2, H2.3 supported. Post-hoc: quantized prefill is 1–4% faster, explained by one weight read per prefill (±14 ms), except 6-bit (+47 ms). bf16 vs float16 compute: no difference. E1→E2 drift for the same model −4.4%. Chart labels de-overlapped; calibration note only when the calibration model ran. 113 tests pass.
+  - **Task 6 split by the user:** 6a quality + agreement with bf16, 6b perplexity (ask before the WikiText-2 download).
+  - **Task 6a done (2026-12-04):**
+    - Run `20261204-160336-e2_eval_test` (`configs/experiments/e2_eval_test.yaml`). Analysis by `src/lab/analysis/quantization.py` + `configs/analysis/e2.yaml` → `results/analysis/e2_quantization/`. `lab analyze` dispatches on the `analysis:` name.
+    - Verdicts: H2.4a, b, c, e supported. H2.4d partly (math ranks 3rd behind instruction and QA; extraction smallest). H2.5 partly (+0.031, CI includes 0).
+    - The 3-bit failures were audited by hand: real errors.
+    - mlx-community 4-bit vs local 4-bit: 0.697 vs 0.662, a noise-level difference. Results are in DESIGN.md §8 E2. 119 tests pass.
+  - **Task 6b done (2026-12-04):**
+    - `lab ppl configs/experiments/e2_perplexity.yaml` (`src/lab/experiments/perplexity.py`). Data: WikiText-2 raw test, pinned, in `datasets/raw/wikitext`. The first 98 non-overlapping 1024-token windows.
+    - Run `20261204-175306-e2_perplexity`: 7B perplexity 8.09 / 8.11 / 8.12 / 8.80 / 12.59 (bf16/8/6/4/3).
+    - H2.6a, H2.6b, H2.6c supported. The 3-bit/4-bit ΔNLL ratio is 5.26 vs 4.37 predicted from noise power.
+    - The two 4-bit conversions differ by 0.001 nats.
+    - `lab ppl --report <run>` re-renders the report. 125 tests pass.
+  - **Task 7 done (2026-12-04):**
+    - `src/lab/analysis/pareto.py`, run through the `pareto:` section of `configs/analysis/e2.yaml`. It adds a trade-off section and `pareto_accuracy_memory.png` to `results/analysis/e2_quantization/`.
+    - Frontier: 0.5B, 1.5B, 3B 4-bit → 3B 8-bit → 7B 4-bit → 14B 4-bit. Higher precision and 7B 3-bit are dominated.
+    - 128 tests pass.
+  - **M3 complete, awaiting the user's review and commit.** Force-add the M3 runs (`results/runs/*` is git-ignored).
 ## Commands
 ```bash
 source .venv/bin/activate
@@ -51,5 +74,8 @@ lab report <run_id>                      # regenerate report.md + chart from sto
 lab data download|build|verify         # pinned dataset sources -> core_v1 items + manifest (hash-checked)
 lab eval configs/experiments/eval_dev_7b.yaml   # generate on dev, then score (test split needs --allow-test)
 lab score <run_id>                       # re-score an eval run from stored records
+lab analyze configs/analysis/e1.yaml     # cross-run report (E1 scaling) from stored runs, no models needed
+lab convert [ID ...] [--check] [--compare A B]   # E2: quantize bf16 locally (mlx_lm.convert), check sizes / load
+lab ppl configs/experiments/e2_perplexity.yaml   # E2 perplexity (--download first; --report RUN_ID re-renders)
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl
 ```

@@ -35,7 +35,8 @@ class ModelSpec(_Strict):
     id: str
     repo: str | None = None
     revision: str | None = None
-    path: str | None = None
+    path: str | None = None           # relative paths are relative to the repo root
+    derived_from: str | None = None   # registry id of the bf16 checkpoint this was converted from (M3)
     params_b: float | None = None
     quant: QuantSpec | Literal["bf16"] = "bf16"
     stage: str | None = None
@@ -46,6 +47,8 @@ class ModelSpec(_Strict):
             raise ValueError(f"model {self.id!r}: give exactly one of `repo` or `path`")
         if self.repo is not None and (self.revision is None or len(self.revision) != 40):
             raise ValueError(f"model {self.id!r}: `revision` must be a full 40-character commit SHA")
+        if self.derived_from is not None and self.path is None:
+            raise ValueError(f"model {self.id!r}: a derived model needs a local `path`")
         return self
 
     @property

@@ -9,7 +9,8 @@ from __future__ import annotations
 import re
 
 _NUMBER = re.compile(r"-?\d[\d,]*(?:\.\d+)?|-?\.\d+")
-_FINAL = re.compile(r"final answer\s*(?:is)?\s*[:\-–]?\s*(.+)", re.IGNORECASE)
+_MARKER = re.compile(r"final answer", re.IGNORECASE)
+_BOXED = re.compile(r"\\boxed\{([^{}]*)\}")
 
 
 def parse_number(text: str) -> float | None:
@@ -33,13 +34,27 @@ def gsm8k_gold(answer_field: str) -> float:
 
 
 def extract_final_number(response: str) -> tuple[float | None, bool]:
-    """(value, had_final_answer_line). Uses the last 'Final answer:' line; else the last number."""
+    """(value, had_final_answer_marker).
 
-    lines = _FINAL.findall(response)
-    if lines:
-        return parse_number(lines[-1]), True
-    numbers = _NUMBER.findall(response.replace("−", "-"))
-    return (float(numbers[-1].replace(",", "")) if numbers else None), False
+    After the last "Final answer" marker: the first \\boxed{} number, else the first number, even on
+    the following lines (models often write "**Final answer:**" and put the number below it, in
+    markdown or LaTeX; fixed 2026-12-03 after the E1 dev audit). With no number after the marker,
+    or no marker at all: the last number in the response.
+    """
+
+    text = response.replace("−", "-")
+    markers = list(_MARKER.finditer(text))
+    if markers:
+        after = text[markers[-1].end():]
+        for boxed in _BOXED.findall(after):
+            value = parse_number(boxed)
+            if value is not None:
+                return value, True
+        value = parse_number(after)
+        if value is not None:
+            return value, True
+    numbers = _NUMBER.findall(text)
+    return (float(numbers[-1].replace(",", "")) if numbers else None), bool(markers)
 
 
 def numeric_match(response: str, gold: float, tol: float = 1e-6) -> dict:

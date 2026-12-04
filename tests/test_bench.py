@@ -106,7 +106,7 @@ def test_bench_end_to_end_with_fake(tmp_path):
 
     report = (store.run_dir / "report.md").read_text()
     assert (store.run_dir / "decode_vs_bytes.png").stat().st_size > 10_000
-    for h in ("H1.1", "H1.2", "H1.4"):
+    for h in ("H1.1", "H1.2", "H1.2b", "H1.4"):
         assert h in report
     assert "100.0" in report          # FakeRuntime decodes at exactly 100 tok/s
     assert render(store.run_dir) == report     # regeneration is deterministic
@@ -118,7 +118,81 @@ def test_rules_over_empty_sets_are_not_testable():
     from lab.analysis.report import NOT_TESTABLE, verdicts
 
     one = pd.DataFrame([{"model_id": "small", "bytes_per_token": 1.0, "k_spec": 0.4, "decode_vs_adjusted": 0.97,
-                         "is_calibration_model": True, "prefill_to_decode": 15.0, "memory_ratio": 1.02}])
+                         "is_calibration_model": True, "prefill_to_decode": 15.0, "memory_ratio": 1.02,
+                         "pred_prefill_to_decode": 12.0, "non_embedding_params": 0.4e9}])
     v = verdicts(one)
     assert v["H1.1"][0] == NOT_TESTABLE and v["H1.1-overhead"][0] == NOT_TESTABLE
+    assert v["H1.2b"][0] == NOT_TESTABLE          # only a small model: reported, not tested
     assert v["H1.2"][0] == "supported" and v["H1.4"][0] == "supported"
+
+
+def test_h12b_tests_only_large_models_against_a_15_percent_band():
+    import pandas as pd
+
+    from lab.analysis.report import verdicts
+
+    def row(model_id, non_emb, measured, predicted):
+        return {"model_id": model_id, "bytes_per_token": non_emb, "k_spec": 0.85, "decode_vs_adjusted": 1.0,
+                "is_calibration_model": False, "prefill_to_decode": measured, "memory_ratio": 1.0,
+                "pred_prefill_to_decode": predicted, "non_embedding_params": non_emb}
+
+    small_far_off = row("small", 1.3e9, 20.0, 10.0)               # +100%, but not tested
+    inside = row("big", 6.5e9, 8.6, 9.6)                          # -10%: inside the band
+    outside = row("bigger", 13e9, 7.9, 9.6)                       # -18%: outside the band
+    assert verdicts(pd.DataFrame([small_far_off, inside]))["H1.2b"][0] == "supported"
+    assert verdicts(pd.DataFrame([small_far_off, inside, outside]))["H1.2b"][0] == "partly supported"
+    assert verdicts(pd.DataFrame([small_far_off, outside]))["H1.2b"][0] == "not supported"
+    assert "(not tested)" in verdicts(pd.DataFrame([small_far_off, inside]))["H1.2b"][1]
+
+
+def _h2_row(model_id, bits, prefill, non_emb=6.5e9, derived_from=None, decode_vs_adjusted=1.0, memory_ratio=1.0):
+    return {"model_id": model_id, "quant_bits": bits, "derived_from": derived_from, "non_embedding_params": non_emb,
+            "prefill_tps": prefill, "decode_tps": 50.0, "resident_bytes": 1e9, "pred_adjusted_tps": 50.0,
+            "pred_memory_bytes": 1e9, "decode_vs_adjusted": decode_vs_adjusted, "memory_ratio": memory_ratio}
+
+
+def test_h23_tests_the_largest_bf16_family_with_a_5_percent_margin():
+    import pandas as pd
+
+    from lab.analysis.report import h2_verdicts
+
+    bf16 = _h2_row("7b-bf16", 16, 1000.0)
+    q4_equal = _h2_row("7b-q4", 4, 1040.0, derived_from="7b-bf16")              # +4%: within the noise margin
+    q8_faster = _h2_row("7b-q8", 8, 1100.0, derived_from="7b-bf16")             # +10%: faster than bf16
+    side = _h2_row("7b-q4-hub", 4, 2000.0)                                       # not converted from it: reported only
+    small_bf16 = _h2_row("3b-bf16", 16, 2000.0, non_emb=2.8e9)
+    small_q4 = _h2_row("3b-q4", 4, 3000.0, non_emb=2.8e9, derived_from="3b-bf16")   # reported only
+    base = [bf16, side, small_bf16, small_q4]
+    assert h2_verdicts(pd.DataFrame(base + [q4_equal]))["H2.3"][0] == "supported"
+    assert h2_verdicts(pd.DataFrame(base + [q4_equal, q8_faster]))["H2.3"][0] == "partly supported"
+    assert h2_verdicts(pd.DataFrame(base + [q8_faster]))["H2.3"][0] == "not supported"
+    detail = h2_verdicts(pd.DataFrame(base + [q4_equal]))["H2.3"][1]
+    tested, reported = detail.split("; reported: ")
+    assert tested == "7b-q4 1.04x"                                                # only converted 7B models are tested
+    assert reported == "7b-q4-hub 2.00x, 3b-q4 1.50x"
+
+
+def test_h21_h22_use_10_percent_bands_and_h23_needs_a_bf16_model():
+    import pandas as pd
+
+    from lab.analysis.report import NOT_TESTABLE, h2_verdicts
+
+    rows = [_h2_row("a", 4, 1.0, decode_vs_adjusted=0.92, memory_ratio=1.08),
+            _h2_row("b", 8, 1.0, decode_vs_adjusted=0.85, memory_ratio=1.02)]
+    v = h2_verdicts(pd.DataFrame(rows))
+    assert v["H2.1"][0] == "supported" and v["H2.2"][0] == "partly supported"
+    assert v["H2.3"][0] == NOT_TESTABLE
+
+
+def test_time_estimate_matches_the_schedule():
+    from lab.experiments.bench import estimate_minutes
+
+    resolved = load_experiment(BENCH, runtime="fake")
+    p = predict(FakeRuntime().facts(resolved.models[0]), CONSTANTS, 700, 256)
+    cfg = resolved.config
+    request = 700 / p["prefill"]["ceiling_tps"] + 256 / p["decode"]["overhead_adjusted_tps"]
+    reps = cfg.benchmark.repetitions
+    expected = reps * (p["weight_bytes"] / 3e9 + cfg.benchmark.warmup_runs * request) + reps * cfg.synthetic_prompts.n * request
+    expected += cfg.benchmark.cooldown_s * (reps - 1)
+    one_model = resolved.model_copy(update={"models": resolved.models[:1]})
+    assert estimate_minutes(one_model, {"m": p}) == pytest.approx(expected / 60)

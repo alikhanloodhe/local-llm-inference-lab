@@ -1,0 +1,34 @@
+# M3 Task 6b: E2 perplexity (H2.6a-c; rules in DESIGN.md §8 E2, written before the run).
+# `lab ppl configs/experiments/e2_perplexity.yaml [--download]`; `lab ppl --report <run_id>` re-renders.
+name: e2_perplexity
+dataset:
+  repo: Salesforce/wikitext
+  revision: b08601e04326c79dfdd32d625aee71d232d685c3
+  file: wikitext-2-raw-v1/test-00000-of-00001.parquet
+  sha256: 5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91
+  local_dir: wikitext
+window: 1024          # non-overlapping; 1023 scored tokens per window
+n_windows: 98         # first 100,352 tokens of the 299,078-token test text
+noise_reference: qwen7b-bf16
+models: [qwen7b-bf16, qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3,
+         qwen3b-bf16, qwen3b-q8, qwen3b-q4-local, qwen7b-q4, qwen3b-q4]
+families:
+  7B:
+    reference: qwen7b-bf16
+    models: [qwen7b-bf16, qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3]
+    side: [qwen7b-q4]
+    bits: {qwen7b-bf16: 16, qwen7b-q8: 8, qwen7b-q6: 6, qwen7b-q4-local: 4, qwen7b-q3: 3, qwen7b-q4: 4}
+  3B:
+    reference: qwen3b-bf16
+    models: [qwen3b-bf16, qwen3b-q8, qwen3b-q4-local]
+    side: [qwen3b-q4]
+    bits: {qwen3b-bf16: 16, qwen3b-q8: 8, qwen3b-q4-local: 4, qwen3b-q4: 4}
+tests:
+  H2.6a:
+    - [qwen7b-bf16, qwen7b-q8, qwen7b-q6, qwen7b-q4-local, qwen7b-q3]
+    - [qwen3b-bf16, qwen3b-q8, qwen3b-q4-local]
+  H2.6b: {reference: qwen7b-bf16, q4: qwen7b-q4-local, q3: qwen7b-q3}
+  H2.6c: [qwen7b-q4-local, qwen3b-bf16]
+bootstrap:
+  n: 10000
+  seed: 0

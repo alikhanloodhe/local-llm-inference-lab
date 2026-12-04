@@ -1,7 +1,7 @@
 """Command-line entry point: `lab <command>`.
 
 Commands are added module by module (docs/DESIGN.md §11).
-M0: info, env, models, run, calibrate, db rebuild. M1: bench, report. M2: data, eval, score.
+M0: info, env, models, run, calibrate, db rebuild. M1: bench, report. M2: data, eval, score. M3: analyze, convert.
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ def _models(args: argparse.Namespace) -> int:
             status = f"downloaded  {weight_bytes(resolve_model_path(m)) / 1e9:5.2f} GB"
         except ModelNotDownloaded:
             status = "-"
-        print(f"{m.id:14s} stage {m.stage}  {m.quant_label:8s} {m.repo or m.path:45s} {status}")
+        print(f"{m.id:16s} stage {m.stage}  {m.quant_label:8s} {m.repo or m.path:45s} {status}")
     return 0
 
 
@@ -133,6 +133,96 @@ def _score(args: argparse.Namespace) -> int:
     return 0
 
 
+def _analyze(args: argparse.Namespace) -> int:
+    import yaml
+
+    kind = yaml.safe_load(Path(args.config).read_text())["analysis"]
+    if kind.startswith("e2"):
+        from lab.analysis.quantization import run_quantization as run_analysis
+    else:
+        from lab.analysis.scaling import run_analysis
+
+    out = run_analysis(Path(args.config))
+    print((out / "report.md").read_text())
+    print(f"report: {out / 'report.md'}")
+    return 0
+
+
+def _ppl(args: argparse.Namespace) -> int:
+    import yaml
+
+    from lab.experiments import perplexity
+
+    if args.report:
+        print(perplexity.render(perplexity.resolve_run(args.report)).read_text())
+        return 0
+    if not args.config:
+        raise SystemExit("give a config, or --report RUN_ID")
+    path = Path(args.config)
+    if args.download:
+        print(f"downloaded {perplexity.download(yaml.safe_load(path.read_text())['dataset'])}")
+        return 0
+    run_dir = perplexity.run_perplexity(path, allow_battery=args.allow_battery)
+    print((run_dir / "report.md").read_text())
+    return 0
+
+
+def _convert(args: argparse.Namespace) -> int:
+    from lab.core.config import load_registry
+    from lab.core.convert import (compare_weights, convert_model, derived_models, output_dir, predict_bytes,
+                                  source_tensors)
+    from lab.runtimes.mlx_runtime import resolve_model_path, weight_bytes
+
+    registry = load_registry()
+    if args.compare:
+        a, b = (registry.get(i) for i in args.compare)
+        r = compare_weights(resolve_model_path(a), resolve_model_path(b))
+        print(f"{a.id} vs {b.id}: {r['identical']} tensors byte-identical, {len(r['differ'])} differ, "
+              f"{len(r['dtype_or_shape_differ'])} differ in dtype/shape, {len(r['only_a'])}/{len(r['only_b'])} only in one")
+        for name, frac in r["differ"][:10]:
+            print(f"  differ: {name}  ({100 * frac:.3f}% of elements)")
+        for name, x, y in r["dtype_or_shape_differ"][:10]:
+            print(f"  dtype/shape: {name}  {x} vs {y}")
+        return 0
+    targets = derived_models(registry) if args.all or not args.ids else [registry.get(i) for i in args.ids]
+    if not args.check:
+        for m in targets:
+            if output_dir(m).exists():
+                print(f"{m.id}: already converted ({output_dir(m)}), skipped")
+                continue
+            print(f"{m.id}: converting {m.derived_from} -> {m.quant_label} ...")
+            rec = convert_model(m, registry)
+            print(f"  done in {rec['seconds']:.0f} s, {rec['weight_bytes'] / 1e9:.3f} GB")
+    print(f"\n{'model':16s} {'bits/w':>6s} {'predicted GB':>12s} {'measured GB':>11s} {'error':>8s}  load test")
+    for m in targets:
+        src = resolve_model_path(registry.get(m.derived_from))
+        pred = predict_bytes(source_tensors(src), m.quant.bits, m.quant.group_size)["exact"]
+        try:
+            got = weight_bytes(resolve_model_path(m))
+        except Exception:
+            print(f"{m.id:16s} not converted")
+            continue
+        line = f"{m.id:16s} {m.quant.bits + 32 / m.quant.group_size:6.2f} {pred / 1e9:12.3f} {got / 1e9:11.3f} {100 * (got / pred - 1):+7.3f}%"
+        if args.check:
+            line += "  " + _load_test(m)
+        print(line)
+    return 0
+
+
+def _load_test(model) -> str:
+    """Load the model and answer one short greedy prompt (no timing)."""
+    from lab.core.config import GenerationConfig
+    from lab.runtimes.base import GenerationRequest
+    from lab.runtimes.mlx_runtime import MLXRuntime
+
+    rt = MLXRuntime()
+    rt.load(model)
+    gen = GenerationConfig(temperature=0.0, max_tokens=24, system_prompt="You are a helpful assistant.")
+    res = rt.generate(GenerationRequest("load-test", "What is the capital of France? Answer in one sentence.", gen, 0))
+    rt.unload()
+    return repr(res.text.strip()[:70])
+
+
 def _calibrate(args: argparse.Namespace) -> int:
     from lab.benchmarking.calibration import run_calibration
     from lab.core.config import PreflightConfig, ROOT
@@ -213,6 +303,24 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("run", help="run id or run directory")
     p.add_argument("--results-dir")
     p.set_defaults(func=_score)
+
+    p = sub.add_parser("analyze", help="cross-run analysis report (e.g. E1 scaling) from stored runs")
+    p.add_argument("config", help="e.g. configs/analysis/e1.yaml")
+    p.set_defaults(func=_analyze)
+
+    p = sub.add_parser("ppl", help="M3/E2: perplexity on WikiText-2 (pinned), predictions first")
+    p.add_argument("config", nargs="?", help="e.g. configs/experiments/e2_perplexity.yaml")
+    p.add_argument("--download", action="store_true", help="download the pinned dataset file and stop")
+    p.add_argument("--report", metavar="RUN_ID", help="re-render a stored perplexity run's report")
+    p.add_argument("--allow-battery", action="store_true")
+    p.set_defaults(func=_ppl)
+
+    p = sub.add_parser("convert", help="M3/E2: quantize bf16 checkpoints locally (mlx_lm.convert) and check them")
+    p.add_argument("ids", nargs="*", help="derived model ids (default: all derived models)")
+    p.add_argument("--all", action="store_true", help="every derived model in the registry")
+    p.add_argument("--check", action="store_true", help="no conversion: sizes vs prediction + a load test")
+    p.add_argument("--compare", nargs=2, metavar="ID", help="tensor-by-tensor comparison of two models")
+    p.set_defaults(func=_convert)
 
     p = sub.add_parser("calibrate", help="E0: measure hardware constants")
     p.add_argument("--model", default="qwen0.5b-q4", help="model for the per-token overhead floor")
