@@ -1,6 +1,6 @@
 # Open LLM Systems Lab: Design Document
 
-**Status:** v1.3 (M0 foundation done; fine-tuning removed, E10 added, Ollama optional) · **Date:** 2026-12-01
+**Status:** v1.4 (M0–M3 done; E3–E10 scope review 2026-12-05: E9 removed, E4 grid cut, low-value hypotheses dropped) · **Date:** 2026-12-05
 **Hardware:** MacBook Pro, Apple M4 Pro (14-core CPU, 20-core GPU), 24 GB unified memory, macOS
 **How to use this document:** it is the single source of truth for scope, methodology and build order.
 Each build module (§11) is implemented and reviewed one at a time. When a decision changes, update this file first.
@@ -106,7 +106,7 @@ Sizes were verified on Hugging Face on 2026-12-01. Models are downloaded **in st
 | **B** | M3 | `mlx-community/Qwen2.5-14B-Instruct-4bit` | 8.31 GB | Top of scaling ladder |
 | **B** | M3 | `Qwen/Qwen2.5-7B-Instruct` (bf16) | 15.23 GB | Quantization baseline; converted locally to 8/6/4/3-bit |
 | **B** | M3 | `Qwen/Qwen2.5-3B-Instruct` (bf16) | 6.17 GB | Full quantization ladder that fits comfortably in memory |
-| (optional) | E9 only | Ollama `qwen2.5:7b` | 4.7 GB | Runtime comparison. The pilot's Ollama models are being deleted (2026-12-01); re-pull this one only if E9 is run |
+| ~~(optional)~~ | ~~E9~~ | ~~Ollama `qwen2.5:7b`~~ | — | Not needed: E9 was removed on 2026-12-05 |
 
 Locally converted models are written by `mlx_lm.convert`, with group size 64 for every bit width:
 
@@ -143,7 +143,7 @@ Locally converted models are written by `mlx_lm.convert`, with group size 64 for
 └──────────┬───────────┘       └──────────┬────────────────────┘
 ┌──────────▼──────────────────────────────▼────────────────────┐
 │ Runtime adapters (one interface, capability flags)           │
-│   MLXRuntime (primary)          OllamaRuntime (optional, E9)  │
+│   MLXRuntime (primary)          OllamaRuntime (not built)     │
 └───────────────────────────────┬──────────────────────────────┘
 ┌───────────────────────────────▼──────────────────────────────┐
 │ Storage: results/runs/<run_id>/{config.yaml, environment.json,│
@@ -406,79 +406,113 @@ Each experiment lists: question → hypotheses with predictions → design → o
     - 3B 8-bit is on the frontier only by +0.017 over 3B 4-bit, with overlapping CIs.
   - **Which 4-bit twin is on the frontier is noise:** equal perplexity (Task 6b).
 
+### Scope review of E3–E10 (2026-12-05, before any of them was built)
+
+The user asked to keep only experiments that reveal something, not to maximize their number. Each remaining hypothesis was kept only if it passes all four tests:
+
+1. It makes a prediction that could fail.
+2. It is not true by construction.
+3. No earlier experiment already shows it.
+4. Its result is about how LLM inference works, not about one library's implementation.
+
+What was removed, and why, is listed at the end of each experiment. Hypothesis IDs are kept, so a removed ID stays unused, as with E8.
+
 ### E3: Temperature
-- **IV:** T ∈ {0, 0.3, 0.7, 1.0, 1.3}, with top-p = 1.0 and top-k off, to isolate temperature. **Models:** 1.5B and 7B (low- vs high-confidence contrast). 5 seeds per item.
-- **Items:** math 30, QA 40 and extraction 40 (correctness and diversity), plus 20 open-ended creative prompts (diversity only).
+- **IV:** T ∈ {0, 0.3, 0.7, 1.0, 1.3}, with top-p = 1.0 and top-k off, to isolate temperature.
+- **Models:** 1.5B and 7B (4-bit), a low- vs high-confidence contrast.
+- **Seeds:** 5 per item at T > 0. T = 0 is run once: greedy decoding does no sampling, so every seed gives the same output.
+- **Items:** math 30, QA 40, extraction 40.
 - **Outputs:**
-  - accuracy (mean, majority vote over 5 samples);
-  - diversity (distinct outputs, distinct-n, pairwise normalized edit distance, first divergence position);
+  - accuracy, plus a majority vote over the 5 samples (1.5B math);
+  - diversity (share identical to the greedy output, distinct outputs, first divergence position);
   - **next-token entropy measured from logprobs**;
   - share of item pairs whose texts differ but are both correct.
-- **H3.1** At T=0, outputs are identical across seeds (greedy involves no sampling). *Pilot already confirmed this: 100% fully consistent.*
-- **H3.2** Entropy and diversity increase monotonically with T, because softmax(z/T) flattens.
-- **H3.3** Accuracy is flat for small T, then declines. The decline is steeper for 1.5B than 7B: larger models have more peaked distributions, so flattening changes the arg-max less. *Pilot hint: at T=0.7, Qwen-7B stayed 90% consistent and Llama-3B 0%.*
+- **H3.2 (restated with a computed prediction)** Sampling at temperature T reproduces the greedy output with probability Π_t p_T(y_t | y_<t), where p_T = softmax(z/T) and y is the greedy output. This product is computed from the T = 0 run's logits, before any sampling run. It predicts the share of samples identical to greedy at each T and size.
+  - It also predicts *why* long answers diverge even at low T: the product shrinks with every token, so a 300-token math answer diverges far more often than a 5-token QA answer.
+  - Mean entropy rises with T for every item, which follows from the softmax formula; it is reported, not tested.
+- **H3.3** Accuracy is flat for small T, then declines. The decline is steeper for 1.5B than for 7B: larger models have more peaked distributions, so flattening changes the arg-max less.
+  - The mechanism is checked before the sampling runs: the mean probability of the greedy token, measured from the T = 0 logprobs, must be higher for 7B than for 1.5B.
+  - *Pilot hint: at T=0.7, Qwen-7B stayed 90% consistent and Llama-3B 0%.*
 - **H3.4** At T=0.7, wording varies while correctness is preserved on most items. This answers "can a model give different answers with comparable correctness?"
-- **H3.5** A majority vote over 5 samples at T=0.7 is ≥ greedy accuracy on math (self-consistency).
-- **Mechanism figure:** for a fixed prefix, plot the actual next-token distribution at each T. This shows the flattening directly from the model's logits.
+- **H3.5** A majority vote over 5 samples at T=0.7 is ≥ greedy accuracy on math (self-consistency). Tested on 1.5B only: 7B math is at the ceiling (0.96–1.00 in E1/E2), so it cannot improve.
+- **Mechanism figure:** for a fixed prefix, plot the actual next-token distribution at each T. This shows the flattening directly from the model's logits. It needs no generation.
+- **M4 Task 1 protocol (written 2026-12-05, before the greedy run):**
+  - Greedy run `configs/experiments/e3_greedy.yaml` (T = 0, max 1024 tokens, E1's settings) on the E3 items, dev + test (user's choice D2). Its texts must equal E1's for the same items (determinism check).
+  - `lab e3-predict` recomputes each step's distribution with one forward pass over prompt + answer (user's choice D1), in float32. A step where the generated token is not the forward pass's arg-max is counted and reported (a near-tie computed slightly differently with and without the KV cache).
+  - **H3.2 prediction:** for each model, T and category, the expected share identical to greedy = mean over items of Π_t p_T(y_t), including the final EOS. Its 95% interval is what 5 seeds per item would show if the prediction is exact (Binomial(5, P_i) per item, simulated). Task 2's verdict rule compares the measured share with this interval.
+  - **H3.3 mechanism check:** the mean probability of the greedy token (over each answer's steps, then over items) is higher for 7B than for 1.5B. Supported if the paired, stratified bootstrap 95% CI of 7B − 1.5B is above 0; partly if the difference is positive but the CI includes 0; not supported if it is ≤ 0. Caveat: each model is measured on its own greedy answer, so the two answers differ.
+  - **Mechanism-figure prefix**, chosen by a fixed rule. First rule: the 7B step whose second-highest probability is largest. It picked an exact two-way tie ("February 1" vs "2", equal logits), which stays 50/50 at every T and so shows nothing. Replaced the same day (the figure is an illustration, not a test): among steps where the top two tokens hold < 85% of the probability, the one whose top token is closest to p = 0.5.
+- **Removed (2026-12-05):**
+  - H3.1 (identical outputs at T = 0): true by construction, already confirmed in the pilot, and every E1/E2 run is greedy and deterministic.
+  - The 20 creative prompts: they measured diversity only, which the scored items already measure, and they cost a third of the run time.
+- **Run time:** about 1.8 h. Each pass over the items takes 237 s on 7B and 68 s on 1.5B (E1 timings); there are 1 + 4 × 5 = 21 passes per model.
 - **Answers:** *"Why does temperature change the distribution but not the weights?"*
 
 ### E4: Top-p and top-k
-- **IV grid:** T ∈ {0.7, 1.0, 1.3} × top-p ∈ {0.5, 0.9, 1.0} × top-k ∈ {off, 10, 40}, on the 7B model. 5 seeds per item.
-- **Outputs:** accuracy, diversity, and **nucleus size per step** (tokens kept), computed from logprobs.
-- **H4.1** Top-p adapts the candidate set to the model's confidence: about 1 token when confident, many when uncertain. Top-k keeps a fixed number regardless.
-- **H4.2** Low top-p cancels high temperature: T=1.3 with p=0.5 is about as accurate as T=0.7 with p=1.0.
-- **H4.3** Raising T enlarges the nucleus at fixed p. This assumes temperature is applied before top-p filtering. *M0 finding: mlx-lm 0.32.2 applies top-p first (see §5.2), so with the stock sampler the nucleus does not depend on T. M4 must either test H4.3 with a custom sampler that tempers first, or restate it as a prediction about the stock sampler.*
+- **Part A (analysis only, no generation):** take the full next-token distributions along the E3 7B outputs. At every step, count how many tokens top-p keeps (p ∈ {0.5, 0.9}) and how many top-k keeps (k ∈ {10, 40}), against the step's entropy.
+- **Part B (generation, 7B):** T = 1.3 with p ∈ {0.5, 0.9} and with k ∈ {10, 40}, so 4 settings, 5 seeds each, on the E3 items. E3's T = 1.3 and T = 0.7 runs (p = 1.0, top-k off) are the references.
+- **H4.1 (Part A)** Top-p adapts the candidate set to the model's confidence: about 1 token when confident, many when uncertain. Top-k keeps a fixed number regardless.
+- **H4.2 (Part B)** Low top-p cancels high temperature: T=1.3 with p=0.5 is about as accurate as T=0.7 with p=1.0. Top-k does this less, because at confident steps it still keeps 10 or 40 tokens.
+- **H4.3 (Part A)** Raising T enlarges the nucleus at fixed p, but only if temperature is applied before top-p filtering.
+  - *M0 finding: mlx-lm 0.32.2 applies top-p first (see §5.2), so with the stock sampler the nucleus does not depend on T.*
+  - Part A computes the nucleus under both orders. It shows that the library's order of operations changes what "top-p at T = 1.3" means.
+- **Removed (2026-12-05):** the 27-setting grid (3 T × 3 top-p × 3 top-k).
+  - Nucleus sizes need no generation.
+  - Combinations of top-p *and* top-k test no hypothesis.
+  - Generation is kept only for H4.2. Run time drops from ~13 h to about 1.3 h.
 - **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*
 
 ### E5: Context length, prefill vs decode, prompt caching
-- **IV:** input length L ∈ {128, 512, 1k, 2k, 4k, 8k, 16k} tokens. **Models:** 3B, 7B, 14B (4-bit).
+- **IV:** input length L ∈ {128, 512, 1k, 2k, 4k, 8k, 16k} tokens.
+- **Models:** 7B and 14B (4-bit). They have different KV-head counts (4 vs 8) and layer counts (28 vs 48), so their KV costs differ by a predicted factor.
 - **Outputs:** TTFT, prefill tok/s, decode tok/s *at that context*, peak memory.
 - **H5.1** TTFT ≈ a + L / prefill_rate. It becomes mildly superlinear at large L, because attention FLOPs grow with L. Predicted attention share at 8k for 7B is ~10–20% of prefill FLOPs.
-- **H5.2** Prefill throughput ≫ decode throughput: matrix-matrix work is compute-bound, matrix-vector work is bandwidth-bound.
 - **H5.3** Decode tok/s falls with L, because each new token also reads the KV cache. Predicted slowdown at 8k:
   - 7B ≈ +448 MiB per token on top of ~4 GB of weights, about 10%;
   - 14B ≈ +1.5 GiB on top of ~7.9 GB, about 16%.
 - **H5.4** Memory grows linearly with L, with slope = KV bytes per token (§4.2). 14B's slope is ~3.4× that of 7B.
-- **Needle in a haystack:** a random code is placed at depth {0, 25, 50, 75, 100%} × L. **H5.5** Retrieval is worst in the middle ("lost in the middle"), and worse for smaller models and longer L.
 - **Prompt caching:** one long document with 5 different questions, run with and without a reused prompt cache. **H5.6** Follow-up TTFT drops to ≈ the prefill time of the question alone, so speedup ≈ (L + q)/q.
-- **Answers:** *"What happens during prefill and decode?"*, *"Why does a longer prompt increase latency?"*, *"Why does the KV cache exist and how does it grow?"*, *"Can prompt caching reduce repeated computation?"*
+- **Removed (2026-12-05):**
+  - H5.2 (prefill ≫ decode): E1 already showed it, with a computed ratio (H1.2b).
+  - The 3B model: 7B and 14B are enough to test the KV formula.
+  - H5.5 (needle-in-a-haystack grid, "lost in the middle"): it tests the model's retrieval quality, not an inference mechanism. Qwen2.5 is trained for 32k contexts, so retrieval of a random code at ≤ 16k is expected near the ceiling. A needle probe is kept only as E6's quality measure.
+- **Answers:** *"What happens during prefill and decode?"*, *"Why does a longer prompt increase latency?"*, *"How does the KV cache grow?"*, *"Can prompt caching reduce repeated computation?"*
 
-### E6: KV-cache settings
-- **IV:**
-  - KV precision ∈ {bf16, 8-bit, 4-bit} (`kv_bits`);
-  - a rotating window (`max_kv_size`) vs unbounded.
-- **Setup:** 7B, L ∈ {4k, 8k, 16k}.
-- **Outputs:** peak memory, TTFT, decode tok/s, needle accuracy, task accuracy.
-- **H6.1** KV memory scales with bits (8-bit ≈ ½ and 4-bit ≈ ¼ of bf16, plus scale overhead). 8-bit is near-lossless; 4-bit loses some needle accuracy.
-- **H6.2** Quantized KV slightly slows decode at short L (dequantization cost) but speeds it up at long L, where KV reads dominate. There is a crossover length, and the experiment estimates it.
-- **H6.3** With a rotating window, memory is capped, and needle accuracy drops to ~0 for facts outside the window. This is a direct demonstration of what the KV cache holds.
-- **Answers:** *"What's the trade-off between KV memory and quantization?"*
+### E6: KV-cache precision
+- **IV:** KV precision ∈ {bf16, 8-bit, 4-bit} (`kv_bits`).
+- **Setup:** 7B 4-bit, at lengths chosen before the run to bracket H6.2's predicted crossover (for example 1k, 4k, 16k).
+- **Outputs:** peak memory, TTFT, decode tok/s, needle accuracy (code at 50% depth), task accuracy.
+- **H6.1** 8-bit KV is near-lossless on needle and task accuracy; 4-bit loses some needle accuracy. The memory saving (8-bit ≈ ½ and 4-bit ≈ ¼ of bf16, plus scale overhead) is checked as arithmetic, not tested as a hypothesis.
+- **H6.2** Quantized KV slightly slows decode at short L (dequantization cost) but speeds it up at long L, where KV reads dominate. There is a crossover length.
+  - It is predicted before the run, from KV bytes per token (§4.2), the measured bandwidth, and the dequantization cost measured at the shortest L.
+- **Removed (2026-12-05):** H6.3 (rotating window `max_kv_size`). It is true by construction (a fact outside the window cannot be retrieved), and E5's prompt-cache result (H5.6) already shows what the cache holds.
+- **Answers:** *"What's the trade-off between KV memory and quantization?"*, *"Why might 4-bit not be faster in every case?"*
 
-### E7: Concurrency and serving
+### E7: Batching in serving
 - **IV:** simultaneous requests ∈ {1, 2, 4, 8}.
-- **Server:** `mlx_lm.server` (7B 4-bit) under a load generator. If E9 is run, Ollama `qwen2.5:7b` is added with `OLLAMA_NUM_PARALLEL` matched to the concurrency level.
+- **Server:** `mlx_lm.server` (7B 4-bit) under a load generator.
+  - Code inspection of mlx-lm 0.32.2 shows that the server batches requests (`BatchGenerator`). So the question is no longer *whether* it batches, but whether the bandwidth model predicts the gain.
 - **Outputs:** aggregate tok/s, requests/s, per-request TTFT and latency (median, p95).
-- **H7.1** If the server batches, aggregate throughput rises sublinearly with batch size, because decode is bandwidth-bound and one pass over the weights serves B tokens. Per-request latency rises only modestly.
-- **H7.2** If the server only queues, throughput stays flat and p95 latency grows ∝ concurrency.
-- **Which behaviour each server exhibits is itself a result.**
+- **H7.1 (numeric prediction)** Decode is bandwidth-bound, so one pass over the weights serves B tokens.
+  - Predicted step time ≈ (weight bytes + B × KV bytes read) / bandwidth + overhead, all from E0 constants and §4.2.
+  - So aggregate tok/s should rise almost linearly with B at short contexts, and per-request latency only modestly.
+  - The experiment reports where the measurement leaves the prediction, for example once compute starts to matter.
+- **Removed (2026-12-05):** H7.2 (queue-only server): the code shows it does not apply to this server.
 - **Answers:** *"Does a model that generates faster also respond faster?"*, *"How does concurrency affect throughput and latency?"*
 
 ### E8: LoRA fine-tuning (out of scope)
 Removed 2026-12-01. Fine-tuning is demonstrated in a separate project. The ID E8 is kept unused so the other experiment numbers stay stable.
 
-### E9: Runtime comparison (optional)
-- **Comparison:** the same base weights, Qwen2.5-7B, run as MLX 4-bit vs Ollama/llama.cpp Q4_K_M.
-- **Confound (stated explicitly):** the two runtimes use different quantization formats.
-- **Outputs:** decode, prefill, TTFT, memory, accuracy.
-- **Requires:** re-pulling Ollama `qwen2.5:7b` (4.7 GB).
+### E9: Runtime comparison (removed 2026-12-05)
+It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization formats, so a difference cannot be attributed to the runtime. The comparison is also the kind of leaderboard this project avoids (§1.3), and it needed a 4.7 GB download. The ID is kept unused.
 
 ### E10: Structured output (constrained vs prompt-only decoding)
-- **Question:** does forcing valid JSON during decoding improve results, or only the format? Does it cost anything?
+- **Question:** does forcing valid JSON during decoding improve results, or only the format?
 - **Mechanism:** constrained decoding masks every token that would break the schema, by setting its logit to −∞ *before* softmax/sampling. The model can then only choose among tokens that keep the output valid. This guarantees **syntax** and adds no **knowledge**.
 - **IV:**
   - decoding mode ∈ {prompt-only, constrained};
   - model size ∈ {0.5B, 1.5B, 3B, 7B} (4-bit).
-- **Fixed:** greedy, plus T=0.7 as a secondary check.
+- **Fixed:** greedy.
 - **Items:**
   - the 40 synthetic extraction items;
   - the 30 GSM8K items, asked either as free text or as JSON `{"reasoning": ..., "answer": ...}`, and as JSON `{"answer": ...}` with no reasoning field.
@@ -486,13 +520,16 @@ Removed 2026-12-01. Fine-tuning is demonstrated in a separate project. The ID E8
   - strict and lenient validity (lenient means parseable after stripping code fences or prose);
   - field P/R/F1;
   - math accuracy;
-  - decode tok/s (constraint overhead).
-- **H10.1** Constrained mode gives 100% validity at every size, by construction. This is the control that confirms the mask works.
+  - decode tok/s (constraint overhead, reported, not tested).
+- **Control check (not a hypothesis):** constrained mode gives 100% validity at every size. This confirms the mask works (formerly H10.1).
 - **H10.2** Constraints help small models most. Their prompt-only failures are mostly *format* failures, so the accuracy gain from constraining shrinks as size grows. *Pilot hint: no change for Qwen-7B (90% / 90%); Llama-3B emitted correct JSON wrapped in code fences.*
 - **H10.3** On fields where the model is wrong, constraining doesn't fix the content: semantic accuracy computed over lenient-valid outputs is the same in both modes.
 - **H10.4 Format tax:** forcing an answer-only JSON format lowers math accuracy compared with free text, because it removes the tokens the model uses to reason step by step. A `reasoning` field placed before `answer` recovers most of the loss.
-- **H10.5** Constraint checking adds measurable per-token overhead, which matters most for the smallest model, where per-token time is smallest.
-- **Implementation:** MLX has no built-in grammar constraint. Use a JSON-schema logits processor for mlx-lm (Outlines' MLX backend or llguidance), chosen and version-pinned in M4. Ollama is no longer needed for this.
+- **Implementation:** MLX has no built-in grammar constraint. Use a JSON-schema logits processor for mlx-lm (Outlines' MLX backend or llguidance), chosen and version-pinned in M4.
+- **Removed (2026-12-05):**
+  - H10.1 as a hypothesis: it is true by construction, so it is kept as a control check.
+  - H10.5 (constraint overhead): it measures the chosen library's speed, not the model. The overhead is still reported.
+  - The T = 0.7 secondary check: no hypothesis uses it.
 - **Answers:** *"How does structured/constrained generation work, and what does it not fix?"*, *"Can output format affect reasoning quality?"*
 
 ---
@@ -502,7 +539,7 @@ Removed 2026-12-01. Fine-tuning is demonstrated in a separate project. The ID E8
 | Component | Choice | Notes |
 |---|---|---|
 | Primary runtime | MLX + MLX-LM (pinned version) | inference, `convert` (quantization), KV cache options, prompt cache, server |
-| Secondary runtime (optional) | Ollama | only for E9; adapter kept so the runtime-agnostic design is real |
+| Secondary runtime | none | Ollama was only for E9, removed 2026-12-05; the `Runtime` interface stays runtime-agnostic |
 | Orchestration | Python 3.11, pydantic, PyYAML, argparse (CLI) | |
 | Storage | JSONL (truth) + SQLite (index) | stdlib `sqlite3` |
 | Datasets | Hugging Face `datasets` | manifests pin item ids and hashes |
@@ -576,7 +613,7 @@ Each module ends with a review: demo command, tests passing, and a short note of
 | Cost | Estimate | Notes |
 |---|---|---|
 | Implementation (M0–M8) | ~1–2 days of sessions in total | Modules are built one at a time; the user learns each module as it is implemented and reviewed |
-| Machine time for runs | ~25–40 h in total | E1/E2 ~1–2 h each; E3 ~4 h; E4 ~14 h as designed (grid or item set to be trimmed in M4); E5/E6 several hours; E7/E10 ~1–2 h each. Runs need AC power and an idle machine |
+| Machine time for runs | ~12–18 h in total (after the 2026-12-05 scope review) | E1/E2 ~1–2 h each (done); E3 ~1.8 h; E4 ~1.3 h; E10 ~1–2 h; E5/E6 a few hours; E7 ~1 h. Runs need AC power and an idle machine |
 | Validation | part of every module | Sanity-check measurements against physics, spot-check evaluators on real outputs, audit the dataset's gold answers |
 
 **Calendar time: about 1–2 weeks**, set mainly by overnight runs. Rhythm: build and review a module during the day, run it overnight, analyze the next morning.
@@ -587,9 +624,9 @@ Each module ends with a review: demo command, tests passing, and a short note of
 | **M1 Benchmark engine** | TTFT, prefill/decode split, load time, peak memory, warm/cold, randomized blocks, median/p95, `predictions.py` | `lab bench` on the 4 Stage-A models; report shows predicted vs measured decode ceiling | Stage A |
 | **M2 Evaluation engine** | Dataset builders + synthetic generator, `core_v1` manifest with dev/test split, all evaluators (unit-tested), eval runner, CIs | `lab eval` of 7B-4bit on `dev`; per-category scores with CIs | Stage A |
 | **M3 Scaling + quantization** | E1, E2, local conversion script, perplexity, bf16-agreement metric, Pareto chart | E1 + E2 reports with hypotheses marked supported / not supported | Stage B |
-| **M4 Decoding** | Logprob capture, entropy, nucleus size, diversity metrics, JSON-schema logits processor, E3, E4, E10 | E3 + E4 + E10 reports with distribution-flattening figure | — |
-| **M5 Context + KV cache** | Long-context prompt builder, needle test, prompt-cache runs, KV quant / rotating window, E5, E6 | E5 + E6 reports; memory-vs-L slopes vs predicted KV bytes | — |
-| **M6 Serving** | Concurrency load generator, `mlx_lm.server` driver, E7; optional `OllamaRuntime` + E9 | E7 report with throughput / p95 vs concurrency | Ollama `qwen2.5:7b` only if E9 |
+| **M4 Decoding** | Logprob capture, entropy, greedy-path reproduction probability, nucleus size (analysis only), diversity metrics, JSON-schema logits processor, E3, E4, E10 | E3 + E4 + E10 reports with distribution-flattening figure | — |
+| **M5 Context + KV cache** | Long-context prompt builder, prompt-cache runs, KV quantization, needle probe (E6 quality measure), E5, E6 | E5 + E6 reports; memory-vs-L slopes vs predicted KV bytes; KV-quant speed crossover vs prediction | — |
+| **M6 Serving** | Concurrency load generator, `mlx_lm.server` driver, E7 (E9 removed 2026-12-05) | E7 report: throughput / p95 vs concurrency, against the bandwidth-model prediction | — |
 | ~~M7 LoRA~~ | Out of scope; fine-tuning is covered in a separate project | — | — |
 | **M8 Publish** | Streamlit dashboard (5 pages + rating page), FastAPI, technical report, README, CV entry with real numbers | Dashboard runs locally from `lab.db`; paper in `reports/paper/` | — |
 
@@ -700,7 +737,7 @@ H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in 
 1. Model comparison / scaling
 2. Quantization (quality vs memory, Pareto)
 3. Generation behaviour (distribution at each T and top-p, sample outputs)
-4. Context and memory (TTFT vs L, memory vs L, needle heatmap)
+4. Context and memory (TTFT vs L, memory vs L, KV precision)
 5. Evaluation results (by category, with CIs)
 
 There is also a blind human-rating page.
@@ -764,14 +801,14 @@ Lessons learned (now methodology rules):
 | Question | Answered by your own result in |
 |---|---|
 | Why does temperature change the distribution but not the weights? | E3 (distribution figure, entropy vs T) |
-| Top-k vs top-p? | E4 (nucleus size vs entropy) |
+| Top-k vs top-p? | E4 (nucleus size vs entropy, H4.1; H4.2) |
 | What is quantization and why does it reduce memory? | E2 (H2.1) |
 | Why might 4-bit not be faster in every case? | E2 (H2.3 prefill), E6 (H6.2 short-context KV quant) |
-| What happens in prefill vs decode? | E5 (H5.1, H5.2), E1 (H1.1, H1.2) |
-| Why does the KV cache exist? | E6 (H6.3 rotating window), E5 (H5.6 prompt cache) |
+| What happens in prefill vs decode? | E5 (H5.1, H5.3), E1 (H1.1, H1.2, H1.2b) |
+| Why does the KV cache exist? | E5 (H5.6 prompt cache, H5.3 decode slowdown) |
 | How does the KV cache grow with context? | E5 (H5.4, slopes vs §4.2) |
 | TTFT vs tokens/sec? | E5, E7 (H7.1) |
 | How do you compare two models fairly? | §7 rules, pilot lessons (§14) |
 | Why is perplexity insufficient for instruction models? | E2 (perplexity vs task accuracy disagreement), §6.2 |
 | Is a larger model worth its cost? | E1 + E2 Pareto frontier |
-| How does constrained (JSON) decoding work, and what doesn't it fix? | E10 (H10.1–H10.4) |
+| How does constrained (JSON) decoding work, and what doesn't it fix? | E10 (control check, H10.2–H10.4) |

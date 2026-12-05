@@ -23,11 +23,11 @@
 
 ## Decisions already made (2026-12-01)
 - Model family: **Qwen2.5-Instruct** (0.5B, 1.5B, 3B, 7B, 14B). Not Qwen3, because its thinking mode confounds timing and evaluation.
-- Primary runtime **MLX-LM**. Ollama is optional, used only for E9; the user deleted the pilot's Ollama models.
+- Primary runtime **MLX-LM**, the only runtime. E9 (MLX vs Ollama) was removed on 2026-12-05, so Ollama is not needed.
 - **Fine-tuning/LoRA is out of scope** (the user does it in another project). E8 and M7 are unused IDs.
 - **E10 (constrained vs prompt-only JSON decoding)** is included, in module M4.
 - Quantized variants are converted locally with `mlx_lm.convert` from the same bf16 weights (group size 64).
-- Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2; the Ollama client in M6, only if E9 is run. The local copy was deleted.
+- Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2. The Ollama client is no longer needed (E9 removed). The local copy was deleted.
 
 ## Current status
 - **M0 (Foundation), M1 (Benchmark engine) and M2 (Evaluation engine) done and committed** (M2: `068108d`).
@@ -61,7 +61,16 @@
     - `src/lab/analysis/pareto.py`, run through the `pareto:` section of `configs/analysis/e2.yaml`. It adds a trade-off section and `pareto_accuracy_memory.png` to `results/analysis/e2_quantization/`.
     - Frontier: 0.5B, 1.5B, 3B 4-bit → 3B 8-bit → 7B 4-bit → 14B 4-bit. Higher precision and 7B 3-bit are dominated.
     - 128 tests pass.
-  - **M3 complete, awaiting the user's review and commit.** Force-add the M3 runs (`results/runs/*` is git-ignored).
+  - **M3 done and committed** (`4dc894f`, M3 runs force-added).
+- **Scope review of E3–E10 (2026-12-05, user's request): quality over quantity.** Keep only hypotheses that can fail, are not true by construction, are not already shown, and reveal how inference works. See DESIGN.md §8 "Scope review".
+  - Removed: E9; H3.1; E3 creative prompts; E4's 27-setting grid (now nucleus analysis from stored distributions + 4 generation settings for H4.2); H5.2; H5.5 needle grid; E5's 3B; H6.3 rotating window; H7.2; H10.1 (now a control check); H10.5; E10's T=0.7.
+  - Added predictions: H3.2 share identical to greedy = Π p_T(greedy tokens); H7.1 numeric batching prediction (mlx_lm.server 0.32.2 batches).
+  - Remaining machine time ~12–18 h.
+- **M4 (Decoding) in progress, split into 4 tasks (approved 2026-12-05):** 1 decoding measurements + E3 predictions; 2 E3 sampling run + report; 3 E4 (nucleus analysis + 4-setting run); 4 E10 constrained JSON (library install needs approval). User's choices: D1 (a) probabilities recomputed by a forward pass over stored answers; D2 (a) E3/E10 items = dev + test; D3 (a) E4 uses mlx-lm's stock sampler (top-p before temperature).
+  - **Task 1 done (2026-12-05), awaiting review:** records now store `output_token_ids`. `src/lab/analysis/decoding.py` (step stats, H3.2 prediction, bootstrap, diversity, majority vote) and `src/lab/experiments/e3_predict.py` (`lab e3-predict`).
+    - Greedy run `20261205-112447-e3_greedy`: 110/110 texts identical to E1 for both models.
+    - Prediction run `20261205-113218-e3_predict`: H3.2 predicted share identical to greedy (7B: 0.67 at T = 0.3 down to 0.49 at T = 1.3; math ≈ 0 at every T > 0 because answers are ~300 tokens). H3.3 check supported (mean greedy-token probability 0.937 vs 0.889, +0.048, CI +0.031 to +0.068).
+    - The first mechanism-figure rule picked an exact 50/50 tie, so it was replaced (documented in DESIGN.md). 135 tests pass.
 ## Commands
 ```bash
 source .venv/bin/activate
@@ -75,6 +84,7 @@ lab data download|build|verify         # pinned dataset sources -> core_v1 items
 lab eval configs/experiments/eval_dev_7b.yaml   # generate on dev, then score (test split needs --allow-test)
 lab score <run_id>                       # re-score an eval run from stored records
 lab analyze configs/analysis/e1.yaml     # cross-run report (E1 scaling) from stored runs, no models needed
+lab e3-predict configs/experiments/e3_predict.yaml   # M4: probabilities of a greedy run -> E3 predictions (--report RUN_ID)
 lab convert [ID ...] [--check] [--compare A B]   # E2: quantize bf16 locally (mlx_lm.convert), check sizes / load
 lab ppl configs/experiments/e2_perplexity.yaml   # E2 perplexity (--download first; --report RUN_ID re-renders)
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl
