@@ -7,7 +7,10 @@ Notes on the pinned version, verified by reading its source in M0:
   `runtime_reported` for cross-checking only.
 - `make_sampler(temp=0)` returns arg-max (greedy). `top_p` is applied only when 0 < p < 1.
   The sampler filters top-p on the *untempered* log-probs and divides by temperature afterwards;
-  this matters for H4.3 and is re-checked in M4.
+  this matters for H4.3 and is re-checked in M4. Order in 0.32.2 (`make_sampler`): top-p, min-p, top-k on the
+  log-probs, then `categorical(logprobs / T)`. top-p keeps every token whose higher-ranked tokens hold < p of the mass.
+- `stream_generate` does not yield the EOS token as text, but its final response carries it in `.token`, and
+  `generation_tokens` counts it.
 - Loading never downloads: weights must already be in the Hugging Face cache at the pinned revision.
 """
 
@@ -139,10 +142,17 @@ class MLXRuntime:
         # The template already contains the special tokens, so none are added here.
         prompt_ids = self.tokenizer.encode(rendered, add_special_tokens=False)
         pieces: list[str] = []
+        token_ids: list[int] = []
         t_first = t_last = None
         last = None
         active_end = None
-        processors = [self._ignore_eos_processor()] if g.ignore_eos else None
+        processors = [self._ignore_eos_processor()] if g.ignore_eos else []
+        if req.json_schema is not None:                    # E10: constrained decoding (runtimes/constrained.py)
+            from lab.runtimes.constrained import JsonConstraint, ll_tokenizer_for
+
+            processors.append(JsonConstraint(ll_tokenizer_for(self.tokenizer, self.model.args.vocab_size),
+                                             req.json_schema))
+        processors = processors or None
         for resp in stream_generate(self.model, self.tokenizer, prompt_ids, max_tokens=g.max_tokens, sampler=sampler,
                                     logits_processors=processors):
             now = time.perf_counter() - t0
@@ -150,6 +160,7 @@ class MLXRuntime:
                 t_first = now
             t_last = now
             pieces.append(resp.text)
+            token_ids.append(int(resp.token))   # the last response carries the EOS token on a stop
             last = resp
             if resp.finish_reason is not None:
                 # Resident memory while the KV cache is still alive and the prefill transient is gone.
@@ -168,6 +179,7 @@ class MLXRuntime:
             rss_bytes=psutil.Process().memory_info().rss,
             runtime_reported={"prompt_tps": last.prompt_tps, "generation_tps": last.generation_tps,
                               "peak_memory_gb": last.peak_memory},
+            output_token_ids=token_ids,
         )
 
     def unload(self) -> None:

@@ -1,0 +1,60 @@
+{
+  "verdicts": {
+    "H10.1": "not supported",
+    "H10.2": "not supported",
+    "H10.3": "partly supported"
+  },
+  "control_check": false,
+  "accuracy": {
+    "qwen0.5b-q4": {
+      "c1_text_reasoning": 0.38333333333333336,
+      "c2_text_answer_only": 0.05,
+      "c3_json_reasoning_first_constrained": 0.09166666666666666,
+      "c4_json_reasoning_first_prompt_only": 0.1,
+      "c5_json_answer_first_constrained": 0.041666666666666664,
+      "c6_json_answer_only_constrained": 0.041666666666666664
+    },
+    "qwen1.5b-q4": {
+      "c1_text_reasoning": 0.7416666666666667,
+      "c2_text_answer_only": 0.03333333333333333,
+      "c3_json_reasoning_first_constrained": 0.14166666666666666,
+      "c4_json_reasoning_first_prompt_only": 0.11666666666666667,
+      "c5_json_answer_first_constrained": 0.1,
+      "c6_json_answer_only_constrained": 0.1
+    },
+    "qwen3b-q4": {
+      "c1_text_reasoning": 0.8083333333333333,
+      "c2_text_answer_only": 0.058333333333333334,
+      "c3_json_reasoning_first_constrained": 0.4666666666666667,
+      "c4_json_reasoning_first_prompt_only": 0.43333333333333335,
+      "c5_json_answer_first_constrained": 0.09166666666666666,
+      "c6_json_answer_only_constrained": 0.09166666666666666
+    },
+    "qwen7b-q4": {
+      "c1_text_reasoning": 0.8916666666666667,
+      "c2_text_answer_only": 0.10833333333333334,
+      "c3_json_reasoning_first_constrained": 0.775,
+      "c4_json_reasoning_first_prompt_only": 0.7916666666666666,
+      "c5_json_answer_first_constrained": 0.16666666666666666,
+      "c6_json_answer_only_constrained": 0.15833333333333333
+    }
+  },
+  "extraction_f1": {
+    "qwen0.5b-q4": {
+      "prompt-only": 0.417020202020202,
+      "constrained": 0.5353535353535354
+    },
+    "qwen1.5b-q4": {
+      "prompt-only": 0.9543650793650794,
+      "constrained": 0.9654761904761905
+    },
+    "qwen3b-q4": {
+      "prompt-only": 0.9875,
+      "constrained": 0.9875
+    },
+    "qwen7b-q4": {
+      "prompt-only": 0.9850793650793651,
+      "constrained": 0.9850793650793651
+    }
+  }
+}

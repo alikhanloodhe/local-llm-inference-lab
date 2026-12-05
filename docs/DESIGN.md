@@ -427,9 +427,15 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
   - diversity (share identical to the greedy output, distinct outputs, first divergence position);
   - **next-token entropy measured from logprobs**;
   - share of item pairs whose texts differ but are both correct.
-- **H3.2 (restated with a computed prediction)** Sampling at temperature T reproduces the greedy output with probability Π_t p_T(y_t | y_<t), where p_T = softmax(z/T) and y is the greedy output. This product is computed from the T = 0 run's logits, before any sampling run. It predicts the share of samples identical to greedy at each T and size.
-  - It also predicts *why* long answers diverge even at low T: the product shrinks with every token, so a 300-token math answer diverges far more often than a 5-token QA answer.
-  - Mean entropy rises with T for every item, which follows from the softmax formula; it is reported, not tested.
+- **What E3 shows (user's framing, 2026-12-05):** raising T (1) makes answers random, (2) moves them away from the right answer, and (3) at high T makes them unreadable. The report is organised in that order.
+- **Sampler check (formerly H3.2; reclassified as a validity check on 2026-12-05, user's decision):** sampling at temperature T reproduces the greedy output with probability Π_t p_T(y_t | y_<t), where p_T = softmax(z/T) and y is the greedy output.
+  - This is the chain rule of probability, true by definition, so it is not a hypothesis about LLMs. What can fail is whether the real system meets its assumptions:
+    - the sampler draws softmax(z/T) and nothing else;
+    - the logits during generation equal our recomputed ones;
+    - the same text means the same tokens;
+    - draws are independent.
+  - The product is computed from the T = 0 run's logits before any sampling run. It also explains why long answers never repeat greedy even at low T: the product shrinks with every token.
+  - Mean entropy rises with T for every item, which follows from the softmax formula. It is reported, not tested.
 - **H3.3** Accuracy is flat for small T, then declines. The decline is steeper for 1.5B than for 7B: larger models have more peaked distributions, so flattening changes the arg-max less.
   - The mechanism is checked before the sampling runs: the mean probability of the greedy token, measured from the T = 0 logprobs, must be higher for 7B than for 1.5B.
   - *Pilot hint: at T=0.7, Qwen-7B stayed 90% consistent and Llama-3B 0%.*
@@ -442,6 +448,33 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
   - **H3.2 prediction:** for each model, T and category, the expected share identical to greedy = mean over items of Π_t p_T(y_t), including the final EOS. Its 95% interval is what 5 seeds per item would show if the prediction is exact (Binomial(5, P_i) per item, simulated). Task 2's verdict rule compares the measured share with this interval.
   - **H3.3 mechanism check:** the mean probability of the greedy token (over each answer's steps, then over items) is higher for 7B than for 1.5B. Supported if the paired, stratified bootstrap 95% CI of 7B − 1.5B is above 0; partly if the difference is positive but the CI includes 0; not supported if it is ≤ 0. Caveat: each model is measured on its own greedy answer, so the two answers differ.
   - **Mechanism-figure prefix**, chosen by a fixed rule. First rule: the 7B step whose second-highest probability is largest. It picked an exact two-way tie ("February 1" vs "2", equal logits), which stays 50/50 at every T and so shows nothing. Replaced the same day (the figure is an illustration, not a test): among steps where the top two tokens hold < 85% of the probability, the one whose top token is closest to p = 0.5.
+- **M4 Task 2 verdict rules (written 2026-12-05, before the sampling run):**
+  - **Run:** `configs/experiments/e3_sampling.yaml`: 1.5B and 7B, T ∈ {0.3, 0.7, 1.0, 1.3}, seeds 1234–1238 (the same 5 seeds at every T), top-p 1.0, top-k off, max 1024 tokens, E3 items. T = 0 is the Task 1 greedy run.
+  - **Scoring:** each sample is scored with the frozen M2 evaluators. An item's score at a temperature is the mean over its 5 samples. Accuracy is the macro mean over math, QA and extraction. CIs come from a paired, stratified bootstrap over items (10,000 draws, seed 0), with every (model, T) on the same draws. "Correct" means a score of 1 (math, QA) or field F1 = 1 (extraction).
+  - **Sampler check (written as H3.2):** for each (model, T), the measured share of samples identical to the greedy text is compared with the Task 1 predicted 95% interval (all items). Supported (now "passes") if ≥ 7 of the 8 cells fall inside; partly if 5–6; not supported ("fails") if ≤ 4. Per category it is reported, not tested.
+  - **H3.3:** let Δ(T) = accuracy(T) − accuracy(greedy).
+    - (i) Flat at small T: the CI of Δ(0.3) lies inside ±0.05 for both models.
+    - (ii) Decline: the CI of Δ(1.3) is entirely below 0 for 1.5B.
+    - (iii) Steeper for 1.5B: the drop at T = 1.3 for 1.5B minus the drop for 7B has its CI above 0.
+    - Supported if (i), (ii) and (iii) all hold. Partly if (iii)'s difference is > 0 but (i), (ii) or (iii)'s CI fails. Not supported if the difference is ≤ 0.
+  - **H3.4:** at T = 0.7, take the samples whose text differs from greedy, on items where greedy was correct. The share of them that are still correct is computed per model, with a bootstrap CI over items. Supported if ≥ 0.80 with CI lower end ≥ 0.70 for both models; partly if ≥ 0.50 for both; not supported otherwise. Also reported: the share of samples that differ from greedy, and the share of sample pairs of an item whose texts differ but are both correct.
+  - **H3.5 (1.5B math only):** the majority vote of the 5 extracted final numbers at T = 0.7 (ties go to the lowest seed; samples with no number are ignored) vs greedy accuracy, on the same 30 items. Supported if the paired difference has its CI above 0; partly if the difference is ≥ 0 but the CI includes 0; not supported if it is < 0.
+  - **Hand audit after the run:** read a sample of T = 1.3 outputs scored wrong, to check they are really wrong and not wrongly scored.
+- **M4 Task 2 results (2026-12-05):** run `20261205-114959-e3_sampling` (4,400 samples, 1 h 51 min); report `lab analyze configs/analysis/e3.yaml` → `results/analysis/e3_temperature/`.
+  - **H3.3 supported.** Δ(0.3) is +0.002 (1.5B) and −0.010 (7B), both CIs inside ±0.05. Δ(1.3) is −0.227 for 1.5B and −0.072 for 7B; the drop difference is +0.155 (CI +0.075 to +0.229). 1.5B math falls from 0.63 (greedy) to 0.37 (T = 1.0) to 0.05 (T = 1.3).
+  - **H3.4 partly supported.** 7B: 0.93 of differently worded samples stay correct; 1.5B: 0.66 (CI 0.57 to 0.74).
+  - **H3.5 partly supported.** Vote 0.767 vs greedy 0.633, +0.133 (CI +0.000 to +0.300, n = 30); the vote fixes 5 items and breaks 1.
+  - **Sampler check fails by the written rule (2 of 8 cells inside).** Every miss is in the same direction: more samples repeat greedy than predicted (1.5B at T = 0.3: 0.625 vs 0.551).
+  - **Diagnosis of the sampler-check miss** (done after the run, by checks that remove one explanation at a time):
+    - The prediction's inputs are right. Generation-time log-probs (KV cache) match the teacher-forced ones within 0.02 nats per token, and the sampler draws softmax(z/T) frequencies on real 151,936-entry float16 vectors.
+    - Text identity equals token identity: no alternative tokenization of the same text.
+    - The cause is the design. mlx-lm draws each step's random numbers from the seed and the step index only, and the runner gave every item the same seeds (1234 + rep). Seed s therefore applies the same noise to all 110 items. Items share token pairs, so a seed tends to keep (or lose) the greedy path on many items at once.
+    - Measured spread of the identical share between seeds is 3× the spread expected under independence on 1.5B (p < 0.001) and 2× on 7B (p ≈ 0.01). Seed 1234 is the lowest in all 8 cells. The 550 samples per cell behave like a few independent draws, so the predicted interval (which assumed independence) is far too narrow.
+    - The report's "Validity checks" section computes this from the stored samples.
+    - **Fix (2026-12-05):** `benchmark.seed_scheme`, default `per_prompt`. Each generation's seed is a hash of (config seed, repetition, prompt id), so no two items share a random stream. The same seeds are reused at every T, so settings are still compared on matched draws. This E3 run is recorded as `seed_scheme: shared`. Not re-run (agreed 2026-12-05): the other three assumptions were confirmed directly, and the seed fix is covered by a test.
+    - Accuracy is barely affected: its seed-to-seed spread is at the independent level except 7B at T = 1.3 (2×, p = 0.007), so the H3.3–H3.5 CIs stand, with that caveat on 7B Δ(1.3).
+  - **Unreadable output (exploratory, found by the hand audit, reported not tested):** 1.5B math at T = 1.3 hits the 1,024-token limit in 88% of samples and 89% are > 5% non-ASCII characters; both are ~0–1% at T = 1.0. On QA at T = 1.3, 16% (1.5B) and 10% (7B) of answers are script-mixing fragments, all wrong. 7B math stays readable (1–2%).
+  - **Hand audit (16 T = 1.3 samples scored wrong):** all are real errors. 1.5B math degenerates: one unlikely token derails the reasoning, and the text becomes multilingual fragments until the 1,024-token limit (88% of samples at T = 1.3 vs 1% at T = 1.0). That is a cliff, not a gradual decline.
 - **Removed (2026-12-05):**
   - H3.1 (identical outputs at T = 0): true by construction, already confirmed in the pilot, and every E1/E2 run is greedy and deterministic.
   - The 20 creative prompts: they measured diversity only, which the scored items already measure, and they cost a third of the run time.
@@ -449,18 +482,55 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **Answers:** *"Why does temperature change the distribution but not the weights?"*
 
 ### E4: Top-p and top-k
-- **Part A (analysis only, no generation):** take the full next-token distributions along the E3 7B outputs. At every step, count how many tokens top-p keeps (p ∈ {0.5, 0.9}) and how many top-k keeps (k ∈ {10, 40}), against the step's entropy.
-- **Part B (generation, 7B):** T = 1.3 with p ∈ {0.5, 0.9} and with k ∈ {10, 40}, so 4 settings, 5 seeds each, on the E3 items. E3's T = 1.3 and T = 0.7 runs (p = 1.0, top-k off) are the references.
-- **H4.1 (Part A)** Top-p adapts the candidate set to the model's confidence: about 1 token when confident, many when uncertain. Top-k keeps a fixed number regardless.
-- **H4.2 (Part B)** Low top-p cancels high temperature: T=1.3 with p=0.5 is about as accurate as T=0.7 with p=1.0. Top-k does this less, because at confident steps it still keeps 10 or 40 tokens.
-- **H4.3 (Part A)** Raising T enlarges the nucleus at fixed p, but only if temperature is applied before top-p filtering.
-  - *M0 finding: mlx-lm 0.32.2 applies top-p first (see §5.2), so with the stock sampler the nucleus does not depend on T.*
-  - Part A computes the nucleus under both orders. It shows that the library's order of operations changes what "top-p at T = 1.3" means.
-- **Removed (2026-12-05):** the 27-setting grid (3 T × 3 top-p × 3 top-k).
-  - Nucleus sizes need no generation.
-  - Combinations of top-p *and* top-k test no hypothesis.
-  - Generation is kept only for H4.2. Run time drops from ~13 h to about 1.3 h.
-- **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*
+- **Question (reframed 2026-12-05, user's guideline: show behaviour, not definitions):** E3 found that at T = 1.3 the 1.5B model derails. One unlikely token from the far end of the distribution is picked, the text goes off course, and it collapses into script-mixing fragments: 88% of math samples. Top-p and top-k exist to cut off those unlikely tokens. **Does cutting them off stop high temperature from derailing the model?**
+- **Model: 1.5B only (user's choice, 2026-12-05).** That is where T = 1.3 breaks. 7B loses only 0.07 at T = 1.3, so it has little to rescue.
+- **Sampler:** mlx-lm 0.32.2 stock (user's choice D3 a). Top-p or top-k filters the *untempered* distribution first; temperature then flattens only the surviving tokens.
+- **Part A (no generation, before the run):** recompute 1.5B's next-token distribution at every step of its greedy answers (E3 greedy run, all 110 items). Apply each setting exactly as the sampler does, using mlx-lm's own `apply_top_p` and `apply_top_k`, then softmax(·/T).
+  - **Unlikely token:** one the model itself gives less than 1% probability at T = 1, before any filter.
+  - **Risk of a setting:** expected number of unlikely tokens per answer, Σ_t (probability mass the sampler puts on unlikely tokens at step t), averaged over items. Also reported: P(at least one) = 1 − Π_t (1 − mass_t).
+  - **Caveat:** this is computed along the greedy path. Sampled paths diverge, and after a derailment the distributions are flatter, so it is a lower bound on the real exposure.
+- **Part B (generation):** 1.5B at T = 1.3 with top-p 0.5, top-p 0.9, top-k 10 and top-k 40. Each runs 5 seeds per item with independent seeds (`seed_scheme: per_prompt`), max 1,024 tokens, on the E3 items (110, dev + test).
+  - References: E3's greedy run and E3's untruncated T = 1.3 run of 1.5B. That run used shared seeds, which barely affects accuracy (E3 check 2).
+- **Measures:**
+  - accuracy, the macro mean over math, QA and extraction of each item's mean over 5 samples (frozen M2 graders);
+  - **unreadable share:** samples that hit the 1,024-token limit or are more than 5% non-ASCII characters. This is E3's heuristic, checked by hand on E3's T = 1.3 samples.
+  - CIs: paired, stratified bootstrap over items (10,000 draws, seed 0).
+- **Verdict rules (written 2026-12-05, before Part A and the run):**
+  - **H4.1 (top-p rescues high temperature):** top-p 0.9 at T = 1.3.
+    - (i) Recovery: the CI of acc(top-p 0.9) − acc(untruncated T = 1.3) is above 0.
+    - (ii) Close to greedy: acc(top-p 0.9) − acc(greedy) ≥ −0.05, with CI lower end ≥ −0.10.
+    - (iii) Readable: unreadable share on math ≤ 5%.
+    - Supported if all three hold; partly if (i) holds but (ii) or (iii) fails; not supported if (i) fails.
+  - **H4.2 (top-k is a weaker guard than top-p):** a fixed k keeps 40 tokens even when the model is sure. At T = 1.3 those 39 runners-up get real weight. For example, a top token at 0.99 with 39 others at 0.00025 each leaves about 6% of the tempered mass on the others.
+    - (i) The CI of acc(top-p 0.9) − acc(top-k 40) is above 0.
+    - (ii) The unreadable share on math is at least 10 percentage points higher for top-k 40 than for top-p 0.9.
+    - Supported if both hold; partly if the accuracy difference is > 0 but a condition fails; not supported if it is ≤ 0. Top-k 10 is reported and expected between the two.
+  - **H4.3 (unlikely tokens cause the derailment):** across the 5 settings (the 4 above plus untruncated T = 1.3), the measured unreadable share (all items) is ordered as Part A's predicted risk.
+    - For each of the 10 pairs of settings, a violation is when one setting has the higher predicted risk but an unreadable share more than 3 points lower. Shares within 3 points count as tied.
+    - Supported with 0 violations, partly with 1, not supported with ≥ 2.
+    - This is not true by definition: if mid-ranked tokens, or the length of the answer, drove the derailment, the order would break.
+  - **Hand audit after the run:** read top-k 40 samples flagged unreadable, and top-p 0.9 samples scored wrong.
+- **M4 Task 3 results (2026-12-05):**
+  - **Runs:** Part A `20261205-141943-e4_predict`, run before sampling. Part B `20261205-143118-e4_sampling` (2,200 samples, 51 min). Report `lab analyze configs/analysis/e4.yaml` → `results/analysis/e4_truncation/`.
+  - **Part A predicted risk** (unlikely tokens per answer): no truncation 3.11 > top-k 40 2.31 > top-k 10 1.43 > top-p 0.9 0.13 > top-p 0.5 0.00. Top-p 0.9 keeps a single token at 80% of steps.
+  - **H4.1 supported.** Top-p 0.9 at T = 1.3 reaches 0.573: +0.196 over no truncation (CI +0.151 to +0.240) and −0.031 vs greedy (CI −0.091 to +0.031). Unreadable math answers: 1%, against 91% with no truncation.
+  - **H4.2 partly supported.** Top-p 0.9 beats top-k 40 by +0.181 (CI +0.144 to +0.219). The readability part failed: top-k 40 math is 1% unreadable, not ≥ 10 points above top-p 0.9.
+  - **H4.3 supported, but weakly.** No violations, but 6 of the 10 pairs are ties: all four truncated settings sit at 1–2% unreadable. The test rests on no truncation vs everything else.
+  - **Main finding: there are two different failures at T = 1.3.**
+    - **Lexical collapse:** script-mixing garbage. It comes from far-tail tokens outside the top 40. Any truncation removes it: top-k 40 takes math from 91% to 1%.
+    - **Reasoning drift:** fluent English with nonsense reasoning. It comes from the mid-ranked tokens (ranks 2–40) that T = 1.3 lifts. Only a filter that adapts to the model's certainty removes those at confident steps, which is what top-p does.
+    - So top-k 40 keeps the text readable, but its accuracy (0.392) stays at the no-truncation level (0.377). Math by setting: 0.05 / 0.09 / 0.21 / 0.51 / 0.68, against 0.63 for greedy.
+  - **Exploratory:** Part A's risk orders accuracy perfectly across the 5 settings (Spearman ρ = −1.00).
+  - **Limitation:** the unreadable heuristic sees only lexical collapse, so reasoning drift shows up only as wrong answers.
+  - **Hand audit:** top-p 0.9's errors are ordinary slips of greedy's kind. All samples are scored correctly.
+- **Descriptive, not tested (formerly H4.1 and H4.3; true by definition, so reported as measurements):**
+  - nucleus size against step entropy, where top-p adapts and top-k is fixed;
+  - the nucleus at T = 1.3 under the stock order vs temperature-first order. Under the stock order the nucleus does not depend on T; this shows what "top-p at T = 1.3" means in mlx-lm.
+- **Removed (2026-12-05):**
+  - The 27-setting grid (3 T × 3 top-p × 3 top-k): nucleus sizes need no generation, and combining top-p *and* top-k tests no hypothesis.
+  - The 7B run (user's choice (a)).
+- **Run time:** about 30–45 min (20 passes over 110 items; top-k samples that derail run to 1,024 tokens), plus a few minutes for Part A.
+- **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*, *"Why do sampling defaults always include a truncation?"*
 
 ### E5: Context length, prefill vs decode, prompt caching
 - **IV:** input length L ∈ {128, 512, 1k, 2k, 4k, 8k, 16k} tokens.
@@ -506,31 +576,79 @@ Removed 2026-12-01. Fine-tuning is demonstrated in a separate project. The ID E8
 ### E9: Runtime comparison (removed 2026-12-05)
 It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization formats, so a difference cannot be attributed to the runtime. The comparison is also the kind of leaderboard this project avoids (§1.3), and it needed a 4.7 GB download. The ID is kept unused.
 
-### E10: Structured output (constrained vs prompt-only decoding)
-- **Question:** does forcing valid JSON during decoding improve results, or only the format?
-- **Mechanism:** constrained decoding masks every token that would break the schema, by setting its logit to −∞ *before* softmax/sampling. The model can then only choose among tokens that keep the output valid. This guarantees **syntax** and adds no **knowledge**.
-- **IV:**
-  - decoding mode ∈ {prompt-only, constrained};
-  - model size ∈ {0.5B, 1.5B, 3B, 7B} (4-bit).
-- **Fixed:** greedy.
-- **Items:**
-  - the 40 synthetic extraction items;
-  - the 30 GSM8K items, asked either as free text or as JSON `{"reasoning": ..., "answer": ...}`, and as JSON `{"answer": ...}` with no reasoning field.
-- **Outputs:**
-  - strict and lenient validity (lenient means parseable after stripping code fences or prose);
-  - field P/R/F1;
-  - math accuracy;
-  - decode tok/s (constraint overhead, reported, not tested).
-- **Control check (not a hypothesis):** constrained mode gives 100% validity at every size. This confirms the mask works (formerly H10.1).
-- **H10.2** Constraints help small models most. Their prompt-only failures are mostly *format* failures, so the accuracy gain from constraining shrinks as size grows. *Pilot hint: no change for Qwen-7B (90% / 90%); Llama-3B emitted correct JSON wrapped in code fences.*
-- **H10.3** On fields where the model is wrong, constraining doesn't fix the content: semantic accuracy computed over lenient-valid outputs is the same in both modes.
-- **H10.4 Format tax:** forcing an answer-only JSON format lowers math accuracy compared with free text, because it removes the tokens the model uses to reason step by step. A `reasoning` field placed before `answer` recovers most of the loss.
-- **Implementation:** MLX has no built-in grammar constraint. Use a JSON-schema logits processor for mlx-lm (Outlines' MLX backend or llguidance), chosen and version-pinned in M4.
+### E10: Structured output (what a format costs, and why)
+- **Question (reframed 2026-12-05, approved by the user):** what does a structured output format cost a model, and why? The test separates three possible causes: the JSON format itself, the loss of reasoning tokens, and the decoding mask.
+- **Why the original H10.2 was dropped:** our E1 runs already answer it. Prompt-only Qwen writes valid JSON at every size: valid after stripping code fences 1.00 / 0.95 / 0.97 / 1.00 / 1.00 (0.5B → 14B). The only "format failure" is a ```json fence. 0.5B's low field F1 (0.42) is wrong values inside valid JSON, so a constraint has almost nothing to fix.
+- **Mechanism:** constrained decoding sets the logit of every token that would break the schema to −∞ before sampling, so only tokens that keep the output valid can be chosen.
+  - This guarantees **syntax** and adds no **knowledge**.
+  - Library: **llguidance** (user's choice). It compiles a JSON schema into a per-step token mask that handles multi-character tokens such as `{"`. Our own mlx-lm logits processor applies the mask.
+  - **Implementation (2026-12-05, after the rules, changes no rule):** llguidance 1.9.1, the optional `constrained` dependency, wrapped by `src/lab/runtimes/constrained.py`.
+    - llguidance's default JSON options: flexible whitespace, so the model may pretty-print as it does unconstrained.
+    - Bitmask width = the model's logits width (7B pads its vocabulary to 152,064, 0.5B–3B to 151,936).
+    - Tests check the mask token by token against the real Qwen tokenizer. They also check that the extraction schema accepts exactly what the grader's `conforms` accepts.
+  - **Smoke test (0.5B, one problem):** prompt-only JSON wrote `"answer": 48 + (48 / 2) = 72`, doing its arithmetic inside the answer field. The constraint (answer must be a number) stops it at `48`. This is the kind of mask effect H10.3 can detect.
+- **Models:** 0.5B, 1.5B, 3B, 7B (4-bit). Greedy, max 1,024 tokens, E1's system prompt.
+- **Math items:** `e10_math_v1`, 120 GSM8K test items from the pinned core_v1 source, excluding core_v1's math items (user's choice b, built 2026-12-05).
+  - Gold audit: the parsed gold equals GSM8K's `####` line on all 120 items, and all 44 annotated arithmetic steps in 10 random solutions recompute exactly.
+- **Math conditions** (one greedy answer per item):
+  1. **text, reasoning:** E1's prompt ("Reason step by step, then write … 'Final answer: <number>'").
+  2. **text, answer only:** "Reply with only the final answer as a number, nothing else."
+  3. **JSON, reasoning → answer, constrained:** schema `{"reasoning": string, "answer": number}`, keys in that order.
+  4. **JSON, reasoning → answer, prompt-only:** the same prompt as 3, no mask.
+  5. **JSON, answer → reasoning, constrained:** schema `{"answer": number, "reasoning": string}`. The answer is committed before any reasoning token exists.
+  6. **JSON, answer only, constrained:** schema `{"answer": number}`.
+  - The JSON prompts name the keys in schema order. JSON answers are read with the M2 lenient parser. The answer is the `answer` field, correct if it equals the gold within 1e-6 relative. A missing or unparseable answer counts as wrong.
+- **Extraction:** the 40 core_v1 extraction items. Prompt-only = the stored E1 runs (same prompt, greedy, max 1,024). Constrained = a new run with a per-item schema that mirrors the grader exactly:
+  - each field is its type or null (the prompt itself says "use null …");
+  - date and time use the grader's regex patterns, and a list is an array of strings;
+  - all keys are required, no extra keys are allowed, and keys follow the spec's order.
+- **CIs:** paired bootstrap over items (10,000 draws, seed 0).
+- **Control check (not a hypothesis):** constrained outputs are 100% strictly valid (the whole text parses, with no lenient stripping) at every size and in every constrained condition. This confirms the mask works; a failure means a bug, not a finding.
+- **Verdict rules (written 2026-12-05, before any E10 run):**
+  - **H10.1, the answer must come after the reasoning.** Autoregressive generation can't revise a committed answer, so reasoning written after it can't help. Per size:
+    - (i) the CI of acc(5) − acc(3) is below 0;
+    - (ii) acc(5) − acc(6) is within ±0.05, with CI inside ±0.10.
+    - Supported if (i) and (ii) hold at ≥ 3 of the 4 sizes; partly if (i) holds at ≥ 3 sizes but (ii) fails at more than one; not supported otherwise.
+  - **H10.2, JSON itself is not a tax when reasoning comes first.** Per size, "equivalent" means acc(3) − acc(1) is within ±0.05, with CI inside ±0.10.
+    - Supported if equivalent at ≥ 3 of 4 sizes. Not supported if the CI of acc(3) − acc(1) is entirely below 0 at ≥ 2 sizes. Partly otherwise.
+  - **H10.3, the mask does not change content.** 8 comparisons (4 sizes × 2 tasks):
+    - math: acc(3) − acc(4), CI inside ±0.10;
+    - extraction: mean field F1, constrained − prompt-only, CI inside ±0.05.
+    - Supported if ≥ 7 of 8 are inside; partly if 5–6; not supported if ≤ 4.
+  - **Reported, not tested:**
+    - the reasoning gain per size, acc(1) − acc(2) and acc(3) − acc(6);
+    - prompt-only JSON validity (strict and lenient);
+    - truncation at 1,024 tokens;
+    - decode tok/s with and without the mask (the library's overhead).
+  - **Hand audit after the run:**
+    - answer-first outputs (5): does the later reasoning rationalize a wrong answer?
+    - prompt-only JSON (4) outputs that fail to parse;
+    - items where 3 and 4 disagree.
 - **Removed (2026-12-05):**
-  - H10.1 as a hypothesis: it is true by construction, so it is kept as a control check.
-  - H10.5 (constraint overhead): it measures the chosen library's speed, not the model. The overhead is still reported.
-  - The T = 0.7 secondary check: no hypothesis uses it.
-- **Answers:** *"How does structured/constrained generation work, and what does it not fix?"*, *"Can output format affect reasoning quality?"*
+  - The original H10.1 as a hypothesis: true by construction, so kept as the control check.
+  - The original H10.2: already answered by E1 data (above).
+  - H10.5, constraint overhead: it measures the library, so it is reported only.
+  - The T = 0.7 secondary check.
+- **Run time:** about 1.5–2 h. Four long conditions (1, 3, 4, 5) × 120 items × 4 sizes, at about 10 s per item summed over sizes, plus the short conditions and constrained extraction.
+- **Results (2026-12-05).** Runs `20261205-161129-e10_math` (2,884 records) and `20261205-160922-e10_extraction` (164 records), about 1 h 5 min in total. Report: `lab analyze configs/analysis/e10.yaml` → `results/analysis/e10_structured/`.
+  - **Control check failed as written:** 40 of 1,440 constrained math outputs are invalid, and all 40 hit the 1,024-token limit. Every constrained output that finished is strictly valid.
+    - 19 are a **mask-induced loop**. The model wants a raw newline inside the reasoning string, which is illegal, so the string closes. Only whitespace, `,` or `}` may follow, and greedy decoding picks whitespace about 1,000 times.
+    - The other 21 are repetition inside the string.
+    - Not a bug in the mask, but a real side effect of llguidance's flexible-whitespace default. Compact JSON is the likely fix; untested. 2 of the 40 had a correct answer field, so no verdict changes.
+  - **H10.1 not supported** (by the rule):
+    - (ii) holds at every size: reasoning written after the answer adds nothing (acc(5) − acc(6) = 0.000 / 0.000 / 0.000 / +0.008).
+    - (i) holds only at 3B and 7B (5 − 3 = −0.375, −0.608). At 0.5B and 1.5B, condition 3 itself is near the floor (0.09, 0.14), so answer-first has nothing left to lose.
+    - The mechanism holds; the rule's "≥ 3 sizes" fails because of H10.2's finding.
+    - Exploratory: 44–46% of wrong answer-first answers (1.5B–7B) have reasoning that later reaches the correct number and then explains it away.
+  - **H10.2 not supported: JSON is a large tax.** acc(3) − acc(1) = −0.292 / −0.600 / −0.342 / −0.117 (0.5B → 7B), CI below 0 at all four sizes. 1.5B falls from 0.742 to 0.142.
+    - Mechanism (audit + exploratory measure): inside the `reasoning` string, small models write a plan ("we need to calculate X, then sum") with no arithmetic. 1.5B writes out a calculation in 5% of JSON answers vs 61% in text.
+    - JSON answers are also about half as long (101–153 vs 291–380 tokens).
+    - The mask is not the cause: the prompt-only version (4) is the same. The tax shrinks with size (7B −0.117).
+  - **H10.3 partly supported (6/8):** math 3 − 4 within ±0.10 at 3 of 4 sizes (3B's CI reaches +0.125).
+    - Extraction is identical at 3B and 7B. At 0.5B it gains +0.118 F1: forbidding the code fence changes the first token and, with it, the whole greedy continuation.
+    - The mask changes little on average, but it is not content-neutral for the smallest model.
+  - **Reported:** text reasoning gain +0.33 to +0.78. The mask costs 2–15% of decode speed, more on the faster small models (e.g. 0.5B 371 vs 434 tok/s, 7B 56 vs 57). Prompt-only math JSON parses leniently in 52% / 85% / 82% / 98% of cases; the failures are LaTeX escapes, raw newlines, or prose.
+- **Answers:** *"How does structured/constrained generation work, and what does it not fix?"*, *"Can output format affect reasoning quality?"*, *"Why does chain-of-thought help?"*
 
 ---
 
@@ -613,7 +731,7 @@ Each module ends with a review: demo command, tests passing, and a short note of
 | Cost | Estimate | Notes |
 |---|---|---|
 | Implementation (M0–M8) | ~1–2 days of sessions in total | Modules are built one at a time; the user learns each module as it is implemented and reviewed |
-| Machine time for runs | ~12–18 h in total (after the 2026-12-05 scope review) | E1/E2 ~1–2 h each (done); E3 ~1.8 h; E4 ~1.3 h; E10 ~1–2 h; E5/E6 a few hours; E7 ~1 h. Runs need AC power and an idle machine |
+| Machine time for runs | ~12–18 h in total (after the 2026-12-05 scope review) | E1/E2 ~1–2 h each (done); E3 ~1.8 h (done); E4 ~0.75 h; E10 ~1–2 h; E5/E6 a few hours; E7 ~1 h. Runs need AC power and an idle machine |
 | Validation | part of every module | Sanity-check measurements against physics, spot-check evaluators on real outputs, audit the dataset's gold answers |
 
 **Calendar time: about 1–2 weeks**, set mainly by overnight runs. Rhythm: build and review a module during the day, run it overnight, analyze the next morning.
@@ -801,7 +919,7 @@ Lessons learned (now methodology rules):
 | Question | Answered by your own result in |
 |---|---|
 | Why does temperature change the distribution but not the weights? | E3 (distribution figure, entropy vs T) |
-| Top-k vs top-p? | E4 (nucleus size vs entropy, H4.1; H4.2) |
+| Top-k vs top-p? | E4 (nucleus size vs entropy, descriptive; H4.1–H4.3: does truncation stop high T from derailing the model) |
 | What is quantization and why does it reduce memory? | E2 (H2.1) |
 | Why might 4-bit not be faster in every case? | E2 (H2.3 prefill), E6 (H6.2 short-context KV quant) |
 | What happens in prefill vs decode? | E5 (H5.1, H5.3), E1 (H1.1, H1.2, H1.2b) |
@@ -811,4 +929,4 @@ Lessons learned (now methodology rules):
 | How do you compare two models fairly? | §7 rules, pilot lessons (§14) |
 | Why is perplexity insufficient for instruction models? | E2 (perplexity vs task accuracy disagreement), §6.2 |
 | Is a larger model worth its cost? | E1 + E2 Pareto frontier |
-| How does constrained (JSON) decoding work, and what doesn't it fix? | E10 (control check, H10.2–H10.4) |
+| How does constrained (JSON) decoding work, and what doesn't it fix? | E10 (control check, H10.1–H10.3) |

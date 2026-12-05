@@ -69,7 +69,9 @@ def score_run(run_dir: Path) -> pd.DataFrame:
     manifest, split = _manifest_of(run_dir)
     items = {it["id"]: it for it in load_items(manifest, split)}
     rows = []
-    for line in (run_dir / "records.jsonl").read_text().splitlines():
+    for line in (run_dir / "records.jsonl").read_text(encoding="utf-8").split("\n"):
+        if not line.strip():
+            continue
         r = json.loads(line)
         if r["is_warmup"]:
             continue

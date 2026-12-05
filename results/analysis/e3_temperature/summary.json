@@ -1,0 +1,793 @@
+{
+  "verdicts": {
+    "H3.3": "supported",
+    "H3.4": "partly supported",
+    "H3.5": "partly supported"
+  },
+  "checks": {
+    "sampler_chain_rule": "fails"
+  },
+  "unreadable": [
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.0,
+      "category": "extraction",
+      "n": 40,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.0,
+      "category": "math",
+      "n": 30,
+      "limit": 0.06666666666666667,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.0,
+      "category": "qa",
+      "n": 40,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "math",
+      "n": 150,
+      "limit": 0.03333333333333333,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "math",
+      "n": 150,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.005
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.005,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "math",
+      "n": 150,
+      "limit": 0.006666666666666667,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.025
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.025,
+      "no_answer": 0.05,
+      "non_ascii": 0.03
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "math",
+      "n": 150,
+      "limit": 0.88,
+      "no_answer": NaN,
+      "non_ascii": 0.8866666666666667
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.03,
+      "no_answer": NaN,
+      "non_ascii": 0.155
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.0,
+      "category": "extraction",
+      "n": 40,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.0,
+      "category": "math",
+      "n": 30,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.0,
+      "category": "qa",
+      "n": 40,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "math",
+      "n": 150,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "math",
+      "n": 150,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.01
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "math",
+      "n": 150,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.045
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "extraction",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": 0.0,
+      "non_ascii": 0.0
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "math",
+      "n": 150,
+      "limit": 0.006666666666666667,
+      "no_answer": NaN,
+      "non_ascii": 0.02
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "qa",
+      "n": 200,
+      "limit": 0.0,
+      "no_answer": NaN,
+      "non_ascii": 0.1
+    }
+  ],
+  "overall": {
+    "qwen1.5b-q4@0": 0.6042328042328041,
+    "qwen1.5b-q4@0.3": 0.6062900432900432,
+    "qwen1.5b-q4@0.7": 0.5941289081289082,
+    "qwen1.5b-q4@1": 0.5092516835016835,
+    "qwen1.5b-q4@1.3": 0.3771738816738816,
+    "qwen7b-q4@0": 0.8422486772486772,
+    "qwen7b-q4@0.3": 0.8326931216931216,
+    "qwen7b-q4@0.7": 0.8325449735449736,
+    "qwen7b-q4@1": 0.8183227513227513,
+    "qwen7b-q4@1.3": 0.7704338624338624
+  },
+  "identical": [
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "all",
+      "measured": 0.6254545454545455,
+      "expected": 0.5508462922937882,
+      "lo": 0.5254545454545455,
+      "hi": 0.5763636363636364,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "extraction",
+      "measured": 0.875,
+      "expected": 0.7387644182442679,
+      "lo": 0.6848750000000001,
+      "hi": 0.795,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 0.0009986393083648434,
+      "lo": 0.0,
+      "hi": 0.006666666666666667,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "category": "qa",
+      "measured": 0.845,
+      "expected": 0.7753139060823763,
+      "lo": 0.73,
+      "hi": 0.82,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "all",
+      "measured": 0.48545454545454547,
+      "expected": 0.3955956682547156,
+      "lo": 0.3654545454545455,
+      "hi": 0.4254545454545455,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "extraction",
+      "measured": 0.695,
+      "expected": 0.5220395259394474,
+      "lo": 0.455,
+      "hi": 0.59,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 2.389469660891955e-07,
+      "lo": 0.0,
+      "hi": 0.0,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "category": "qa",
+      "measured": 0.64,
+      "expected": 0.565848382550796,
+      "lo": 0.515,
+      "hi": 0.615,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "all",
+      "measured": 0.3472727272727273,
+      "expected": 0.3022569377270829,
+      "lo": 0.2727272727272727,
+      "hi": 0.3327272727272727,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "extraction",
+      "measured": 0.495,
+      "expected": 0.39049537165251336,
+      "lo": 0.325,
+      "hi": 0.455,
+      "inside": false
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 3.5782931496065453e-10,
+      "lo": 0.0,
+      "hi": 0.0,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "category": "qa",
+      "measured": 0.46,
+      "expected": 0.44071120682859244,
+      "lo": 0.39,
+      "hi": 0.49,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "all",
+      "measured": 0.23454545454545456,
+      "expected": 0.20581882793855544,
+      "lo": 0.1781818181818182,
+      "hi": 0.23454545454545456,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "extraction",
+      "measured": 0.285,
+      "expected": 0.24457738242380325,
+      "lo": 0.185,
+      "hi": 0.3,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 1.2370334191739663e-13,
+      "lo": 0.0,
+      "hi": 0.0,
+      "inside": true
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "category": "qa",
+      "measured": 0.36,
+      "expected": 0.3214243944071315,
+      "lo": 0.275,
+      "hi": 0.37,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "all",
+      "measured": 0.6818181818181818,
+      "expected": 0.671662154796325,
+      "lo": 0.6563636363636364,
+      "hi": 0.6872727272727273,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "extraction",
+      "measured": 0.975,
+      "expected": 0.9818452901997027,
+      "lo": 0.965,
+      "hi": 0.995,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "math",
+      "measured": 0.013333333333333334,
+      "expected": 0.017995316613689385,
+      "lo": 0.0,
+      "hi": 0.04,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "category": "qa",
+      "measured": 0.89,
+      "expected": 0.8517291480299237,
+      "lo": 0.815,
+      "hi": 0.885,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "all",
+      "measured": 0.6254545454545455,
+      "expected": 0.6044046890381888,
+      "lo": 0.5836363636363636,
+      "hi": 0.6236363636363637,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "extraction",
+      "measured": 0.945,
+      "expected": 0.9487017131038165,
+      "lo": 0.92,
+      "hi": 0.975,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 0.0002224093147580347,
+      "lo": 0.0,
+      "hi": 0.006666666666666667,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "category": "qa",
+      "measured": 0.775,
+      "expected": 0.7132443747651339,
+      "lo": 0.665,
+      "hi": 0.76,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "all",
+      "measured": 0.5854545454545454,
+      "expected": 0.5535014010590152,
+      "lo": 0.5309090909090909,
+      "hi": 0.5745454545454546,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "extraction",
+      "measured": 0.935,
+      "expected": 0.9132858763477703,
+      "lo": 0.875,
+      "hi": 0.945,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 6.332607226474672e-06,
+      "lo": 0.0,
+      "hi": 0.0,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "category": "qa",
+      "measured": 0.675,
+      "expected": 0.6088382271091021,
+      "lo": 0.56,
+      "hi": 0.66,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "all",
+      "measured": 0.5345454545454545,
+      "expected": 0.490036739031024,
+      "lo": 0.46545454545454545,
+      "hi": 0.5145454545454545,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "extraction",
+      "measured": 0.91,
+      "expected": 0.8581083179285898,
+      "lo": 0.815,
+      "hi": 0.9,
+      "inside": false
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "math",
+      "measured": 0.0,
+      "expected": 1.3081904818721844e-07,
+      "lo": 0.0,
+      "hi": 0.0,
+      "inside": true
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "category": "qa",
+      "measured": 0.56,
+      "expected": 0.48949261629243984,
+      "lo": 0.44,
+      "hi": 0.54,
+      "inside": false
+    }
+  ],
+  "seed_check": [
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.3,
+      "identical_sd": 0.09329054078522646,
+      "identical_null_sd": 0.031736740299859775,
+      "identical_p": 0.0,
+      "accuracy_sd": 0.02515178671892837,
+      "accuracy_null_sd": 0.02007982678312829,
+      "accuracy_p": 0.24,
+      "identical_by_seed": [
+        0.7,
+        0.875,
+        0.875,
+        0.9125,
+        0.9375
+      ]
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 0.7,
+      "identical_sd": 0.10774680969754973,
+      "identical_null_sd": 0.03994261153506214,
+      "identical_p": 0.0,
+      "accuracy_sd": 0.010520375126939612,
+      "accuracy_null_sd": 0.026561615957594167,
+      "accuracy_p": 0.977,
+      "identical_by_seed": [
+        0.5,
+        0.6625,
+        0.65,
+        0.7625,
+        0.7625
+      ]
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.0,
+      "identical_sd": 0.13445491809524857,
+      "identical_null_sd": 0.046703199285426406,
+      "identical_p": 0.0,
+      "accuracy_sd": 0.014911368127013219,
+      "accuracy_null_sd": 0.024996103007344884,
+      "accuracy_p": 0.87,
+      "identical_by_seed": [
+        0.2875,
+        0.475,
+        0.45,
+        0.5125,
+        0.6625
+      ]
+    },
+    {
+      "model_id": "qwen1.5b-q4",
+      "T": 1.3,
+      "identical_sd": 0.1291196150861673,
+      "identical_null_sd": 0.043255785830289606,
+      "identical_p": 0.0,
+      "accuracy_sd": 0.019539273671712248,
+      "accuracy_null_sd": 0.01969190728844439,
+      "accuracy_p": 0.482,
+      "identical_by_seed": [
+        0.125,
+        0.375,
+        0.2625,
+        0.4125,
+        0.4375
+      ]
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.3,
+      "identical_sd": 0.030103986446980723,
+      "identical_null_sd": 0.01698152761419178,
+      "identical_p": 0.012,
+      "accuracy_sd": 0.004468683900486714,
+      "accuracy_null_sd": 0.010144814241171534,
+      "accuracy_p": 0.994,
+      "identical_by_seed": [
+        0.9,
+        0.95,
+        0.9,
+        0.95,
+        0.9625
+      ]
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 0.7,
+      "identical_sd": 0.04952903189039737,
+      "identical_null_sd": 0.025733467001571593,
+      "identical_p": 0.011,
+      "accuracy_sd": 0.013544875371668031,
+      "accuracy_null_sd": 0.011496322145475708,
+      "accuracy_p": 0.309,
+      "identical_by_seed": [
+        0.775,
+        0.9,
+        0.8625,
+        0.875,
+        0.8875
+      ]
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.0,
+      "identical_sd": 0.05768990379607161,
+      "identical_null_sd": 0.02976132904390058,
+      "identical_p": 0.009,
+      "accuracy_sd": 0.008886380819003703,
+      "accuracy_null_sd": 0.015491027641668289,
+      "accuracy_p": 0.877,
+      "identical_by_seed": [
+        0.7125,
+        0.85,
+        0.825,
+        0.7875,
+        0.85
+      ]
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "T": 1.3,
+      "identical_sd": 0.0575543221661067,
+      "identical_null_sd": 0.03274627929272577,
+      "identical_p": 0.032,
+      "accuracy_sd": 0.0400058723398644,
+      "accuracy_null_sd": 0.02057085337620175,
+      "accuracy_p": 0.007,
+      "identical_by_seed": [
+        0.6375,
+        0.7875,
+        0.75,
+        0.7375,
+        0.7625
+      ]
+    }
+  ],
+  "preserved": {
+    "qwen1.5b-q4": {
+      "share": 0.6619718309859155,
+      "ci": [
+        0.5743210549258937,
+        0.7445255474452555
+      ],
+      "n_samples": 142,
+      "n_items": 41,
+      "greedy_correct_items": 57,
+      "differs_share": 0.5145454545454545,
+      "pair_share": 0.17272727272727273
+    },
+    "qwen7b-q4": {
+      "share": 0.9337349397590361,
+      "ci": [
+        0.8819793083171009,
+        0.9761904761904762
+      ],
+      "n_samples": 166,
+      "n_items": 40,
+      "greedy_correct_items": 88,
+      "differs_share": 0.37454545454545457,
+      "pair_share": 0.28363636363636363
+    }
+  },
+  "self_consistency": {
+    "n": 30,
+    "vote": 0.7666666666666667,
+    "greedy": 0.6333333333333333,
+    "mean_sample": 0.58,
+    "diff": 0.13333333333333333,
+    "ci": [
+      0.0,
+      0.3
+    ],
+    "vote_only": 5,
+    "greedy_only": 1
+  }
+}

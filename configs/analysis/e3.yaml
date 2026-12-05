@@ -1,0 +1,18 @@
+# M4 Task 2: E3 temperature report (H3.2-H3.5; rules in DESIGN.md §8 E3, written before the sampling run).
+# `lab analyze configs/analysis/e3.yaml` regenerates results/analysis/e3_temperature/ from the stored runs only.
+analysis: e3_temperature
+greedy_run: 20261205-112447-e3_greedy       # T = 0 (Task 1)
+sampling_run: 20261205-114959-e3_sampling       # T = 0.3, 0.7, 1.0, 1.3 x 5 seeds
+predict_run: 20261205-113218-e3_predict     # H3.2 predictions, written before the sampling run
+manifest: datasets/manifests/core_v1.json
+categories: [math, qa, extraction]
+models: [qwen1.5b-q4, qwen7b-q4]            # [smaller, larger]
+bootstrap: {n: 10000, seed: 0}
+audit_n: 16                                 # T = 1.3 answers scored wrong, sampled for the hand audit
+audit_notes:                                # findings of the hand audit (audit_t1.3_wrong.md, 16 samples), 2026-12-05
+  - "All 16 sampled answers scored wrong are real errors; no grader false negatives. Partial extraction scores match the field errors."
+  - "qwen1.5b-q4 math (4 of 4): the reasoning starts correctly, then one unlikely token derails it and the text turns into multilingual code fragments until the 1,024-token limit. Over all 150 such samples, 88% hit the limit (1% at T = 1.0) and 89% are more than 5% non-ASCII characters (a rough heuristic; 0% at T = 1.0): a cliff between T = 1.0 and 1.3, not a gradual decline."
+  - "qwen7b-q4 math-510: a wrong day count (201 instead of 200), then the model emitted '<|im_start|>user' and began writing a new problem; the parser read 521.491 (gold 525). A real error."
+  - "Extraction (4): title left null (both models, meeting-05), '11:45 AM' instead of 24-hour time, a garbage token in the title ('The鹄'), assignee left null. Real errors, graded per field."
+  - "QA (6): plausible wrong answers (Yamaha for Kawasaki, High Noon for Separate Tables, Stephen, who is in the question's own list). qa-odql_2333's alias list also holds unrelated 'Paul (bakery)' entries from the source; the value 'Paul' is right, so no score changes."
+  - "Non-ASCII heuristic checked on QA at T = 1.3: all 31 (1.5B) and 20 (7B) flagged answers are wrong, and almost all are fragments mixing scripts ('Daniel保险公司.Number 9', 'Bern齐全 Edition\")));'); one is a language switch ('梵蒂冈', Vatican in Chinese). Even 7B's few-token answers degenerate at this T."

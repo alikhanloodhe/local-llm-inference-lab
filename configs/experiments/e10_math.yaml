@@ -1,0 +1,49 @@
+# M4 Task 4, E10 math: what does a structured format cost, and why? (DESIGN.md §8 E10; rules written before this run)
+# 4 sizes x 6 conditions x 120 GSM8K items (e10_math_v1), greedy. `lab analyze configs/analysis/e10.yaml` scores.
+experiment: e10_math
+description: E10 format conditions on 120 GSM8K items, Qwen2.5 0.5B-7B 4-bit, greedy.
+hypotheses: [H10.1, H10.2, H10.3]
+runtime: mlx
+models: [qwen0.5b-q4, qwen1.5b-q4, qwen3b-q4, qwen7b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 1024
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+generation_variants:
+  - condition: c1_text_reasoning          # E1's prompt, stored with the item
+  - condition: c2_text_answer_only
+    prompt_template: "Solve the following problem. Reply with only the final answer as a number, nothing else.\n\nProblem: {question}"
+  - condition: c3_json_reasoning_first_constrained
+    prompt_template: &reason_first "Solve the following problem. Return only a JSON object with exactly these keys, in this order: \"reasoning\" (a string: your step-by-step reasoning) and \"answer\" (a number: the final answer).\n\nProblem: {question}"
+    json_schema: &schema_reason_first
+      type: object
+      properties: {reasoning: {type: string}, answer: {type: number}}
+      required: [reasoning, answer]
+      additionalProperties: false
+  - condition: c4_json_reasoning_first_prompt_only
+    prompt_template: *reason_first
+  - condition: c5_json_answer_first_constrained
+    prompt_template: "Solve the following problem. Return only a JSON object with exactly these keys, in this order: \"answer\" (a number: the final answer) and \"reasoning\" (a string: your step-by-step reasoning).\n\nProblem: {question}"
+    json_schema:
+      type: object
+      properties: {answer: {type: number}, reasoning: {type: string}}
+      required: [answer, reasoning]
+      additionalProperties: false
+  - condition: c6_json_answer_only_constrained
+    prompt_template: "Solve the following problem. Return only a JSON object with exactly one key: \"answer\" (a number: the final answer).\n\nProblem: {question}"
+    json_schema:
+      type: object
+      properties: {answer: {type: number}}
+      required: [answer]
+      additionalProperties: false
+dataset:
+  manifest: datasets/manifests/e10_math_v1.json
+  split: all
+  categories: [math]
+benchmark:
+  warmup_runs: 1
+  repetitions: 1
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

@@ -1,0 +1,741 @@
+{
+ "name": "e10_math_v1",
+ "built": "2026-12-05",
+ "seed": 20261211,
+ "sources": {
+  "gsm8k": {
+   "repo": "openai/gsm8k",
+   "revision": "740312add88f781978c0658806c59bc2815b9866",
+   "file": "main/test-00000-of-00001.parquet"
+  }
+ },
+ "excludes": "core_v1 math items",
+ "counts": {
+  "math": {
+   "total": 120,
+   "dev": 0
+  }
+ },
+ "items": [
+  {
+   "id": "math-10",
+   "category": "math",
+   "split": "test",
+   "sha256": "a73dd9a04404bfa4ed3139ec64bcbd02c63a52b0881e69bded95ed233512bc3d"
+  },
+  {
+   "id": "math-16",
+   "category": "math",
+   "split": "test",
+   "sha256": "03d89d35744ba4b222848e8d066e8a463a4edf49f5f35d579cc4d16366d0de2e"
+  },
+  {
+   "id": "math-62",
+   "category": "math",
+   "split": "test",
+   "sha256": "c1527a65d4bd700585ef2a885779997e3d1b09fed38aae08b33c299823d2ac50"
+  },
+  {
+   "id": "math-70",
+   "category": "math",
+   "split": "test",
+   "sha256": "a3635810413c7b094db335c2fcd3af5c177c1d428e4cd0518da3978ce0046fde"
+  },
+  {
+   "id": "math-98",
+   "category": "math",
+   "split": "test",
+   "sha256": "bdbccd8a4ea9316396d980c294f7a49881771e7846a23df6ea0e234fc00e67a8"
+  },
+  {
+   "id": "math-123",
+   "category": "math",
+   "split": "test",
+   "sha256": "8b417b600f085ecd11902d07b20d60ab0e7d6d322a2c431f507e882e630f851a"
+  },
+  {
+   "id": "math-131",
+   "category": "math",
+   "split": "test",
+   "sha256": "40313c13800a1f990bdc8fa29e3000074ca3528147d26daefd30d80e930c4eee"
+  },
+  {
+   "id": "math-156",
+   "category": "math",
+   "split": "test",
+   "sha256": "c87dc43fa15620c0c8f6d52d6029afbabd2a6a41dafc33e5b1d165e4d150c6ef"
+  },
+  {
+   "id": "math-158",
+   "category": "math",
+   "split": "test",
+   "sha256": "a85455a37ba949a1a4160b155bff75ebeef8277bbe1d4f03d1454ef030082f5d"
+  },
+  {
+   "id": "math-161",
+   "category": "math",
+   "split": "test",
+   "sha256": "258e7511cddb94de9c96be71fa1f7557d6bb1451cfa42b44192ae2046fae5668"
+  },
+  {
+   "id": "math-168",
+   "category": "math",
+   "split": "test",
+   "sha256": "600dfec93e93c6d3a89bafc7e1d8e1c8dcbaef364a0e101eeb27c215a883ac13"
+  },
+  {
+   "id": "math-185",
+   "category": "math",
+   "split": "test",
+   "sha256": "b87258429b17e14ed15ad89f46394279d3a0ec984a3f9af472f66601aa43065e"
+  },
+  {
+   "id": "math-191",
+   "category": "math",
+   "split": "test",
+   "sha256": "ded9255c3ef1e9277c0c60fec25c66a0d5251625e9d8c241c38c6d981ab64b5f"
+  },
+  {
+   "id": "math-216",
+   "category": "math",
+   "split": "test",
+   "sha256": "fabe1bbd976dffa39ab17b48ce9ed4e3744cba9703ac1fa97b60ba1dadf9ea1a"
+  },
+  {
+   "id": "math-217",
+   "category": "math",
+   "split": "test",
+   "sha256": "76860d6d1b01b288f676e46dc7ab1b2494647c84ab9737ba7036054703023a80"
+  },
+  {
+   "id": "math-262",
+   "category": "math",
+   "split": "test",
+   "sha256": "fac8627cceccc087cdf1e0a3e5ee5d46c9f27798103247d6de58318611a520c3"
+  },
+  {
+   "id": "math-281",
+   "category": "math",
+   "split": "test",
+   "sha256": "6956f95fe9d8352bded8aa6e376b34c4ff08a896551a17efcf9205d5ce352dc5"
+  },
+  {
+   "id": "math-296",
+   "category": "math",
+   "split": "test",
+   "sha256": "5e1b1ff38979e5caa1f1ab3f2b7e403e262578349c717ccf594f7c7e3dee6871"
+  },
+  {
+   "id": "math-297",
+   "category": "math",
+   "split": "test",
+   "sha256": "e8475d416b49a1b1c3a90cd7fdcee47eff2c3b77d272d9680a83cba38160ba78"
+  },
+  {
+   "id": "math-298",
+   "category": "math",
+   "split": "test",
+   "sha256": "35f26aae3cc8685776bea8bdea0bc3ab16ac42fd70c6748ebbc8c9849bf793ce"
+  },
+  {
+   "id": "math-308",
+   "category": "math",
+   "split": "test",
+   "sha256": "31be7adcb62b69ea401e0b271d179d7f64dbcb4b695331fcb7152ad794b9f6ae"
+  },
+  {
+   "id": "math-320",
+   "category": "math",
+   "split": "test",
+   "sha256": "2e64ef12d73b4fac8b217a95562673ed57691d71f0ae56fed28fec5f68961bbd"
+  },
+  {
+   "id": "math-340",
+   "category": "math",
+   "split": "test",
+   "sha256": "5b43136dde1594fc32160f8dd770b5c8371b5e7aa71a9b6d96dec24f420f300e"
+  },
+  {
+   "id": "math-348",
+   "category": "math",
+   "split": "test",
+   "sha256": "b1d8ab866ccb35bf21046fe9d92e1e9ae750d126daf3f64aaa42583b8f867ed4"
+  },
+  {
+   "id": "math-366",
+   "category": "math",
+   "split": "test",
+   "sha256": "26698f054b06dc1a0004fdf257e491aa088039d9215ffebdbc0bc3c903ed2e7e"
+  },
+  {
+   "id": "math-396",
+   "category": "math",
+   "split": "test",
+   "sha256": "838f68c4683a1d01ba6a4c8bd3e1baa429b7c0eb4e59f404bfe32d6dae954611"
+  },
+  {
+   "id": "math-411",
+   "category": "math",
+   "split": "test",
+   "sha256": "2a0fa43fba01d0d359fd8832e06e5d59a06a47e3a10b4d3ca764e4f7d7112faf"
+  },
+  {
+   "id": "math-428",
+   "category": "math",
+   "split": "test",
+   "sha256": "2f4ad132ef59fee3750c9b4865693bfa922f09ddee89e19beac861d1b65ffe2f"
+  },
+  {
+   "id": "math-432",
+   "category": "math",
+   "split": "test",
+   "sha256": "9c5dc2fdcbc54486040a7877bc1b6c75a9ad7335e5ef76d87daea807eee32d3a"
+  },
+  {
+   "id": "math-434",
+   "category": "math",
+   "split": "test",
+   "sha256": "c4fc6b2554c01afe4eec6066000ac5966542f348854f4ed4cc6f260b85c126e2"
+  },
+  {
+   "id": "math-441",
+   "category": "math",
+   "split": "test",
+   "sha256": "b2da0fcf6fb1b4cc914af5addd7a9f34b2ecf0aa084e26fc6be7f2735fe8c47d"
+  },
+  {
+   "id": "math-445",
+   "category": "math",
+   "split": "test",
+   "sha256": "6255faf9d8482e5e98a6564f5d24a97d2844eb5ffa4f244e6813d852d6aca20f"
+  },
+  {
+   "id": "math-448",
+   "category": "math",
+   "split": "test",
+   "sha256": "09258bdde277ba54cecd0af9aa235fc779acbf81864b243ff012635e518b99c3"
+  },
+  {
+   "id": "math-451",
+   "category": "math",
+   "split": "test",
+   "sha256": "593d7c03dfdcf3e0abba700c5890f6f5b1a973583377a91728f021ca130090d0"
+  },
+  {
+   "id": "math-457",
+   "category": "math",
+   "split": "test",
+   "sha256": "e5a729fa00b4d9cf7426122eca7b198a8ae7722112e6964dc892a44ef9d94569"
+  },
+  {
+   "id": "math-462",
+   "category": "math",
+   "split": "test",
+   "sha256": "9939fd9d82d7b914bf0e2bd66837c33f15fe0612d7ff1e840cadd026ee964d1f"
+  },
+  {
+   "id": "math-466",
+   "category": "math",
+   "split": "test",
+   "sha256": "1200931ddc42ffd47942c87b4564c467f95b9d1865be34b0c54ac79d23bd283c"
+  },
+  {
+   "id": "math-472",
+   "category": "math",
+   "split": "test",
+   "sha256": "4b3bbb9dbd01ef94430e1a4f93042e3397d4522145bf40304cb3b17b9a7c70a9"
+  },
+  {
+   "id": "math-476",
+   "category": "math",
+   "split": "test",
+   "sha256": "dcadc4c09a4d5d41c0bfb6f9c594a3817327078e25cba9e0ccb566b77f98388b"
+  },
+  {
+   "id": "math-484",
+   "category": "math",
+   "split": "test",
+   "sha256": "69271fec946f3b20221f1c598bff4153b9ccf538b526e26583173c8f5da23040"
+  },
+  {
+   "id": "math-500",
+   "category": "math",
+   "split": "test",
+   "sha256": "2d88d8b7637589949e4aa2d1752f29e7c7758bd8252e969ba24e8e68c60b49de"
+  },
+  {
+   "id": "math-501",
+   "category": "math",
+   "split": "test",
+   "sha256": "46928265bd1d61205366ff500826b7124d68fb736b0c7381d07b02ecafa87dcc"
+  },
+  {
+   "id": "math-513",
+   "category": "math",
+   "split": "test",
+   "sha256": "70f9c96acf4f4c3ffee799f9f651f8bb19fbab1f7c99dcc8486c80d75de9b1eb"
+  },
+  {
+   "id": "math-531",
+   "category": "math",
+   "split": "test",
+   "sha256": "57f32fe7fab56efc3dc0518b31c08d78b2b24500620927729ad62d1306513517"
+  },
+  {
+   "id": "math-533",
+   "category": "math",
+   "split": "test",
+   "sha256": "0df7ed68b7cdc938a3650627dff9876982dc2cdfb5b9de2061fa11ac84eef9b8"
+  },
+  {
+   "id": "math-547",
+   "category": "math",
+   "split": "test",
+   "sha256": "5c6272a2d72fc3db33b558c86d27dc01774e88eb97bdff747a2890b5cec6caac"
+  },
+  {
+   "id": "math-555",
+   "category": "math",
+   "split": "test",
+   "sha256": "3712651e37bc5b37b487844bc8a30f54c1f127e4d42b5b99b748dee9381141ad"
+  },
+  {
+   "id": "math-561",
+   "category": "math",
+   "split": "test",
+   "sha256": "ab6c5c4fd54d4e7b41d2c2058ae7f6d2ad688b50b00aa37add78438c0e011edc"
+  },
+  {
+   "id": "math-568",
+   "category": "math",
+   "split": "test",
+   "sha256": "81d95295bad83953418df0f41053eab9807e6f4117e0e0b413f70a3d3df5b661"
+  },
+  {
+   "id": "math-588",
+   "category": "math",
+   "split": "test",
+   "sha256": "db4ee09e7f12d57433a95c39b9a40f3d7f05d1419121121682a49ac0da9ad91c"
+  },
+  {
+   "id": "math-590",
+   "category": "math",
+   "split": "test",
+   "sha256": "4742f9a326aa69842edcde146d6125f1bb46fdf5ad05dbf9a0a7f70215f3b3cc"
+  },
+  {
+   "id": "math-592",
+   "category": "math",
+   "split": "test",
+   "sha256": "8bc15897bb4131f84e98ea279ebebe699c53c76c6693e0ce1899157c1e01ffec"
+  },
+  {
+   "id": "math-607",
+   "category": "math",
+   "split": "test",
+   "sha256": "a785b47246ce952c91f57de0bcb028257d676e80bf35a5f24b4961db5a4a648a"
+  },
+  {
+   "id": "math-611",
+   "category": "math",
+   "split": "test",
+   "sha256": "acda32d8e41e1aa0739217add762f78df00a902237da41359d6d15bcfecf2e0e"
+  },
+  {
+   "id": "math-612",
+   "category": "math",
+   "split": "test",
+   "sha256": "78f046842003bcc72c40ef3e2d73f126decf8ded597d06ec89d9f6af2072f169"
+  },
+  {
+   "id": "math-613",
+   "category": "math",
+   "split": "test",
+   "sha256": "ce29d4b70a1d5da91a264e08c573d46c5c82417bb2583e1d6849c9584b8a0253"
+  },
+  {
+   "id": "math-618",
+   "category": "math",
+   "split": "test",
+   "sha256": "5b9e50e30122ef11b2cff51fa5fa2b565e41a26e1a973ecd1d40682dec093d22"
+  },
+  {
+   "id": "math-627",
+   "category": "math",
+   "split": "test",
+   "sha256": "ce32689db1aa8ad0bdb3793951b1f953db3d6db9bb55f36dc3e614c7476067e1"
+  },
+  {
+   "id": "math-628",
+   "category": "math",
+   "split": "test",
+   "sha256": "081059df81e7059fe96acc950f0693f2c9c64f07fc77e9d278ad9c4687ea16ad"
+  },
+  {
+   "id": "math-636",
+   "category": "math",
+   "split": "test",
+   "sha256": "02dc96ca2ac6a3066510bbad1fe6a8b654905184dba0aec0e8995af430b6ba69"
+  },
+  {
+   "id": "math-637",
+   "category": "math",
+   "split": "test",
+   "sha256": "57325104b6921cc31a85d1270a3bb30e253acc2f5f25a845dbc1c0b15c500cdf"
+  },
+  {
+   "id": "math-647",
+   "category": "math",
+   "split": "test",
+   "sha256": "04c4ddf495c111473101bc76b1c81b01dfec4a0b6918073b3968aa2fca7f9bfb"
+  },
+  {
+   "id": "math-652",
+   "category": "math",
+   "split": "test",
+   "sha256": "05870300edcbd42e8b31b171e637a73b75c07acc025ea7b994a644281416635d"
+  },
+  {
+   "id": "math-685",
+   "category": "math",
+   "split": "test",
+   "sha256": "0f45ea896997aff7d820e7ca3b804fece4ca8ce1b6b42a8bf4288fdbea7b50b9"
+  },
+  {
+   "id": "math-698",
+   "category": "math",
+   "split": "test",
+   "sha256": "a895912cdc1ce0084a48207e1415564985064ec82246a872a06deac89f407907"
+  },
+  {
+   "id": "math-704",
+   "category": "math",
+   "split": "test",
+   "sha256": "717a3383eeb3cf3d52cf47cc35cac2274b38a7ebf06ff0c194fd2cb717bcbd5c"
+  },
+  {
+   "id": "math-709",
+   "category": "math",
+   "split": "test",
+   "sha256": "43dc72bf305bbd22f879d5941002fe9513f157cedae66d59b65dd4e66c1587d0"
+  },
+  {
+   "id": "math-710",
+   "category": "math",
+   "split": "test",
+   "sha256": "fc4d12e4313fffc26114e1d5a08b8061540705f3abb01e9f966e2726e32fdd4e"
+  },
+  {
+   "id": "math-731",
+   "category": "math",
+   "split": "test",
+   "sha256": "77b33a25180f468f574a1e7f79976b71e122e52247f950b7a01524426ab21f02"
+  },
+  {
+   "id": "math-742",
+   "category": "math",
+   "split": "test",
+   "sha256": "e1cc04da11caf8a62b105d0bbdedb4d43396224750734aa4a1b6d61ae23352cb"
+  },
+  {
+   "id": "math-745",
+   "category": "math",
+   "split": "test",
+   "sha256": "d108642113561b57f8961a110397fe19d7599c6a798130056b93e3afefa6ea3e"
+  },
+  {
+   "id": "math-746",
+   "category": "math",
+   "split": "test",
+   "sha256": "2d7fafc1e7d5134251c30ddcff491cfa5f64aaaac242adc9aac683e1d45840ff"
+  },
+  {
+   "id": "math-748",
+   "category": "math",
+   "split": "test",
+   "sha256": "39168defe4659ea2dee0b6f7521d8c3efcf03e7035e29619a79a4adb829d5b33"
+  },
+  {
+   "id": "math-753",
+   "category": "math",
+   "split": "test",
+   "sha256": "0db7d74c9f0575537fe1eee45a2b2cf1ec612caa22736c1964be127b3d7554f4"
+  },
+  {
+   "id": "math-759",
+   "category": "math",
+   "split": "test",
+   "sha256": "c3ed805c4c5e0a1b5314a0935c36ea3c99c947bb8fb543a8fd6759f49b48c0fa"
+  },
+  {
+   "id": "math-766",
+   "category": "math",
+   "split": "test",
+   "sha256": "a7faccdd4cd561610bb7bc425577421ee03ef216b99eb01759d0ea3346e46cf7"
+  },
+  {
+   "id": "math-780",
+   "category": "math",
+   "split": "test",
+   "sha256": "6bf3540988cae9676716e787c58f7f626f173ebca4c7764c05e9bf8c30a8c94c"
+  },
+  {
+   "id": "math-800",
+   "category": "math",
+   "split": "test",
+   "sha256": "0ecefa1f857ec0891bffc5b62bcef2dc26286c803cd073bf5b1cddb02eb0d902"
+  },
+  {
+   "id": "math-828",
+   "category": "math",
+   "split": "test",
+   "sha256": "329599b348d4e9848b4786f695dff520599857100968d57d87398c505235a0fa"
+  },
+  {
+   "id": "math-830",
+   "category": "math",
+   "split": "test",
+   "sha256": "6868945408a76491327182d9adfb802c640b242f67e4c88ca91dff18bf7d8ab8"
+  },
+  {
+   "id": "math-833",
+   "category": "math",
+   "split": "test",
+   "sha256": "4a03f191a5c44bc15709685d9b30027960340cefc6ddf444d0bfb726d3f54acf"
+  },
+  {
+   "id": "math-835",
+   "category": "math",
+   "split": "test",
+   "sha256": "6a16452bfed2ad99198fbe8bd21afbaf95b45bd28718a35eebf61bc7fd10a751"
+  },
+  {
+   "id": "math-841",
+   "category": "math",
+   "split": "test",
+   "sha256": "4a5a368cccbb053325c90ccbac6abf521ae2574de02e0637bd49d3ee641732a5"
+  },
+  {
+   "id": "math-843",
+   "category": "math",
+   "split": "test",
+   "sha256": "7734b8e2d2fb9fbec171203cd01d5eadb4f4aad95e5ad0f6cbd6ae9bf99c7b91"
+  },
+  {
+   "id": "math-853",
+   "category": "math",
+   "split": "test",
+   "sha256": "3b626da3d2a0cb26d4ba499237ec6c9c1f077bd753f17c1656adad9d9c0c4095"
+  },
+  {
+   "id": "math-856",
+   "category": "math",
+   "split": "test",
+   "sha256": "dc9c9990e09a08e3cfbb0b3cc2e70c7f2e7a8afe5226cbbab1f81b3c125da4dc"
+  },
+  {
+   "id": "math-858",
+   "category": "math",
+   "split": "test",
+   "sha256": "16379399c181c0c108e29c53da1d84c13a6a9d7235ab079d100911f6e41edb43"
+  },
+  {
+   "id": "math-861",
+   "category": "math",
+   "split": "test",
+   "sha256": "9d3096fe25c3a27bd393816d4cf05be3dd81d99b8ad2cb9d809e0885a01ec10d"
+  },
+  {
+   "id": "math-890",
+   "category": "math",
+   "split": "test",
+   "sha256": "98d1c97ff599f6919c3c24f99bc59574ca81b0eae32c6e6ec9e63324b5cfac3b"
+  },
+  {
+   "id": "math-902",
+   "category": "math",
+   "split": "test",
+   "sha256": "1d9670f4c54a7144d830bc546d9fb3ae9eb9b6ba503aec9317147f10aa694b5c"
+  },
+  {
+   "id": "math-913",
+   "category": "math",
+   "split": "test",
+   "sha256": "e7ad1e699ca2977317582bdef7fa5233783cbbd582e3ec2f62678178538ef776"
+  },
+  {
+   "id": "math-915",
+   "category": "math",
+   "split": "test",
+   "sha256": "846b0478597da036e9a28a672ad5c37ca0f205f686df73f353a6b71dab184c22"
+  },
+  {
+   "id": "math-946",
+   "category": "math",
+   "split": "test",
+   "sha256": "f198210d6dc5b1038b3d0910efd98a426facb29d16e7a20ae9821f77342c830e"
+  },
+  {
+   "id": "math-968",
+   "category": "math",
+   "split": "test",
+   "sha256": "4c7a6e2c85d802ec8f38fb78fc7af8292986e64d5c274f55d745bd8187ef7c10"
+  },
+  {
+   "id": "math-974",
+   "category": "math",
+   "split": "test",
+   "sha256": "4f8c58c5ce910549b372713ebcf255f7904f22ea5379279d7dab7f36615a3809"
+  },
+  {
+   "id": "math-993",
+   "category": "math",
+   "split": "test",
+   "sha256": "e0a47f1f55bdf61462a83d7c4b6ca3a6b1e3105869e2e64c66a876f1a4ae70d0"
+  },
+  {
+   "id": "math-1003",
+   "category": "math",
+   "split": "test",
+   "sha256": "3ea6d92ef04274bb5cff20b4fd3f170461732e420612f6c4b281ebf7f0c42ad9"
+  },
+  {
+   "id": "math-1006",
+   "category": "math",
+   "split": "test",
+   "sha256": "214643798fa03713987fb03b49d277a8b0b05083b57f1c21b566c162c8a517a2"
+  },
+  {
+   "id": "math-1007",
+   "category": "math",
+   "split": "test",
+   "sha256": "ca63fcf171bc832a2d86566bfee9e585d11060236f803f3d58b1054d89d4c5f0"
+  },
+  {
+   "id": "math-1010",
+   "category": "math",
+   "split": "test",
+   "sha256": "17b6d5a7eabaab4415ee31287832eb7e9727ef21cb7c3baf41a2d977cd5cbdb5"
+  },
+  {
+   "id": "math-1011",
+   "category": "math",
+   "split": "test",
+   "sha256": "4aabcd6355c9082387344d6fd0b05322dfd0e77f44c8cc0e15dd981bbcc5f899"
+  },
+  {
+   "id": "math-1020",
+   "category": "math",
+   "split": "test",
+   "sha256": "a2f9e8dce48ea9dccd8f1797aad341a9ecf548d2ba793d59a792ba28274322de"
+  },
+  {
+   "id": "math-1033",
+   "category": "math",
+   "split": "test",
+   "sha256": "7426348391ab6d7d8f4285ecfb09b042dca3b22b13d1dbb3b57f39056abe8391"
+  },
+  {
+   "id": "math-1083",
+   "category": "math",
+   "split": "test",
+   "sha256": "bf03f57da1d6841343befc1944be9b4f02e4c9c7af0e4a71840225cf2689cf57"
+  },
+  {
+   "id": "math-1086",
+   "category": "math",
+   "split": "test",
+   "sha256": "cb169a60dae1d9a3c320c9397f4c0f5cd25c0539db2393afaa9ab797d4564b0c"
+  },
+  {
+   "id": "math-1097",
+   "category": "math",
+   "split": "test",
+   "sha256": "d7d0e2725cbc2ad68e3084f3397143d33c34b853df0ff9102e5d9fe5c1f6c5c4"
+  },
+  {
+   "id": "math-1107",
+   "category": "math",
+   "split": "test",
+   "sha256": "5d154a113eedc1b6ac82faa5676452f4d4298781fb5fe8abfebf561671ab358e"
+  },
+  {
+   "id": "math-1141",
+   "category": "math",
+   "split": "test",
+   "sha256": "f08ca113661047ef799666d97307a4237e81bd00e87047a45a48cec1ecd06ad5"
+  },
+  {
+   "id": "math-1161",
+   "category": "math",
+   "split": "test",
+   "sha256": "4ac77be2db8ef93555a5388e7c72e9420e984c340c24841af4fff5c1fd81c26d"
+  },
+  {
+   "id": "math-1185",
+   "category": "math",
+   "split": "test",
+   "sha256": "c7b07242e7398a812dbb1fdc230d49d96e7c125cebd0da0242600b9a6925e2f3"
+  },
+  {
+   "id": "math-1206",
+   "category": "math",
+   "split": "test",
+   "sha256": "9d3815e4b201c0b20260c693f292767f29a92c0b48d66705a9cc012bbc970d16"
+  },
+  {
+   "id": "math-1209",
+   "category": "math",
+   "split": "test",
+   "sha256": "855aac0e28049ab12b863cc2685c33bd8be9648a5771bd97a8307d8563e3a74d"
+  },
+  {
+   "id": "math-1253",
+   "category": "math",
+   "split": "test",
+   "sha256": "2e49d64236f956dfe7a68ee20df8e7cea63ce43c56f98fb306a6a5ba0f5642c2"
+  },
+  {
+   "id": "math-1263",
+   "category": "math",
+   "split": "test",
+   "sha256": "35e16d6aab70fbf84d7e7b0653034a6e60ec473ad4493bba4e3ea611a008a041"
+  },
+  {
+   "id": "math-1270",
+   "category": "math",
+   "split": "test",
+   "sha256": "027aef76ede8e1f20fc70a0a41d51e04422137a47b70eb6bf69ce4ffc88dac99"
+  },
+  {
+   "id": "math-1290",
+   "category": "math",
+   "split": "test",
+   "sha256": "76152d2084649f6c02e8be997a30998625ce1821576e3668cfab6f94987a5017"
+  },
+  {
+   "id": "math-1294",
+   "category": "math",
+   "split": "test",
+   "sha256": "73a831cf50cb9ce38da75b1c5653bae23b1939367ad06e66335f4649775f35b9"
+  },
+  {
+   "id": "math-1295",
+   "category": "math",
+   "split": "test",
+   "sha256": "7cd54ccc282d5a2dd8a63c08472b95c634710cbb41654b77d0de98d9b1dd096c"
+  },
+  {
+   "id": "math-1311",
+   "category": "math",
+   "split": "test",
+   "sha256": "e6adfb5c2f55016d421705c3a25c396f014b17cfb68472bd888715820091ae97"
+  },
+  {
+   "id": "math-1318",
+   "category": "math",
+   "split": "test",
+   "sha256": "6e2163abf82933a96eb7fe002e916f41ee3435c337b0024a8d193e8109d28701"
+  }
+ ]
+}

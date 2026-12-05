@@ -147,7 +147,7 @@ def build_grounded(rng: random.Random) -> list[dict]:
 
 
 def build_instruction(rng: random.Random) -> list[dict]:
-    rows = [json.loads(line) for line in raw_path("ifeval").read_text().splitlines() if line.strip()]
+    rows = [json.loads(line) for line in raw_path("ifeval").read_text(encoding="utf-8").split("\n") if line.strip()]
     eligible = [r for r in rows if instructions.supported(r["instruction_id_list"])]
     items = []
     for i in _sample(rng, len(eligible), COUNTS["instruction"]):
@@ -213,6 +213,49 @@ def build_core_v1(name: str = "core_v1") -> dict[str, Any]:
     return manifest
 
 
+E10_MATH = {"name": "e10_math_v1", "n": 120, "seed": SEED + 10}
+
+
+def build_e10_math(name: str = E10_MATH["name"], n: int = E10_MATH["n"]) -> dict[str, Any]:
+    """M4 Task 4 (DESIGN.md §8 E10, user's choice b): GSM8K test items for E10, from the same pinned source as
+    core_v1, excluding core_v1's math items, so core_v1 stays frozen and the two sets never overlap. All items are
+    labelled split "test" (E10's rules are written before any run on them). The stored prompt is E1's math prompt;
+    E10's other conditions rebuild their prompt from the question (`e10_question`)."""
+
+    import pandas as pd
+
+    df = pd.read_parquet(raw_path("gsm8k"))
+    core = load_items(MANIFESTS / "core_v1.json", "all", ["math"])
+    used = {int(it["source"]) for it in core}
+    pool = [i for i in range(len(df)) if i not in used]
+    rng = random.Random(E10_MATH["seed"])
+    out_items = []
+    for i in sorted(rng.sample(pool, n)):
+        rec = {"id": f"math-{i}", "category": "math", "split": "test", "stratum": "all", "source": str(i),
+               "prompt": PROMPTS["math"].format(question=df.question[i]),
+               "gold": {"answer": numeric.gsm8k_gold(df.answer[i]), "solution": df.answer[i]}}
+        rec["sha256"] = item_hash(rec)
+        out_items.append(rec)
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    (PROCESSED / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in out_items))
+    manifest = {
+        "name": name, "built": date.today().isoformat(), "seed": E10_MATH["seed"],
+        "sources": {"gsm8k": dict(zip(("repo", "revision", "file"), SOURCES["gsm8k"]))},
+        "excludes": "core_v1 math items", "counts": {"math": {"total": n, "dev": 0}},
+        "items": [{"id": r["id"], "category": r["category"], "split": r["split"], "sha256": r["sha256"]} for r in out_items],
+    }
+    (MANIFESTS / f"{name}.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return manifest
+
+
+def e10_question(item: dict[str, Any]) -> str:
+    """The GSM8K question inside a math item's prompt (text after 'Problem: ')."""
+    head, sep, q = item["prompt"].partition("\n\nProblem: ")
+    if not sep:
+        raise ValueError(f"{item['id']}: not a math prompt")
+    return q
+
+
 class ManifestError(ValueError):
     pass
 
@@ -222,7 +265,7 @@ def load_items(manifest_path: Path, split: str = "all", categories: list[str] | 
 
     manifest = json.loads(Path(manifest_path).read_text())
     data = {}
-    for line in (PROCESSED / f"{manifest['name']}.jsonl").read_text().splitlines():
+    for line in (PROCESSED / f"{manifest['name']}.jsonl").read_text(encoding="utf-8").split("\n"):
         if line.strip():
             r = json.loads(line)
             data[r["id"]] = r

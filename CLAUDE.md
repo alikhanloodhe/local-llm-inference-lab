@@ -1,11 +1,14 @@
+
 # CLAUDE.md: working agreement for this repo
 
 ## What this project is
+
 **Open LLM Systems Lab**: controlled, hypothesis-driven experiments on how model size, quantization, decoding and context length affect the quality, speed and memory of local LLMs (MLX-LM on an M4 Pro, 24 GB). It is portfolio and PhD-application evidence of LLM understanding, **not** a model leaderboard.
 
 **`docs/DESIGN.md` is the single source of truth** for scope, hypotheses, methodology and build order. Read the relevant section before working on a module. If a decision changes, update DESIGN.md first.
 
 ## How we work
+
 - **One module at a time**, in the order in DESIGN.md §11 (M0 → M8; M7 is dropped). Stop after each module for the user's review:
   - a demo command;
   - tests passing;
@@ -16,12 +19,14 @@
 - **Validate, don't just run.** Sanity-check measurements against physics, spot-check evaluators on real outputs, and audit the dataset's gold answers. The predecessor project's v1 failed because its metrics were wrong.
 
 ## Ask the user first
+
 - Large model downloads (list repo + size; the user directs them).
 - Anything needing `sudo` (e.g. raising `iogpu.wired_limit_mb`).
 - Long benchmark runs: the user must be on AC power with an idle machine.
 - Git commits and pushes: the user commits; suggest a short commit message.
 
 ## Decisions already made (2026-12-01)
+
 - Model family: **Qwen2.5-Instruct** (0.5B, 1.5B, 3B, 7B, 14B). Not Qwen3, because its thinking mode confounds timing and evaluation.
 - Primary runtime **MLX-LM**, the only runtime. E9 (MLX vs Ollama) was removed on 2026-12-05, so Ollama is not needed.
 - **Fine-tuning/LoRA is out of scope** (the user does it in another project). E8 and M7 are unused IDs.
@@ -30,6 +35,7 @@
 - Predecessor repo: github.com/alikhanloodhe/Local-LLM-Analysis (archived pilot). Its useful code (bootstrap stats, instruction checks, extraction scoring, environment capture, Ollama client, test fakes) is ported from GitHub at commit `51fbae0`: stats, environment capture and fakes in M0; instruction checks and extraction scoring in M2. The Ollama client is no longer needed (E9 removed). The local copy was deleted.
 
 ## Current status
+
 - **M0 (Foundation), M1 (Benchmark engine) and M2 (Evaluation engine) done and committed** (M2: `068108d`).
 - **M2 details (2026-12-01):**
   - core_v1 has 200 items (50 dev / 150 test). It is built from pinned sources in `datasets/raw/` (git-ignored, ~39 MB); items and manifest are committed.
@@ -71,7 +77,29 @@
     - Greedy run `20261205-112447-e3_greedy`: 110/110 texts identical to E1 for both models.
     - Prediction run `20261205-113218-e3_predict`: H3.2 predicted share identical to greedy (7B: 0.67 at T = 0.3 down to 0.49 at T = 1.3; math ≈ 0 at every T > 0 because answers are ~300 tokens). H3.3 check supported (mean greedy-token probability 0.937 vs 0.889, +0.048, CI +0.031 to +0.068).
     - The first mechanism-figure rule picked an exact 50/50 tie, so it was replaced (documented in DESIGN.md). 135 tests pass.
+  - **Task 2 done (2026-12-05), awaiting review:**
+    - The runner supports `generation_variants`. Recorded-seed bug fixed. JSONL readers split on "\n" only: a sample contained U+2029, which `str.splitlines()` treats as a line break.
+    - Sampling run `20261205-114959-e3_sampling`. Analysis `lab analyze configs/analysis/e3.yaml` → `results/analysis/e3_temperature/` (`src/lab/analysis/temperature.py`).
+    - Verdicts: H3.3 supported, H3.4 partly, H3.5 partly.
+    - **H3.2 reclassified as a validity check ("sampler check") at the user's request.** The chain rule is true by definition. The check failed because every item reused seeds 1234–1238, and mlx-lm's noise depends only on seed and step, so samples were correlated across items. The report's "Validity checks" section computes this.
+    - Fix: `benchmark.seed_scheme` (default `per_prompt`: seed = hash of config seed, repetition and prompt id), with a test. The E3 run is marked `shared`; not re-run.
+    - **User's framing of E3:** temperature (1) randomizes answers, (2) moves them away from the right answer, (3) makes them unreadable at high T. The report is organised that way and adds an exploratory "Unreadable output" section: 1.5B math at T = 1.3 is 88% truncated and 89% garbage, vs ~1% at T = 1.0.
+    - Hand audit done. 139 tests pass.
+  - **Task 3 (E4) done (2026-12-05), awaiting review:**
+    - Reframed per the user's guideline: does cutting off unlikely tokens (top-p/top-k) stop T = 1.3 from derailing 1.5B? 1.5B only (user's choice a).
+    - H4.1 top-p 0.9 rescues; H4.2 top-k 40 is weaker; H4.3 the predicted unlikely-token risk orders the unreadable share. Rules are in DESIGN.md §8 E4, written before the run. The old H4.1/H4.3 (true by definition) are now descriptive.
+    - Part A done: `lab e4-predict` (`src/lab/experiments/e4_predict.py`), run `20261205-141943-e4_predict`. Predicted unlikely tokens per answer: untruncated 3.11 > top-k 40 2.31 > top-k 10 1.43 > top-p 0.9 0.13 > top-p 0.5 0.00. Top-p 0.9 keeps 1 token at 80% of steps.
+    - Part B done: run `20261205-143118-e4_sampling` (51 min). Analysis `lab analyze configs/analysis/e4.yaml` → `results/analysis/e4_truncation/` (`src/lab/analysis/truncation.py`).
+    - Verdicts: H4.1 supported (top-p 0.9: 0.573 vs greedy 0.604; unreadable math 1% vs 91%); H4.2 partly (accuracy +0.181 over top-k 40, but top-k 40 is also readable); H4.3 supported but weak (6 of 10 pairs tied).
+    - Main finding: two failure modes. Lexical collapse comes from far-tail tokens, and any truncation removes it. Reasoning drift comes from mid-ranked tokens; only top-p removes it. Hand audit done. 144 tests pass. **Awaiting the user's review; Task 4 (E10) next.**
+  - **Task 4 (E10) done (2026-12-05), awaiting review.** User's choices: reframed design (old H10.2 dropped; answer-first condition added), (b) 120 new GSM8K items (`e10_math_v1`), llguidance 1.9.1 (optional dependency `constrained`; `src/lab/runtimes/constrained.py`, mask width = the model's logits width, 7B 152,064).
+    - Runs `20261205-161129-e10_math`, `20261205-160922-e10_extraction`. Analysis `lab analyze configs/analysis/e10.yaml` → `results/analysis/e10_structured/` (`src/lab/analysis/structured.py`).
+    - Verdicts: control check failed as written (40 truncated outputs, 19 of them a mask-induced whitespace loop; every finished output valid); H10.1 not supported (answer-after-reasoning adds nothing at every size, but condition 3 is at the floor at 0.5B/1.5B); **H10.2 not supported: JSON costs −0.29/−0.60/−0.34/−0.12**, because small models write a plan with no arithmetic in the reasoning string; H10.3 partly (6/8; the mask raises 0.5B extraction F1 by +0.118).
+    - Exploratory sections were defined after the run and labelled as such. Hand audit done. 154 tests pass.
+  - **M4 done, awaiting the user's review and commit.** Force-add runs: e3_greedy, e3_predict, e3_sampling, e4_predict, e4_sampling, e10_math, e10_extraction.
+
 ## Commands
+
 ```bash
 source .venv/bin/activate
 pytest                                   # offline tests (FakeRuntime; no models needed)
@@ -85,6 +113,7 @@ lab eval configs/experiments/eval_dev_7b.yaml   # generate on dev, then score (t
 lab score <run_id>                       # re-score an eval run from stored records
 lab analyze configs/analysis/e1.yaml     # cross-run report (E1 scaling) from stored runs, no models needed
 lab e3-predict configs/experiments/e3_predict.yaml   # M4: probabilities of a greedy run -> E3 predictions (--report RUN_ID)
+lab e4-predict configs/experiments/e4_predict.yaml   # M4: E4 Part A, unlikely-token risk per sampler setting (--report RUN_ID)
 lab convert [ID ...] [--check] [--compare A B]   # E2: quantize bf16 locally (mlx_lm.convert), check sizes / load
 lab ppl configs/experiments/e2_perplexity.yaml   # E2 perplexity (--download first; --report RUN_ID re-renders)
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl

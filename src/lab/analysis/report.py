@@ -51,7 +51,7 @@ H2_RULES = [h for h in RULES if h.startswith("H2")]
 
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()] if path.exists() else []
 
 
 def _median_ci(per_prompt: pd.Series) -> tuple[float, float, float]:

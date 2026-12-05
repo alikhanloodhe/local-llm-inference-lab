@@ -43,7 +43,7 @@ RULES = {   # short form; the full rules are in DESIGN.md §8 E1
 # --- loading -------------------------------------------------------------------------------------
 
 def _read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def load_config(path: Path) -> dict[str, Any]:

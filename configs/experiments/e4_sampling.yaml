@@ -1,0 +1,32 @@
+# M4 Task 3, E4 Part B: does truncation stop high temperature from derailing 1.5B? (DESIGN.md §8 E4; rules written
+# before this run). T = 1.3 with top-p 0.5 / 0.9 and top-k 10 / 40, 5 independent seeds per item (per_prompt).
+# References: E3 greedy (20261205-112447-e3_greedy) and E3 untruncated T = 1.3 (20261205-114959-e3_sampling).
+# Run with `lab run`; `lab analyze configs/analysis/e4.yaml` scores and reports.
+experiment: e4_sampling
+description: E4 truncation at T = 1.3, math/qa/extraction (dev+test), Qwen2.5 1.5B 4-bit, 5 seeds per setting.
+hypotheses: [H4.1, H4.2, H4.3]
+runtime: mlx
+models: [qwen1.5b-q4]
+generation:
+  temperature: 1.3
+  top_p: 1.0                # overridden by each variant
+  top_k: 0
+  max_tokens: 1024
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+generation_variants:
+  - {top_p: 0.5}
+  - {top_p: 0.9}
+  - {top_k: 10}
+  - {top_k: 40}
+dataset:
+  manifest: datasets/manifests/core_v1.json
+  split: all
+  categories: [math, qa, extraction]
+benchmark:
+  warmup_runs: 1
+  repetitions: 5
+  seed_scheme: per_prompt   # independent random streams per item (E3 lesson)
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

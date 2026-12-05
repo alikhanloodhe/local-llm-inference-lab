@@ -28,6 +28,7 @@ class GenerationRequest:
     user_text: str
     generation: GenerationConfig
     seed: int
+    json_schema: dict | None = None      # E10: constrain decoding to this schema (resolved per item)
 
 
 @dataclass
@@ -55,6 +56,9 @@ class GenerationResult:
     active_memory_bytes: int | None = None   # resident at the last token: weights + KV + small buffers
     rss_bytes: int | None = None      # process RSS; Metal buffers are not fully counted in it on macOS
     runtime_reported: dict[str, Any] = field(default_factory=dict)   # the runtime's own numbers, for cross-checking
+    # Generated token ids, including a final EOS (M4): needed to recompute the model's probabilities
+    # for exactly these tokens. Re-tokenizing `text` does not always give the same ids.
+    output_token_ids: list[int] | None = None
 
     @property
     def ttft_s(self) -> float:
@@ -97,4 +101,4 @@ def get_runtime(name: str) -> Runtime:
         from lab.runtimes.fake import FakeRuntime
 
         return FakeRuntime()
-    raise ValueError(f"runtime {name!r} is not implemented yet (ollama arrives in M6, only if E9 is run)")
+    raise ValueError(f"runtime {name!r} is not implemented (E9, the only use of Ollama, was removed)")

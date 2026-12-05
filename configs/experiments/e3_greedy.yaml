@@ -1,0 +1,24 @@
+# M4 Task 1: E3's T = 0 setting. Greedy answers of 1.5B and 7B (4-bit) on the E3 items: math 30, QA 40,
+# extraction 40 = dev + test (user's choice D2: E3 compares temperatures with each other on the same items).
+# Settings match E1 (same system prompt, max_tokens, seed), so the outputs must equal E1's (determinism check).
+# Records now store output_token_ids, which `lab e3-predict` needs.
+experiment: e3_greedy
+description: E3 T=0 (greedy) on math/qa/extraction, dev+test, Qwen2.5 1.5B and 7B 4-bit.
+hypotheses: [H3.2, H3.3]
+runtime: mlx
+models: [qwen1.5b-q4, qwen7b-q4]
+generation:
+  temperature: 0.0
+  max_tokens: 1024
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+dataset:
+  manifest: datasets/manifests/core_v1.json
+  split: all
+  categories: [math, qa, extraction]
+benchmark:
+  warmup_runs: 1
+  repetitions: 1          # greedy is deterministic: one pass per item
+preflight:
+  require_ac_power: true
+  max_background_cpu: 20

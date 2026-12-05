@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -84,6 +84,12 @@ class GenerationConfig(_Strict):
     system_prompt: str = "You are a helpful assistant."
     # Timing benchmarks mask EOS so every request decodes exactly max_tokens (fixed output length).
     ignore_eos: bool = False
+    # E10 (M4 Task 4). condition: a label recorded with each generation. prompt_template: rebuilds the user text
+    # from the item's question ("{question}"; math items only). json_schema: constrain decoding to this JSON schema
+    # (a dict), or "item" for the schema derived from the item's extraction spec; None = no constraint.
+    condition: str | None = None
+    prompt_template: str | None = None
+    json_schema: dict[str, Any] | Literal["item"] | None = None
 
 
 class BenchmarkConfig(_Strict):
@@ -94,6 +100,11 @@ class BenchmarkConfig(_Strict):
     order: Literal["sequential", "randomized_blocks"] = "sequential"
     order_seed: int = 0
     cooldown_s: float = Field(0.0, ge=0)
+    # Sampling seed of each generation. per_prompt: derived from (config seed, repetition, prompt id), so items get
+    # independent random streams. shared: config seed + repetition for every prompt (E3 sampling run, 2026-12-05).
+    # mlx-lm's noise depends only on the seed and the step index, so shared seeds correlate samples across items.
+    # Greedy runs are unaffected either way.
+    seed_scheme: Literal["per_prompt", "shared"] = "per_prompt"
 
 
 class PreflightConfig(_Strict):
@@ -104,6 +115,8 @@ class PreflightConfig(_Strict):
 class Prompt(_Strict):
     id: str
     text: str
+    question: str | None = None                  # math items: the problem text (for prompt_template)
+    spec: dict[str, str] | None = None           # extraction items: the field spec (for json_schema: item)
 
 
 class SyntheticPrompts(_Strict):
@@ -156,15 +169,52 @@ class ExperimentConfig(_Strict):
     prompts: list[Prompt] = []      # inline prompts (smoke tests); datasets arrive in M2
     synthetic_prompts: SyntheticPrompts | None = None
     dataset: DatasetRef | None = None               # evaluation items (M2); verified against the manifest
+    # Decoding sweeps (M4): each entry overrides `generation` fields (e.g. {temperature: 0.7}); every variant runs
+    # every prompt x repetition inside the same model load. Empty = just `generation`.
+    generation_variants: list[dict[str, Any]] = []
+
+    def generations(self) -> list[GenerationConfig]:
+        if not self.generation_variants:
+            return [self.generation]
+        return [GenerationConfig(**{**self.generation.model_dump(), **v}) for v in self.generation_variants]
+
+    def request_for(self, g: GenerationConfig, prompt: Prompt) -> tuple[str, dict[str, Any] | None]:
+        """User text and resolved JSON schema of one generation (E10 conditions)."""
+        text = prompt.text
+        if g.prompt_template is not None:
+            if prompt.question is None:
+                raise ValueError(f"{prompt.id}: prompt_template needs a math item (no question)")
+            text = g.prompt_template.format(question=prompt.question)
+        schema = g.json_schema
+        if schema == "item":
+            if prompt.spec is None:
+                raise ValueError(f"{prompt.id}: json_schema: item needs an extraction item (no spec)")
+            from lab.evaluation.json_schema import spec_to_schema
+
+            schema = spec_to_schema(prompt.spec)
+        return text, schema
 
     def all_prompts(self) -> list[Prompt]:
         out = list(self.prompts) + (synthetic_prompts(self.synthetic_prompts) if self.synthetic_prompts else [])
         if self.dataset:
             from lab.evaluation.datasets import load_items
 
-            out += [Prompt(id=it["id"], text=it["prompt"])
+            from lab.evaluation.datasets import e10_question
+
+            out += [Prompt(id=it["id"], text=it["prompt"],
+                           question=e10_question(it) if it["category"] == "math" else None,
+                           spec=it["gold"].get("spec") if it["category"] == "extraction" else None)
                     for it in load_items(ROOT / self.dataset.manifest, self.dataset.split, self.dataset.categories)]
         return out
+
+    @model_validator(mode="after")
+    def _valid_variants(self) -> "ExperimentConfig":
+        allowed = {"temperature", "top_p", "top_k", "min_p", "condition", "prompt_template", "json_schema"}
+        for v in self.generation_variants:
+            if not v or set(v) - allowed:
+                raise ValueError(f"generation_variants entries may only set {sorted(allowed)}: got {v}")
+        self.generations()                           # validates the merged values
+        return self
 
     @model_validator(mode="after")
     def _unique_prompt_ids(self) -> "ExperimentConfig":

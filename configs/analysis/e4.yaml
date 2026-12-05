@@ -1,0 +1,17 @@
+# M4 Task 3: E4 report (H4.1-H4.3; rules in DESIGN.md §8 E4, written before the sampling run).
+# `lab analyze configs/analysis/e4.yaml` regenerates results/analysis/e4_truncation/ from the stored runs only.
+analysis: e4_truncation
+model: qwen1.5b-q4
+greedy_run: 20261205-112447-e3_greedy         # T = 0
+reference_run: 20261205-114959-e3_sampling    # untruncated T = 1.3 (E3; shared seeds)
+sampling_run: 20261205-143118-e4_sampling # T = 1.3 with top-p 0.5 / 0.9, top-k 10 / 40 (per-item seeds)
+predict_run: 20261205-141943-e4_predict       # Part A risk, written before the sampling run
+manifest: datasets/manifests/core_v1.json
+categories: [math, qa, extraction]
+bootstrap: {n: 10000, seed: 0}
+audit_n: 8                                    # per group: top-k 40 unreadable, top-p 0.9 scored wrong
+audit_notes:                                  # hand audit of audit.md (16 samples) + top-k 40 math answers, 2026-12-05
+  - "Two different failures at T = 1.3. Without truncation, text collapses into script-mixing fragments: far-tail tokens (Chinese characters, code pieces) from outside the top 40. Top-k 40 removes those, and the garbage with them (math 91% -> 1% unreadable), but its math answers stay fluent English with nonsense reasoning (math-338: '3X = $10 ... X = 3X'; math-304: 'April has exactly 5 days'). 135 of 150 top-k 40 math samples are wrong without being flagged: the unreadable heuristic sees only lexical collapse, not incoherent reasoning."
+  - "So H4.2's readability prediction (top-k 40 still unreadable on math) was wrong: top-k does stop the collapse. It does not stop the reasoning from drifting, which is why its accuracy (0.39) stays at the untruncated level (0.38)."
+  - "Top-k 40, unreadable (7 of 8 are QA): a language switch inside a short answer ('Leicester县', 'DBS银行'). At an uncertain step a Chinese token can be inside the top 40."
+  - "Top-p 0.9, scored wrong (8): coherent reasoning with ordinary slips (39/10 instead of 39 × 10, a skipped step), the same kind as greedy's errors; extraction misses are null or 'None' titles, as under greedy. All scored correctly."

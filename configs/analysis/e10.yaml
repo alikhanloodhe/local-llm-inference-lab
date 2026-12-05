@@ -1,0 +1,19 @@
+# M4 Task 4: E10 report (H10.1-H10.3 + control check; rules in DESIGN.md §8 E10, written before the runs).
+# `lab analyze configs/analysis/e10.yaml` regenerates results/analysis/e10_structured/ from the stored runs only.
+analysis: e10_structured
+models: [qwen0.5b-q4, qwen1.5b-q4, qwen3b-q4, qwen7b-q4]
+math_manifest: datasets/manifests/e10_math_v1.json
+math_run: 20261205-161129-e10_math
+extraction_manifest: datasets/manifests/core_v1.json
+extraction_run: 20261205-160922-e10_extraction
+extraction_prompt_only_runs: [20261203-231525-e1_eval_dev, 20261203-233830-e1_eval_test]   # E1, same prompt, greedy
+bootstrap: {n: 10000, seed: 0}
+audit_n: 8
+audit_notes:
+  - "All 32 samples in audit.md read by hand (2026-12-05). Every score is right: no grader error found."
+  - "Control check: all 40 invalid constrained outputs hit 1,024 tokens. 19 are a mask-induced loop: the model ends a sentence such as 'Here is the calculation:' and wants a raw newline, which is illegal inside a JSON string, so the string closes; between tokens only whitespace, ',' or '}' are legal, and greedy decoding picks whitespace about 1,000 times. The other 21 are repetition inside the string (e.g. 0.5B writing '1 / 1 =' over and over). Only 2 of the 40 had a correct answer field (0.5B, answer-first), so no verdict changes. The likely remedy, compact JSON (llguidance whitespace_flexible off), was not tested."
+  - "Prompt-only JSON failures are real invalid JSON: LaTeX escapes such as \\( inside strings (not legal JSON escapes), raw newlines inside strings, or prose with no JSON at all (0.5B). A strict parser in an application rejects them too."
+  - "JSON reasoning-first (3, 4) at 0.5B and 1.5B: the 'reasoning' field is usually a plan ('we need to calculate X and then sum them up') with no arithmetic, followed by a guessed answer. This is why H10.2 fails. The same happens with and without the mask, so the format prompt causes it, not the mask."
+  - "Answer-first (5): the model commits to a number, then the reasoning often computes the right one and explains it away (7B math-10: 'answer': 240, reasoning reaches 60 + 180 + 126 = 366, then says 'the answer should be 240'). Quantified in the exploratory section."
+  - "3 vs 4 disagreements: in sampled cases the mask helps (blocks invalid escapes, keeps a parseable answer) about as often as it hurts (a different first token leads to a different greedy path); no systematic content change."
+  - "Extraction 0.5B (+0.118 F1 with the mask): prompt-only starts with a code fence and then writes all nulls; the mask forbids the fence, the output starts with '{', and that different context leads the model to fill fields such as the date. 10 of 11 differing items improve. 3B and 7B outputs are identical in content."

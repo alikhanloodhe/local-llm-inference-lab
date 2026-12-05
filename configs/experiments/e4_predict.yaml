@@ -1,0 +1,12 @@
+# M4 Task 3, E4 Part A: risk of an unlikely token per sampler setting, from 1.5B's greedy answers,
+# computed before the E4 sampling run (DESIGN.md §8 E4). `lab e4-predict configs/experiments/e4_predict.yaml`
+name: e4_predict
+source_run: 20261205-112447-e3_greedy   # E3 greedy run (T = 0), all 110 items
+model: qwen1.5b-q4
+unlikely: 0.01                          # a token is unlikely if p < 1% at T = 1, before any filter
+settings:                               # applied as mlx-lm 0.32.2 samples: filter untempered log-probs, then T
+  - {name: "T1.3",          temperature: 1.3}               # E3 reference, no truncation
+  - {name: "T1.3 top-p 0.5", temperature: 1.3, top_p: 0.5}
+  - {name: "T1.3 top-p 0.9", temperature: 1.3, top_p: 0.9}
+  - {name: "T1.3 top-k 10",  temperature: 1.3, top_k: 10}
+  - {name: "T1.3 top-k 40",  temperature: 1.3, top_k: 40}

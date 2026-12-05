@@ -51,3 +51,17 @@ def validity(response: str, spec: dict[str, str]) -> dict[str, Any]:
         "lenient_valid": conforms(lenient_obj, spec),
         "lenient_parsed": lenient_obj if isinstance(lenient_obj, dict) else None,
     }
+
+
+def spec_to_schema(spec: dict[str, str]) -> dict[str, Any]:
+    """JSON schema that accepts exactly what `conforms` accepts (E10 constrained extraction): every key required and
+    in spec order, no extra keys, each value its type or null; date/time use the same patterns as `type_ok`."""
+
+    def one(kind: str) -> dict[str, Any]:
+        base = {"string": {"type": "string"}, "number": {"type": "number"},
+                "date": {"type": "string", "pattern": _DATE.pattern}, "time": {"type": "string", "pattern": _TIME.pattern},
+                "list": {"type": "array", "items": {"type": "string"}}}[kind]
+        return {"anyOf": [base, {"type": "null"}]}
+
+    return {"type": "object", "properties": {k: one(t) for k, t in spec.items()}, "required": list(spec),
+            "additionalProperties": False}

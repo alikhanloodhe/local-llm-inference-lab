@@ -155,3 +155,40 @@ def test_stale_db_schema_is_rebuilt(tmp_path):
     _run_fake(tmp_path)                                          # must not fail; rebuilds then indexes
     con = sqlite3.connect(tmp_path / "lab.db")
     assert con.execute("SELECT COUNT(DISTINCT run_id) FROM records").fetchone()[0] == 2
+
+
+def test_generation_variants_run_every_setting_with_recorded_seeds(tmp_path: Path):
+    from lab.core.config import ResolvedExperiment
+
+    cfg = ExperimentConfig(experiment="sweep", runtime="fake", models=["qwen0.5b-q4"],
+                           prompts=[{"id": "a", "text": "hi"}, {"id": "b", "text": "yo"}],
+                           generation=GenerationConfig(temperature=0.7, seed=10),
+                           generation_variants=[{"temperature": 0.3}, {"temperature": 1.3, "top_p": 0.5}],
+                           benchmark={"warmup_runs": 1, "repetitions": 3, "seed_scheme": "shared"})
+    resolved = ResolvedExperiment(config=cfg, models=[load_registry().get("qwen0.5b-q4")])
+    rt = FakeRuntime()
+    store = run_experiment(resolved, runtime=rt, results_dir=tmp_path, preflight_overrides=NO_PREFLIGHT,
+                           log=lambda *_: None)
+    recs = [r for r in store.records() if not r["is_warmup"]]
+    assert len(recs) == 2 * 3 * 2
+    assert {(r["temperature"], r["top_p"]) for r in recs} == {(0.3, 1.0), (1.3, 0.5)}
+    assert sorted({r["seed"] for r in recs}) == [10, 11, 12]          # shared: config seed + repetition, as passed
+    assert [c.seed for c in rt.calls[1:4]] == [10, 10, 11]            # after the warm-up: prompts a, b at rep 0, ...
+
+    # Default per_prompt: every (prompt, repetition) gets its own seed, reproducibly, and the same seeds at every T.
+    cfg2 = cfg.model_copy(update={"benchmark": cfg.benchmark.model_copy(update={"seed_scheme": "per_prompt"})})
+    store2 = run_experiment(ResolvedExperiment(config=cfg2, models=resolved.models), runtime=FakeRuntime(),
+                            results_dir=tmp_path / "pp", preflight_overrides=NO_PREFLIGHT, log=lambda *_: None)
+    recs2 = [r for r in store2.records() if not r["is_warmup"]]
+    by = {}
+    for r in recs2:
+        by.setdefault((r["prompt_id"], r["repetition"]), set()).add(r["seed"])
+    assert all(len(v) == 1 for v in by.values())                       # same seed at both temperatures
+    seeds = [next(iter(v)) for v in by.values()]
+    assert len(set(seeds)) == 2 * 3                                    # no two (prompt, rep) share a stream
+    from lab.experiments.runner import sample_seed
+    assert sample_seed(10, 0, "a") == sample_seed(10, 0, "a") != sample_seed(10, 0, "b")
+    assert sample_seed(10, 2, "a", "shared") == 12
+    with pytest.raises(ValidationError):
+        ExperimentConfig(experiment="x", models=["m"], prompts=[{"id": "a", "text": "t"}],
+                         generation_variants=[{"max_tokens": 5}])

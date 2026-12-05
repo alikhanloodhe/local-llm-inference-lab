@@ -13,6 +13,7 @@ generation), loads.jsonl (one line per block: load time, thermal state before/af
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 import statistics
@@ -51,6 +52,16 @@ def make_schedule(resolved: ResolvedExperiment) -> list[Block]:
     return [Block(i, m, (r,)) for i, (m, r) in enumerate(pairs)]
 
 
+def sample_seed(base: int, rep: int, prompt_id: str, scheme: str = "per_prompt") -> int:
+    """Seed of one generation. shared: base + rep (the same for every prompt). per_prompt: a 31-bit hash of
+    (base, rep, prompt id), so different prompts never share a random stream."""
+
+    if scheme == "shared":
+        return base + rep
+    digest = hashlib.sha256(f"{base}:{rep}:{prompt_id}".encode()).digest()
+    return int.from_bytes(digest[:4], "big") >> 1
+
+
 def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = None, results_dir: Path | None = None,
                    allow_battery: bool = False, preflight_overrides: dict | None = None,
                    before_run: Callable[[RunStore, Runtime], None] | None = None,
@@ -71,7 +82,7 @@ def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = No
 
     base = {"run_id": store.run_id, "experiment": cfg.experiment, "config_hash": resolved.config_hash,
             "runtime": runtime.name, "runtime_version": env["runtime"].get("runtime_version")}
-    g = cfg.generation
+    gens = cfg.generations()
     prompts = cfg.all_prompts()
     schedule = make_schedule(resolved)
     loads_path = store.run_dir / "loads.jsonl"
@@ -86,27 +97,35 @@ def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = No
         log(f"  block {block.index + 1}/{len(schedule)}  {model.id} rep {','.join(map(str, block.repetitions))}: "
             f"loaded in {load.load_time_s:.2f}s")
 
-        def record(res, *, prompt, rep, is_warmup, cold_request, seed):
+        def record(res, *, g, prompt, rep, is_warmup, cold_request, seed, text, schema):
             store.append({
                 **base, "record_id": uuid.uuid4().hex[:12], "created_at": datetime.now().isoformat(timespec="seconds"),
                 "block": block.index, "model_id": model.id, "model_repo": model.repo or model.path,
                 "model_revision": load.resolved_revision, "quant": model.quant_label, "prompt_id": prompt.id,
-                "user_text": prompt.text, "repetition": rep, "is_warmup": is_warmup, "cold_request": cold_request,
-                "seed": seed, **g.model_dump(), **res.to_dict(),
+                "user_text": text, "repetition": rep, "is_warmup": is_warmup, "cold_request": cold_request,
+                **g.model_dump(), "json_schema": schema,           # the schema actually applied (resolved per item)
+                "seed": seed, **res.to_dict(),                     # the seed actually used
             })
 
+        g0 = gens[0]
         for w in range(cfg.benchmark.warmup_runs):
             prompt = prompts[w % len(prompts)]
-            res = runtime.generate(GenerationRequest(prompt.id, prompt.text, g, g.seed))
-            record(res, prompt=prompt, rep=-1, is_warmup=True, cold_request=(w == 0), seed=g.seed)
-        for rep in block.repetitions:
-            for prompt in prompts:
-                # Repetition r uses seed + r: identical under greedy, distinct streams under sampling.
-                seed = g.seed + rep
-                res = runtime.generate(GenerationRequest(prompt.id, prompt.text, g, seed))
-                record(res, prompt=prompt, rep=rep, is_warmup=False,
-                       cold_request=(cfg.benchmark.warmup_runs == 0 and rep == block.repetitions[0] and prompt is prompts[0]),
-                       seed=seed)
+            text, schema = cfg.request_for(g0, prompt)
+            res = runtime.generate(GenerationRequest(prompt.id, text, g0, g0.seed, schema))
+            record(res, g=g0, prompt=prompt, rep=-1, is_warmup=True, cold_request=(w == 0), seed=g0.seed,
+                   text=text, schema=schema)
+        for gi, g in enumerate(gens):
+            for rep in block.repetitions:
+                for prompt in prompts:
+                    # Distinct streams per repetition (and, with per_prompt, per prompt); greedy ignores the seed.
+                    # Every generation variant reuses the same seeds, so temperatures are compared on the same draws.
+                    seed = sample_seed(g.seed, rep, prompt.id, cfg.benchmark.seed_scheme)
+                    text, schema = cfg.request_for(g, prompt)
+                    res = runtime.generate(GenerationRequest(prompt.id, text, g, seed, schema))
+                    record(res, g=g, prompt=prompt, rep=rep, is_warmup=False,
+                           cold_request=(cfg.benchmark.warmup_runs == 0 and gi == 0 and rep == block.repetitions[0]
+                                         and prompt is prompts[0]),
+                           seed=seed, text=text, schema=schema)
         runtime.unload()
         with loads_path.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"block": block.index, "repetitions": list(block.repetitions), "first_load_in_run": first_load,

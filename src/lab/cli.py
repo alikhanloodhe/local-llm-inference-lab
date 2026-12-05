@@ -98,7 +98,8 @@ def _data(args: argparse.Namespace) -> int:
         datasets.download_sources()
         print("downloaded pinned sources to datasets/raw/")
     elif args.action == "build":
-        m = datasets.build_core_v1(args.name)
+        m = (datasets.build_e10_math(args.name) if args.name.startswith("e10_math")
+             else datasets.build_core_v1(args.name))
         print(f"built {len(m['items'])} items -> datasets/processed/{args.name}.jsonl + {manifest.relative_to(datasets.ROOT)}")
     elif args.action == "verify":
         print(f"{datasets.verify(manifest)} items match their manifest hashes")
@@ -137,7 +138,13 @@ def _analyze(args: argparse.Namespace) -> int:
     import yaml
 
     kind = yaml.safe_load(Path(args.config).read_text())["analysis"]
-    if kind.startswith("e2"):
+    if kind.startswith("e10"):
+        from lab.analysis.structured import run_structured as run_analysis
+    elif kind.startswith("e4"):
+        from lab.analysis.truncation import run_truncation as run_analysis
+    elif kind.startswith("e3"):
+        from lab.analysis.temperature import run_temperature as run_analysis
+    elif kind.startswith("e2"):
         from lab.analysis.quantization import run_quantization as run_analysis
     else:
         from lab.analysis.scaling import run_analysis
@@ -163,6 +170,32 @@ def _ppl(args: argparse.Namespace) -> int:
         print(f"downloaded {perplexity.download(yaml.safe_load(path.read_text())['dataset'])}")
         return 0
     run_dir = perplexity.run_perplexity(path, allow_battery=args.allow_battery)
+    print((run_dir / "report.md").read_text())
+    return 0
+
+
+def _e3_predict(args: argparse.Namespace) -> int:
+    from lab.experiments import e3_predict
+
+    if args.report:
+        print(e3_predict.render(e3_predict.resolve_run(args.report)).read_text())
+        return 0
+    if not args.config:
+        raise SystemExit("give a config, or --report RUN_ID")
+    run_dir = e3_predict.run_e3_predict(Path(args.config), allow_battery=args.allow_battery)
+    print((run_dir / "report.md").read_text())
+    return 0
+
+
+def _e4_predict(args: argparse.Namespace) -> int:
+    from lab.experiments import e3_predict, e4_predict
+
+    if args.report:
+        print(e4_predict.render(e3_predict.resolve_run(args.report)).read_text())
+        return 0
+    if not args.config:
+        raise SystemExit("give a config, or --report RUN_ID")
+    run_dir = e4_predict.run_e4_predict(Path(args.config), allow_battery=args.allow_battery)
     print((run_dir / "report.md").read_text())
     return 0
 
@@ -314,6 +347,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", metavar="RUN_ID", help="re-render a stored perplexity run's report")
     p.add_argument("--allow-battery", action="store_true")
     p.set_defaults(func=_ppl)
+
+    p = sub.add_parser("e3-predict", help="M4/E3: next-token probabilities of a greedy run -> E3 predictions")
+    p.add_argument("config", nargs="?", help="e.g. configs/experiments/e3_predict.yaml")
+    p.add_argument("--report", metavar="RUN_ID", help="re-render a stored e3-predict run's report")
+    p.add_argument("--allow-battery", action="store_true")
+    p.set_defaults(func=_e3_predict)
+    p = sub.add_parser("e4-predict", help="M4/E4 Part A: risk of an unlikely token per sampler setting")
+    p.add_argument("config", nargs="?", help="e.g. configs/experiments/e4_predict.yaml")
+    p.add_argument("--report", metavar="RUN_ID", help="re-render a stored e4-predict run's report")
+    p.add_argument("--allow-battery", action="store_true")
+    p.set_defaults(func=_e4_predict)
 
     p = sub.add_parser("convert", help="M3/E2: quantize bf16 checkpoints locally (mlx_lm.convert) and check them")
     p.add_argument("ids", nargs="*", help="derived model ids (default: all derived models)")
