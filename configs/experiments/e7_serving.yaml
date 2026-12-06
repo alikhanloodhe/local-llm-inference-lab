@@ -1,0 +1,15 @@
+# M6 Task 2 / E7: mlx_lm.server under B simultaneous streaming requests (H7.1, H7.1b, H7.2; DESIGN.md §8 E7).
+# `lab e7-serve configs/experiments/e7_serving.yaml` (~20 min; AC power, idle machine, under caffeinate -i).
+name: e7_serving
+model: qwen7b-q4
+manifest: datasets/manifests/context_v1.json
+prompts: {128: [ctx-128-0, ctx-128-1], 4096: [ctx-4096-0, ctx-4096-1]}   # request i of a block uses prompt i mod 2
+system_prompt: "You are a helpful assistant."
+lengths: [128, 4096]
+batch_sizes: [1, 2, 4, 8]
+output_tokens: 128
+repetitions: 5
+order_seed: 0
+cooldown_s: 3
+warmup_batch_sizes: [1, 8]           # one warm-up block per (L, B) listed, before repetition 0
+server: {prompt_cache_size: 0, decode_concurrency: 32, prompt_concurrency: 8, log_level: WARNING}

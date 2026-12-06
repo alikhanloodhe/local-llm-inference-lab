@@ -144,7 +144,9 @@ def _analyze(args: argparse.Namespace) -> int:
     import yaml
 
     kind = yaml.safe_load(Path(args.config).read_text())["analysis"]
-    if kind.startswith("e6"):
+    if kind.startswith("e7"):
+        from lab.analysis.serving_report import run_serving as run_analysis
+    elif kind.startswith("e6"):
         from lab.analysis.kv_precision import run_kv as run_analysis
     elif kind.startswith("e5"):
         from lab.analysis.context_cost import run_context as run_analysis
@@ -221,6 +223,25 @@ def _e5_predict(args: argparse.Namespace) -> int:
     run_dir = e5_predict.run_e5_predict(Path(args.config), allow_battery=args.allow_battery)
     rep = run_dir / "report.md"
     print(rep.read_text() if rep.exists() else f"wrote {run_dir}")
+    return 0
+
+
+def _e7_predict(args: argparse.Namespace) -> int:
+    from lab.experiments import serving
+
+    if args.report:
+        print(serving.render_predictions(serving.resolve_run(args.report)).read_text())
+        return 0
+    if not args.config:
+        raise SystemExit("give a config, or --report RUN_ID")
+    print((serving.run_e7_predict(Path(args.config)) / "report.md").read_text())
+    return 0
+
+
+def _e7_serve(args: argparse.Namespace) -> int:
+    from lab.experiments import serving
+
+    print(f"wrote {serving.run_e7_serve(Path(args.config), allow_battery=args.allow_battery)}")
     return 0
 
 
@@ -387,6 +408,15 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", metavar="RUN_ID", help="re-render a stored e5-predict run's report")
     p.add_argument("--allow-battery", action="store_true")
     p.set_defaults(func=_e5_predict)
+
+    p = sub.add_parser("e7-predict", help="M6: E7 serving predictions (E0 constants, E5 prefill rate and small-batch probe)")
+    p.add_argument("config", nargs="?", help="e.g. configs/experiments/e7_predict.yaml")
+    p.add_argument("--report", metavar="RUN_ID", help="re-render a stored e7-predict run's report")
+    p.set_defaults(func=_e7_predict)
+    p = sub.add_parser("e7-serve", help="M6: E7 load run against mlx_lm.server (B simultaneous streaming requests)")
+    p.add_argument("config", help="e.g. configs/experiments/e7_serving.yaml")
+    p.add_argument("--allow-battery", action="store_true", help="non-timing test run on battery")
+    p.set_defaults(func=_e7_serve)
 
     p = sub.add_parser("convert", help="M3/E2: quantize bf16 checkpoints locally (mlx_lm.convert) and check them")
     p.add_argument("ids", nargs="*", help="derived model ids (default: all derived models)")

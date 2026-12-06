@@ -1,0 +1,14 @@
+# M6 Task 1 smoke test: the E7 pipeline end to end on 0.5B, short (not a measurement). `lab e7-serve configs/experiments/e7_smoke.yaml`
+name: e7_smoke
+model: qwen0.5b-q4
+manifest: datasets/manifests/context_v1.json
+prompts: {128: [ctx-128-0, ctx-128-1]}
+system_prompt: "You are a helpful assistant."
+lengths: [128]
+batch_sizes: [1, 2, 4]
+output_tokens: 32
+repetitions: 1
+order_seed: 0
+cooldown_s: 0
+warmup_batch_sizes: [1]
+server: {prompt_cache_size: 0, decode_concurrency: 32, prompt_concurrency: 8, log_level: WARNING}

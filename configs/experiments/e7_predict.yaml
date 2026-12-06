@@ -1,0 +1,8 @@
+# M6 Task 1: E7 predictions (DESIGN.md §8 E7), computed before the serving run. `lab e7-predict configs/experiments/e7_predict.yaml`
+name: e7_predict
+model: qwen7b-q4
+lengths: [128, 4096]                 # context_v1 prompt lengths (exact rendered tokens)
+batch_sizes: [1, 2, 4, 8]            # simultaneous requests
+output_tokens: 128                   # per request, EOS masked
+e5_summary: results/analysis/e5_context/summary.json    # prefill rate R and t0 (E5 length sweep, 7B)
+probe_run: 20261206-000707-e5_small_batch               # E5 small-batch probe (one pass of M tokens, 8,172-token cache)

@@ -112,6 +112,13 @@
     - Verdicts: H6.1 partly (8-bit lossless; 4-bit breaks the model at every length, 0/90 needles, 0/120 math), H6.2 not supported (quantized always slower), H6.3 supported (6/6; +3.1 GB peak at 16k). Needle outcomes forgot/broke reported (user's choice); hand count 90/90 broken.
     - Exploratory ablation `20261206-114310-e6_kv_ablation` (`configs/experiments/e6_kv_ablation.yaml`): 4-bit keys alone break the model, 4-bit values alone do not; it is the rounding, not MLX's kernel. Hand audit done. 165 tests pass.
     - Long runs: wrap in `caffeinate -i`.
+  - **M5 committed** (`25ffb42`, runs force-added).
+- **M6 (Serving, E7) in progress, 2 tasks (approved 2026-12-06):** 1 plumbing + predictions; 2 run + report. User's choices: (a) keep H7.1 as written (bandwidth model) and add H7.1b, the E5 small-batch staircase; (b) add a 4k context next to 128 tokens.
+  - **Task 1 done (2026-12-06), awaiting review:** `src/lab/experiments/serving.py`. `lab e7-predict` → run `20261206-122849-e7_predict`. `lab e7-serve` starts `mlx_lm.server` (prompt cache off) and sends B simultaneous streaming requests per block (standard-library client, EOS masked by logit bias).
+    - Smoke run `20261206-122907-e7_smoke` (0.5B): exact token counts, 0 cached, batched answers coherent, first tokens simultaneous.
+    - Rules in DESIGN.md §8 E7, written before the run. H7.2 (batched prefill costs B×) proposed in Task 1, approved by the user.
+  - **Task 2 done (2026-12-06), awaiting review. M6 complete.** Run `20261206-132919-e7_serving` (the first run `20261206-125205-e7_serving` failed validity: the server's listen backlog of 5 reset connections at B = 8; client now pre-opens connections). Report `lab analyze configs/analysis/e7.yaml` → `results/analysis/e7_serving/` (`src/lab/analysis/serving_report.py`).
+    - Verdicts: H7.1 partly (4/8; bandwidth model misses B ≥ 4 by +33–43%), H7.1b supported (7/8; E5 staircase), H7.2 supported (5/6; TTFT = B × one prefill). C7.1: batched answers = E5 direct answers; server B = 1 flips a near-tie. Hand audit done. 173 tests pass.
 
 ## Commands
 
@@ -130,6 +137,8 @@ lab analyze configs/analysis/e1.yaml     # cross-run report (E1 scaling) from st
 lab e3-predict configs/experiments/e3_predict.yaml   # M4: probabilities of a greedy run -> E3 predictions (--report RUN_ID)
 lab e4-predict configs/experiments/e4_predict.yaml   # M4: E4 Part A, unlikely-token risk per sampler setting (--report RUN_ID)
 lab e5-predict configs/experiments/e5_predict.yaml   # M5: E5/E6 predictions (config.json, E0 constants, KV calibration run)
+lab e7-predict configs/experiments/e7_predict.yaml   # M6: E7 serving predictions (--report RUN_ID)
+lab e7-serve configs/experiments/e7_serving.yaml     # M6: E7 load run against mlx_lm.server
 lab convert [ID ...] [--check] [--compare A B]   # E2: quantize bf16 locally (mlx_lm.convert), check sizes / load
 lab ppl configs/experiments/e2_perplexity.yaml   # E2 perplexity (--download first; --report RUN_ID re-renders)
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl

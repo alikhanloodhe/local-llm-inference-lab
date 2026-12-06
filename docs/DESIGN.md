@@ -610,7 +610,39 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
   - Predicted step time ≈ (weight bytes + B × KV bytes read) / bandwidth + overhead, all from E0 constants and §4.2.
   - So aggregate tok/s should rise almost linearly with B at short contexts, and per-request latency only modestly.
   - The experiment reports where the measurement leaves the prediction, for example once compute starts to matter.
-- **Removed (2026-12-05):** H7.2 (queue-only server): the code shows it does not apply to this server.
+- **Design (M6 Task 1, agreed 2026-12-06; written before any E7 run):**
+  - **Server:** `mlx_lm.server` 0.32.2 in its own process, 7B 4-bit, `--prompt-cache-size 0`, so every request prefills its full prompt (E5 already measured caching). Defaults kept: decode concurrency 32, prompt concurrency 8, prefill chunk 2,048.
+    - Code facts: greedy requests without a seed are batched (`BatchGenerator`, continuous batching). Requests that arrive together are prefilled as one batch, then decoded as one batch.
+  - **Client:** `lab e7-serve` (`src/lab/experiments/serving.py`), standard library only. Each block sends B streaming requests at the same instant. EOS is masked with a logit bias, so each request decodes exactly 128 tokens.
+  - **Grid:** L ∈ {128, 4,096} (`context_v1`; request i uses prompt i mod 2; the second length is the user's choice b) × B ∈ {1, 2, 4, 8}. 5 repetitions, cell order shuffled per repetition (seed 0), warm-up blocks at B = 1 and 8 for each L, 3 s cooldown.
+  - **Per request:**
+    - TTFT = from sending to the first text chunk.
+    - Step time = (last chunk − first chunk) / (completion tokens − 1). Token counts come from the server's usage report, because it sends a chunk only when a token adds visible text.
+    - Latency = from sending to the last chunk.
+  - **Per cell:** median over all requests of all repetitions. Total tok/s = B / median step time. Latency median and p95, or the maximum when the cell has fewer than 20 requests.
+  - **Predictions:** `lab e7-predict configs/experiments/e7_predict.yaml`, run `20261206-122849-e7_predict`.
+- **H7.1 rule (bandwidth model, as written above):** in each of the 8 cells, the measured median step time is within ±15% of the predicted value. Supported ≥ 7/8, partly 4–6, not ≤ 3.
+  - Predicted 128 tokens: 18.0, 18.1, 18.1, 18.3 ms (B = 1, 2, 4, 8). 4k: 19.0, 20.0, 22.0, 26.0 ms.
+  - **Expectation stated before the run:** the E5 small-batch probe suggests this misses at B ≥ 2, because MLX's quantized matmul costs more per pass above 1 token.
+- **H7.1b (user's choice a, the E5 staircase):** step(B, L) = probe(M = B) − KV(8,172) / bandwidth + B · KV(L) / bandwidth. The probe is one forward pass of M tokens over an 8,172-token cache (run `20261206-000707-e5_small_batch`). The weight and compute part is taken from the probe; each user adds its own KV read.
+  - Predicted 128 tokens: 18.4, 21.6, 29.8, 28.7 ms. 4k: 19.4, 23.5, 33.7, 36.4 ms.
+  - Same rule as H7.1. It tests whether a kernel effect measured on one sequence carries over to different users batched together.
+- **H7.2 (proposed in Task 1, approved by the user 2026-12-06): batching does not make prefill cheaper.** Prefill is already compute-bound (E5 H5.1), so B prompts prefilled as one batch cost B times one prompt, and each of them waits for all. TTFT(B, L) = B · prefill FLOPs(L) / R + t0, with R = 6.86 TFLOP/s and t0 = 41 ms from the E5 length sweep.
+  - Predicted 128 tokens: 0.53, 1.02, 1.99 s (B = 2, 4, 8). 4k: 16.6, 33.2, 66.3 s.
+  - Rule: the median TTFT is within ±25% of the prediction at B ∈ {2, 4, 8} × both lengths (6 comparisons). Supported ≥ 5/6, partly 3–4, not ≤ 2.
+  - It fails if batching makes prefill more efficient (for example, short prompts that do not fill the GPU), or if the server serializes prompts so that early arrivals start sooner.
+- **Validity checks:**
+  - Every request has prompt tokens = L, 0 cached tokens, 128 completion tokens and no error.
+  - In each block, all first chunks arrive within 2 step times of each other (they come out of the same prefill batch).
+- **Check C7.1 (reported, no rule):** the share of batched answers identical to the B = 1 answer for the same prompt. Batched kernels round differently, so a near-tie may flip.
+- **Results (M6 Task 2, 2026-12-06):** run `20261206-132919-e7_serving` (the first run, `20261206-125205-e7_serving`, failed its validity check and was repeated; see below). Report: `lab analyze configs/analysis/e7.yaml` → `results/analysis/e7_serving/` (`src/lab/analysis/serving_report.py`). Validity passed: 0 errors, exact token counts, 0 cached tokens, first tokens of a block within 0.06 step times.
+  - **H7.1 partly (4/8):** the bandwidth model holds at B = 1–2 (128 tokens: 18.1, 19.4 ms vs 18.0, 18.1) but misses at B = 4–8 by +33% to +43% (128 tokens: 24.1, 25.9 ms vs 18.1, 18.3; 4k: 29.8, 37.3 vs 22.0, 26.0).
+  - **H7.1b supported (7/8):** the E5 staircase predicts the step time within −12% to +3%, except 128 tokens B = 4 (24.1 vs 29.8 ms, −19%). Throughput 55 → 103 → 166 → 308 tok/s at 128 tokens (5.6× for 8 users), 50 → 215 at 4k (4.3×). Each user slows from 55 to 39 tok/s (128) and from 50 to 27 tok/s (4k).
+  - **H7.2 supported (5/6):** TTFT = B × one prefill: 4k 17.2, 34.2, 68.2 s vs 16.6, 33.2, 66.3 s predicted (all within 4%). The miss is 128 tokens B = 2 (+37%), explained by a fixed server cost of ~0.15–0.35 s per request.
+  - **C7.1:** every batched answer is byte-identical to E5's direct-runtime answer. The server's B = 1 answer flips one near-tie per prompt, so the pre-registered shares read 0%. All answers are coherent.
+  - **First run:** `mlx_lm.server` (Python `ThreadingHTTPServer`, listen backlog 5) reset 1–2 of 8 simultaneous connections, so the B = 8 blocks served 6–7 users. Fixed in the client (connections opened 5 ms apart, then a barrier sends together).
+  - **Lesson:** batching shares the weight reads, so decode throughput grows 4–6× with 8 users. But it is not free: MLX's quantized matmul costs more per pass above one token, and each user's KV read adds cost at long context. Prefill gets no benefit. At 4k tokens, end-to-end throughput stays at 11–14 tok/s whatever B is, because prefill takes 77–94% of the time.
+- **Removed (2026-12-05):** the old H7.2 (queue-only server): the code shows it does not apply to this server. The ID H7.2 is reused above for the prefill hypothesis.
 - **Answers:** *"Does a model that generates faster also respond faster?"*, *"How does concurrency affect throughput and latency?"*
 
 ### E8: LoRA fine-tuning (out of scope)
