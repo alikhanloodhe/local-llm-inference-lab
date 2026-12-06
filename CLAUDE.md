@@ -96,7 +96,22 @@
     - Runs `20261205-161129-e10_math`, `20261205-160922-e10_extraction`. Analysis `lab analyze configs/analysis/e10.yaml` → `results/analysis/e10_structured/` (`src/lab/analysis/structured.py`).
     - Verdicts: control check failed as written (40 truncated outputs, 19 of them a mask-induced whitespace loop; every finished output valid); H10.1 not supported (answer-after-reasoning adds nothing at every size, but condition 3 is at the floor at 0.5B/1.5B); **H10.2 not supported: JSON costs −0.29/−0.60/−0.34/−0.12**, because small models write a plan with no arithmetic in the reasoning string; H10.3 partly (6/8; the mask raises 0.5B extraction F1 by +0.118).
     - Exploratory sections were defined after the run and labelled as such. Hand audit done. 154 tests pass.
-  - **M4 done, awaiting the user's review and commit.** Force-add runs: e3_greedy, e3_predict, e3_sampling, e4_predict, e4_sampling, e10_math, e10_extraction.
+  - **M4 done and committed** (`005db69`, runs force-added).
+- **M5 (Context + KV cache) in progress, 3 tasks (approved 2026-12-05):** 1 plumbing + predictions; 2 E5 run + report; 3 E6 run + report. User's choices: reframing approved (H5.4 → check C5.1; new H6.3 quantized-attention memory spike; math reasoning measure in E6), (a) E6 bf16 math answers reused from E10's 7B c1 after a 10-item reproduction check, (a) E6 lengths up to 16k.
+  - **Task 1 done (2026-12-05), awaiting review:**
+    - `GenerationConfig` has `kv_bits`, `kv_group_size`, `quantized_kv_start` (default 0; mlx-lm's 5,000 would leave short prompts unquantized) and `prompt_cache` (longest shared token prefix kept, rest trimmed; records `cached_prompt_tokens`). `DatasetRef.strata` filters by length.
+    - `context_v1` (`lab data build --name context_v1`, `src/lab/evaluation/context.py`): exact-length WikiText prompts (14 context, 90 needle, 5 cache), verified with the 7B and 14B tokenizers.
+    - Calibration run `20261205-182045-e6_kv_calibration`; predictions `lab e5-predict configs/experiments/e5_predict.yaml` → run `20261205-182333-e5_predict` (`src/lab/experiments/e5_predict.py`). Rules written in DESIGN.md §8 E5/E6 before any E5/E6 run. Pre-run note: quantized decode cost grows faster with L than bf16 at 128–512, so H6.2 may fail.
+    - Configs for Tasks 2–3: `e5_context`, `e5_cache` (~40 min), `e6_speed`, `e6_needle`, `e6_math` (~1.5 h). 161 tests pass.
+  - **Task 2 (E5) done (2026-12-06), awaiting review:**
+    - Runs `20261205-231357-e5_context`, `20261205-234301-e5_cache`. Report `lab analyze configs/analysis/e5.yaml` → `results/analysis/e5_context/` (`src/lab/analysis/context_cost.py`).
+    - Verdicts: H5.1 supported (all within 1%), H5.3 supported, H5.6 supported (follow-ups × 1.5 the FLOP prediction, 145× faster than no cache); checks C5.1 and C5.2 pass.
+    - Exploratory probe `20261206-000707-e5_small_batch` (`configs/experiments/e5_small_batch.yaml`, through `lab e5-predict`): short prefills cost the same within token bands 2–8, 9–16, 17–32, 33–64, which explains the H5.6 miss. Hand audit done. 162 tests pass.
+  - **Task 3 (E6) done (2026-12-06), awaiting review. M5 complete.**
+    - Reproduction `20261206-001459-e6_repro` (10/10 identical). Runs `20261206-001620-e6_speed`, `20261206-004546-e6_needle`, `20261206-021027-e6_math` (the Mac idle-slept during the math run; answers unaffected, timings unused). Report `lab analyze configs/analysis/e6.yaml` → `results/analysis/e6_kv_precision/` (`src/lab/analysis/kv_precision.py`).
+    - Verdicts: H6.1 partly (8-bit lossless; 4-bit breaks the model at every length, 0/90 needles, 0/120 math), H6.2 not supported (quantized always slower), H6.3 supported (6/6; +3.1 GB peak at 16k). Needle outcomes forgot/broke reported (user's choice); hand count 90/90 broken.
+    - Exploratory ablation `20261206-114310-e6_kv_ablation` (`configs/experiments/e6_kv_ablation.yaml`): 4-bit keys alone break the model, 4-bit values alone do not; it is the rounding, not MLX's kernel. Hand audit done. 165 tests pass.
+    - Long runs: wrap in `caffeinate -i`.
 
 ## Commands
 
@@ -114,6 +129,7 @@ lab score <run_id>                       # re-score an eval run from stored reco
 lab analyze configs/analysis/e1.yaml     # cross-run report (E1 scaling) from stored runs, no models needed
 lab e3-predict configs/experiments/e3_predict.yaml   # M4: probabilities of a greedy run -> E3 predictions (--report RUN_ID)
 lab e4-predict configs/experiments/e4_predict.yaml   # M4: E4 Part A, unlikely-token risk per sampler setting (--report RUN_ID)
+lab e5-predict configs/experiments/e5_predict.yaml   # M5: E5/E6 predictions (config.json, E0 constants, KV calibration run)
 lab convert [ID ...] [--check] [--compare A B]   # E2: quantize bf16 locally (mlx_lm.convert), check sizes / load
 lab ppl configs/experiments/e2_perplexity.yaml   # E2 perplexity (--download first; --report RUN_ID re-renders)
 lab db rebuild                           # SQLite index from results/runs/*/records.jsonl

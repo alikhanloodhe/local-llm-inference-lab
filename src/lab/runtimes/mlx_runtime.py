@@ -12,6 +12,11 @@ Notes on the pinned version, verified by reading its source in M0:
 - `stream_generate` does not yield the EOS token as text, but its final response carries it in `.token`, and
   `generation_tokens` counts it.
 - Loading never downloads: weights must already be in the Hugging Face cache at the pinned revision.
+- KV cache (M5, read in mlx-lm 0.32.2): the prompt is prefilled in chunks of 2,048 tokens (`prefill_step_size`).
+  With `kv_bits`, the cache is converted to a QuantizedKVCache after any chunk that leaves it at least
+  `quantized_kv_start` tokens long. Attention over a quantized cache runs as two `quantized_matmul` calls that write
+  the full (queries x keys) score table, instead of the fused `mx.fast.scaled_dot_product_attention` kernel.
+  Caches grow in steps of 256 tokens.
 """
 
 from __future__ import annotations
@@ -82,6 +87,7 @@ class MLXRuntime:
         self.model = None
         self.tokenizer = None
         self.spec: ModelSpec | None = None
+        self._prefix: tuple[list, list[int]] | None = None    # (KV cache, the token ids it holds): prompt_cache reuse
 
     def facts(self, model: ModelSpec):
         """Architecture and exact tensor sizes, read from files only (no weights loaded)."""
@@ -153,8 +159,15 @@ class MLXRuntime:
             processors.append(JsonConstraint(ll_tokenizer_for(self.tokenizer, self.model.args.vocab_size),
                                              req.json_schema))
         processors = processors or None
-        for resp in stream_generate(self.model, self.tokenizer, prompt_ids, max_tokens=g.max_tokens, sampler=sampler,
-                                    logits_processors=processors):
+        kv = {}
+        if g.kv_bits is not None:
+            kv = {"kv_bits": g.kv_bits, "kv_group_size": g.kv_group_size, "quantized_kv_start": g.quantized_kv_start}
+        feed, cached = prompt_ids, 0
+        if g.prompt_cache:
+            cache, feed, cached = self._reuse_prefix(prompt_ids)
+            kv["prompt_cache"] = cache
+        for resp in stream_generate(self.model, self.tokenizer, feed, max_tokens=g.max_tokens, sampler=sampler,
+                                    logits_processors=processors, **kv):
             now = time.perf_counter() - t0
             if t_first is None:
                 t_first = now
@@ -166,6 +179,9 @@ class MLXRuntime:
                 # Resident memory while the KV cache is still alive and the prefill transient is gone.
                 active_end = self.mx.get_active_memory()
         assert last is not None and t_first is not None and t_last is not None
+        if g.prompt_cache:
+            held = kv["prompt_cache"][0].offset             # tokens fed through the model (the last sample is not)
+            self._prefix = (kv["prompt_cache"], (prompt_ids + token_ids)[:held])
         return GenerationResult(
             text="".join(pieces),
             rendered_prompt=rendered,
@@ -180,10 +196,33 @@ class MLXRuntime:
             runtime_reported={"prompt_tps": last.prompt_tps, "generation_tps": last.generation_tps,
                               "peak_memory_gb": last.peak_memory},
             output_token_ids=token_ids,
+            cached_prompt_tokens=cached,
         )
+
+    def _reuse_prefix(self, prompt_ids: list[int]):
+        """(cache, tokens to prefill, tokens reused). Keeps the longest common token prefix of the held cache and
+        this prompt, trims the rest, and leaves at least one prompt token to feed (the model must produce logits)."""
+        from mlx_lm.models.cache import make_prompt_cache, trim_prompt_cache
+
+        if self._prefix is None:
+            return make_prompt_cache(self.model), prompt_ids, 0
+        cache, held = self._prefix
+        n = 0
+        for a, b in zip(held, prompt_ids):
+            if a != b:
+                break
+            n += 1
+        n = min(n, len(prompt_ids) - 1)
+        trim_prompt_cache(cache, len(held) - n)
+        self._prefix = None
+        return cache, prompt_ids[n:], n
+
+    def reset_prompt_cache(self) -> None:
+        self._prefix = None
 
     def unload(self) -> None:
         self.model = self.tokenizer = self.spec = None
+        self._prefix = None
         gc.collect()
         self.mx.clear_cache()
 

@@ -1,0 +1,14 @@
+# M5 Task 2: E5 report (H5.1, H5.3, H5.6 + checks C5.1, C5.2; rules in DESIGN.md §8 E5, written before the runs).
+# `lab analyze configs/analysis/e5.yaml` regenerates results/analysis/e5_context/ from the stored runs only.
+analysis: e5_context
+context_run: 20261205-231357-e5_context
+cache_run: 20261205-234301-e5_cache
+predict_run: 20261205-182333-e5_predict
+output_tokens: 128
+small_batch_run: 20261206-000707-e5_small_batch    # exploratory probe, added after the cache run
+audit_notes:
+  - "Outputs read by hand (2026-12-06). At 16k tokens both models summarize topics from the whole prompt (Olmec heads, Tetrarch tanks, QuackShot, Brad Stevens), so the long prefill is real work, not a degenerate pass. Cache answers are grounded in the document (Nicholas Ferrar, Little Gidding, John Ericsson, years 1862-1867)."
+  - "The H5.6 prediction uses the exact pair count q(L − q) + q(q − 1)/2 instead of DESIGN.md's q · L. For follow-ups (q = 13-19) they differ by < 0.2%, so the verdict is the same; for the cold first question q · L double-counts the pairs, and the exact count predicts its TTFT within 1% (17,598 vs 17,629 ms for 7B). R and t0 are fitted at 128 and 2k, so the 8k cold question is an out-of-sample check of the prefill model."
+  - "Follow-ups take 1.5-1.6x the FLOP prediction. The cause, measured in the exploratory probe: a forward pass of M new tokens costs the same for every M in 2-8, 9-16, 17-32 and 33-64 (7B ~30, 71, 105, 194 ms), so 17-19 new tokens (q1, q3) cost a band more than 12-13 (q2, q4). 14B ÷ 7B ≈ 2.07 in every band, the weight ratio, so the bands are in the weight matmuls. The band edges are consistent with MLX's quantized-matmul kernels handling tokens in fixed-size tiles; the selection code is compiled, and was not read, so the tile sizes are inferred from the timings only."
+  - "The remainder after the probe (fixed per-request work) is 12-15 ms for 7B but 29-49 ms for 14B. Tokenizing and prefix matching do not depend on the model, so this part is not explained."
+  - "Deviation from the method: the Mac was in use for other work during the E5 runs (not idle). Effect, measured: the median spread of the 3 repetitions of the same request is 1.9% (TTFT) and 2.1% (step time), with isolated spikes up to 19%; medians of 6 absorb them. Verdicts are unaffected: interference only adds random slowdowns, and H5.1/H5.3 match their predictions within 1% and 0.03."

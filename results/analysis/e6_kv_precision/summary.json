@@ -1,0 +1,190 @@
+{
+ "verdicts": {
+  "H6.1": [
+   "partly",
+   "(a) holds: 8-bit needle \u0394 1k +0.00, 4k +0.00, 16k +0.00; math \u0394 +0.008 (CI +0.000 to +0.025). (b) fails: 4-bit needle \u0394 at 16k -1.00 (CI -1.00 to -1.00), at 1k -1.00"
+  ],
+  "H6.2": [
+   "not supported",
+   "8-bit: no crossover up to 16,384; 4-bit: no crossover up to 16,384 vs predicted 3,059, 1,757"
+  ],
+  "H6.3": [
+   "supported",
+   "6/6 within bounds: 4k 8-bit +0.55 GB; 4k 4-bit +0.59 GB; 8k 8-bit +1.37 GB; 8k 4-bit +1.25 GB; 16k 8-bit +3.12 GB; 16k 4-bit +2.87 GB"
+  ]
+ },
+ "repro": {
+  "n": 10,
+  "identical": 10
+ },
+ "math": {
+  "8": {
+   "diff": 0.008333333333333333,
+   "lo": 0.0,
+   "hi": 0.025,
+   "n": 120
+  },
+  "4": {
+   "diff": -0.8916666666666667,
+   "lo": -0.9416666666666667,
+   "hi": -0.8333333333333334,
+   "n": 120
+  }
+ },
+ "agreement": {
+  "8": {
+   "identical": 0.5333333333333333,
+   "median_divergence": 77.0,
+   "gained": 1,
+   "lost": 0
+  },
+  "4": {
+   "identical": 0.0,
+   "median_divergence": 0.0,
+   "gained": 0,
+   "lost": 107
+  }
+ },
+ "needle": {
+  "8@1024": {
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 30
+  },
+  "8@4096": {
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 30
+  },
+  "8@16384": {
+   "diff": 0.0,
+   "lo": 0.0,
+   "hi": 0.0,
+   "n": 30
+  },
+  "4@1024": {
+   "diff": -1.0,
+   "lo": -1.0,
+   "hi": -1.0,
+   "n": 30
+  },
+  "4@4096": {
+   "diff": -1.0,
+   "lo": -1.0,
+   "hi": -1.0,
+   "n": 30
+  },
+  "4@16384": {
+   "diff": -1.0,
+   "lo": -1.0,
+   "hi": -1.0,
+   "n": 30
+  }
+ },
+ "crossover": {
+  "8": {
+   "measured": null,
+   "how": "no crossover up to 16,384",
+   "predicted": 3059.159203272777,
+   "ok": false,
+   "diff_ms": [
+    0.18274081889475724,
+    0.3895308425595907,
+    0.3572367085877275,
+    0.2747627953021592,
+    0.40662385034970683,
+    1.20426263391154,
+    2.879734082602596
+   ]
+  },
+  "4": {
+   "measured": null,
+   "how": "no crossover up to 16,384",
+   "predicted": 1757.2248712303988,
+   "ok": false,
+   "diff_ms": [
+    0.4621766811038768,
+    0.5897101378421254,
+    1.0364292951792962,
+    0.16815731501047537,
+    0.22725787004144138,
+    0.854090877990128,
+    1.4223165984387407
+   ]
+  }
+ },
+ "memory": [
+  {
+   "L": 4096,
+   "bits": 8,
+   "score_table_bytes": 469418040,
+   "kv_saved_bytes": 110100480.0,
+   "extra_peak_low": 359317560.0,
+   "extra_peak_high": 1298153640.0,
+   "measured": 548200456.0,
+   "ok": 1.0
+  },
+  {
+   "L": 4096,
+   "bits": 4,
+   "score_table_bytes": 469418040,
+   "kv_saved_bytes": 168820736.0,
+   "extra_peak_low": 300597304.0,
+   "extra_peak_high": 1239433384.0,
+   "measured": 585318428.0,
+   "ok": 1.0
+  },
+  {
+   "L": 8192,
+   "bits": 8,
+   "score_table_bytes": 938950712,
+   "kv_saved_bytes": 220200960.0,
+   "extra_peak_low": 718749752.0,
+   "extra_peak_high": 2596651176.0,
+   "measured": 1373192204.0,
+   "ok": 1.0
+  },
+  {
+   "L": 8192,
+   "bits": 4,
+   "score_table_bytes": 938950712,
+   "kv_saved_bytes": 337641472.0,
+   "extra_peak_low": 601309240.0,
+   "extra_peak_high": 2479210664.0,
+   "measured": 1251557388.0,
+   "ok": 1.0
+  },
+  {
+   "L": 16384,
+   "bits": 8,
+   "score_table_bytes": 1878016056,
+   "kv_saved_bytes": 440401920.0,
+   "extra_peak_low": 1437614136.0,
+   "extra_peak_high": 5193646248.0,
+   "measured": 3115507724.0,
+   "ok": 1.0
+  },
+  {
+   "L": 16384,
+   "bits": 4,
+   "score_table_bytes": 1878016056,
+   "kv_saved_bytes": 675282944.0,
+   "extra_peak_low": 1202733112.0,
+   "extra_peak_high": 4958765224.0,
+   "measured": 2872238092.0,
+   "ok": 1.0
+  }
+ ],
+ "kv_ratio": {
+  "8": {
+   "measured": 0.5415006228977629,
+   "predicted": 0.53125
+  },
+  "4": {
+   "measured": 0.2932568077891206,
+   "predicted": 0.28125
+  }
+ }
+}

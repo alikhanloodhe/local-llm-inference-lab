@@ -533,30 +533,73 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*, *"Why do sampling defaults always include a truncation?"*
 
 ### E5: Context length, prefill vs decode, prompt caching
-- **IV:** input length L ∈ {128, 512, 1k, 2k, 4k, 8k, 16k} tokens.
-- **Models:** 7B and 14B (4-bit). They have different KV-head counts (4 vs 8) and layer counts (28 vs 48), so their KV costs differ by a predicted factor.
-- **Outputs:** TTFT, prefill tok/s, decode tok/s *at that context*, peak memory.
-- **H5.1** TTFT ≈ a + L / prefill_rate. It becomes mildly superlinear at large L, because attention FLOPs grow with L. Predicted attention share at 8k for 7B is ~10–20% of prefill FLOPs.
-- **H5.3** Decode tok/s falls with L, because each new token also reads the KV cache. Predicted slowdown at 8k:
-  - 7B ≈ +448 MiB per token on top of ~4 GB of weights, about 10%;
-  - 14B ≈ +1.5 GiB on top of ~7.9 GB, about 16%.
-- **H5.4** Memory grows linearly with L, with slope = KV bytes per token (§4.2). 14B's slope is ~3.4× that of 7B.
-- **Prompt caching:** one long document with 5 different questions, run with and without a reused prompt cache. **H5.6** Follow-up TTFT drops to ≈ the prefill time of the question alone, so speedup ≈ (L + q)/q.
+- **Question:** what does context cost? Where does prefill time go as the prompt grows, how much does a long cache slow every later token, and how much does reusing a cache save?
+- **IV:** input length L ∈ {128, 512, 1k, 2k, 4k, 8k, 16k} tokens. **Models:** 7B and 14B (4-bit): 4 vs 8 KV heads, 28 vs 48 layers.
+- **Prompts (M5 Task 1, built 2026-12-05):** `context_v1` (`lab data build --name context_v1`, `src/lab/evaluation/context.py`).
+  - Filler is WikiText-2 raw test (the pinned E2 file), cut at token boundaries from seeded offsets.
+  - Every chat-rendered prompt has **exactly** L tokens, checked with the 7B and 14B tokenizers.
+  - context: 2 prompts per L ("Summarize the text above in detail."). cache: one 8,192-token document + 5 questions; the prompts share their first 8,172 tokens.
+- **Runs:** greedy, EOS masked, 128 output tokens; 1 warm-up, 3 repetitions, randomized blocks. Cache test: the 5 questions, max 64 tokens, with and without `prompt_cache`. The runtime keeps the longest shared token prefix, trims the rest and prefills only the new tokens. The first question of each repetition is cold.
+- **Predictions:** `lab e5-predict configs/experiments/e5_predict.yaml`, run `20261205-182333-e5_predict`, computed before any E5 run from config.json, tensor sizes, E0 constants and mlx-lm 0.32.2's prefill schedule (chunks of 2,048 tokens).
+- **H5.1 Attention makes prefill superlinear, as its FLOPs predict.** Prefill FLOPs = 2 · non-embedding params · L + 4 · layers · q_dim · L(L−1)/2. With constant efficiency, TTFT(L) / TTFT(2k) = FLOPs(L) / FLOPs(2k).
+  - Predicted 7B: 4.37 at 8k, 9.71 at 16k. 14B: 4.44, 10.05. Purely linear growth: 4 and 8. Attention share of prefill FLOPs at 16k: 20% (7B), 23% (14B).
+  - Rule: measured ratio within ±10% of predicted at 8k and 16k, both models (4 comparisons). Supported 4/4, partly 2–3, not ≤ 1.
+  - It fails if attention runs less efficiently than the matmuls, or if fixed costs dominate.
+- **H5.3 A long cache slows every decode step by its bytes.** t = overhead + (weights + KV(L)) / bandwidth.
+  - Predicted tok/s(L) ÷ tok/s(128): 7B 0.902 at 8k, 0.820 at 16k; 14B 0.838, 0.719.
+  - Rule: within ±0.05 of predicted at 8k and 16k, both models. Supported 4/4, partly 2–3, not ≤ 1.
+- **Check C5.1 (was H5.4, reclassified 2026-12-05: arithmetic, true by construction).** Resident memory at the last token grows by the KV bytes per token (57,344 for 7B, 196,608 for 14B, ratio 3.429), allocated in steps of 256 tokens. Pass: fitted slope over L ≥ 1k within ±5% for both models.
+- **H5.6 A reused cache costs only the new tokens.** Predicted follow-up TTFT = (q · 2 · non-embedding params + q · 4 · layers · q_dim · L) / R + t₀.
+  - q = the uncached tokens. R = the effective prefill FLOP rate measured at 2k in the E5 length run. t₀ = TTFT(128) − 128 · FLOPs per token / R from the same run.
+  - Rule: the median follow-up TTFT (questions 2–5, all repetitions) is within a factor of 2 of predicted, for both models. Speedup vs no cache is reported.
+  - **Check C5.2:** with and without the cache, greedy outputs are identical (reported as the share identical; the chunk boundaries differ, so a near-tie may flip).
 - **Removed (2026-12-05):**
   - H5.2 (prefill ≫ decode): E1 already showed it, with a computed ratio (H1.2b).
   - The 3B model: 7B and 14B are enough to test the KV formula.
-  - H5.5 (needle-in-a-haystack grid, "lost in the middle"): it tests the model's retrieval quality, not an inference mechanism. Qwen2.5 is trained for 32k contexts, so retrieval of a random code at ≤ 16k is expected near the ceiling. A needle probe is kept only as E6's quality measure.
+  - H5.5 (needle-in-a-haystack grid, "lost in the middle"): it tests the model's retrieval quality, not an inference mechanism. A needle probe is kept only as E6's quality measure.
+  - H5.4 as a hypothesis (now check C5.1).
+- **Results (M5 Task 2, 2026-12-06):** runs `20261205-231357-e5_context` (length sweep), `20261205-234301-e5_cache` (prompt cache). Report: `lab analyze configs/analysis/e5.yaml` → `results/analysis/e5_context/` (`src/lab/analysis/context_cost.py`).
+  - **H5.1 supported (4/4):** TTFT ÷ TTFT(2k) at 8k/16k: 7B 4.35/9.63 vs 4.37/9.71; 14B 4.42/10.04 vs 4.44/10.05 (all within 1%). Prefill is superlinear exactly as its attention FLOPs predict; the effective rate is 6.9 TFLOP/s (7B) and 6.7 (14B), and prefill tok/s falls from ~500 to 419 (7B) at 16k.
+  - **H5.3 supported (4/4):** decode ratio at 8k/16k: 7B 0.875/0.798 vs 0.902/0.820; 14B 0.826/0.718 vs 0.838/0.719. 7B falls slightly faster than its bytes between 512 and 2k.
+  - **C5.1 passed:** memory slope 57,610 (+0.5%) and 196,782 (+0.1%) bytes per token. **C5.2 passed:** cached and uncached answers identical in 30/30 pairs.
+  - **H5.6 supported:** follow-up TTFT 122 ms (7B) and 259 ms (14B) vs 79 and 162 predicted (× 1.54, × 1.60); 145× faster than re-prefilling 8k tokens. The analysis uses the exact pair count q(L − q) + q(q − 1)/2 (DESIGN's q · L differs by < 0.2% for follow-ups); with it, R and t0 fitted at 128 and 2k predict the cold 8k question within 1%.
+  - **Exploratory (defined after the cache run):** probe run `20261206-000707-e5_small_batch` (`lab e5-predict configs/experiments/e5_small_batch.yaml`). A forward pass of M new tokens over an 8k cache costs the same for all M in 2–8, 9–16, 17–32, 33–64 (7B ~30/71/105/194 ms; 14B ≈ 2.07× in every band, the weight ratio). Follow-ups with 17–19 new tokens therefore cost a band more than those with 12–13, which explains the 1.5× miss. The band edges are inferred from timings (MLX's kernel selection is compiled code, not read).
 - **Answers:** *"What happens during prefill and decode?"*, *"Why does a longer prompt increase latency?"*, *"How does the KV cache grow?"*, *"Can prompt caching reduce repeated computation?"*
 
 ### E6: KV-cache precision
-- **IV:** KV precision ∈ {bf16, 8-bit, 4-bit} (`kv_bits`).
-- **Setup:** 7B 4-bit, at lengths chosen before the run to bracket H6.2's predicted crossover (for example 1k, 4k, 16k).
-- **Outputs:** peak memory, TTFT, decode tok/s, needle accuracy (code at 50% depth), task accuracy.
-- **H6.1** 8-bit KV is near-lossless on needle and task accuracy; 4-bit loses some needle accuracy. The memory saving (8-bit ≈ ½ and 4-bit ≈ ¼ of bf16, plus scale overhead) is checked as arithmetic, not tested as a hypothesis.
-- **H6.2** Quantized KV slightly slows decode at short L (dequantization cost) but speeds it up at long L, where KV reads dominate. There is a crossover length.
-  - It is predicted before the run, from KV bytes per token (§4.2), the measured bandwidth, and the dequantization cost measured at the shortest L.
-- **Removed (2026-12-05):** H6.3 (rotating window `max_kv_size`). It is true by construction (a fact outside the window cannot be retrieved), and E5's prompt-cache result (H5.6) already shows what the cache holds.
-- **Answers:** *"What's the trade-off between KV memory and quantization?"*, *"Why might 4-bit not be faster in every case?"*
+- **Question:** what does compressing the model's working memory cost? Does it change what the model recalls and how it reasons, and is it actually faster or smaller?
+- **IV:** KV precision ∈ {bf16, 8-bit, 4-bit} (`kv_bits`, group 64). **Model:** 7B 4-bit.
+- **Implementation facts (mlx-lm 0.32.2, read 2026-12-05):**
+  - The default `quantized_kv_start` is 5,000: below that length, "quantized" runs would really be bf16. We set it to 0.
+  - The first 2,048-token prefill chunk still runs on a bf16 cache, which is quantized after it.
+  - Attention over a quantized cache is two `quantized_matmul` calls that write the full score table. The bf16 cache uses the fused `mx.fast.scaled_dot_product_attention`.
+- **Runs:**
+  - speed and memory: `context_v1` context prompts at all 7 lengths, greedy, 128 tokens, EOS masked, 3 repetitions;
+  - needle: 30 codes at each of 1k, 4k and 16k tokens (7 characters, inserted at a sentence end at 0.42–0.56 depth), greedy, max 16 tokens; correct if the code appears in the answer;
+  - math: the 120 `e10_math_v1` items with E1's prompt, greedy, max 1,024, at 8-bit and 4-bit. The bf16 answers are E10's 7B text-reasoning answers (user's choice a), after checking that 10 of them reproduce byte for byte.
+- **Mechanism measurement (descriptive, run `20261205-182333-e5_predict`):** relative error of real keys and values (needle-4096-00) after quantization. Keys: 0.8% at 8-bit, 12.7% at 4-bit. Values: 0.6% and 10.2%. Key channels have outliers (largest ÷ median channel 7.9 on average, 77 in the last layer); values don't (2.0).
+- **H6.1 8-bit KV is lossless; 4-bit KV forgets, more so at long context.** A 4-bit cache perturbs every key by ~13%, and retrieving one code among L tokens needs its attention score to stay above all the others. The more competitors, the more often noise wins.
+  - Rule: (a) 8-bit equals bf16: needle accuracy within ±0.10 at all 3 lengths, and math accuracy within ±0.05 with CI inside ±0.10. (b) 4-bit: the CI of needle accuracy (4-bit − bf16) at 16k is below 0, and the drop at 16k is larger than at 1k.
+  - Supported if (a) and (b); partly if one; not if neither. Reported: math accuracy at 4-bit, and agreement with bf16 (the token at which the answer first differs).
+  - **Needle outcomes (added 2026-12-06 before the E6 results, user's choice; reported, no rule changes):** correct = the gold code appears in the answer (exact, case-sensitive); **forgot** = no gold code, but the answer contains a code-shaped string (a standalone run of 5–9 characters, all uppercase letters or digits); **broke** = empty after stripping, or not readable (fewer than half of its characters are ASCII letters, digits, spaces or punctuation); **no code** = readable text without a code-shaped string (e.g. "the text does not mention a code"). Math answers are also counted as broke when empty or unreadable by the same test.
+  - **Reproduction check (2026-12-06, run `20261206-001459-e6_repro`, `configs/experiments/e6_repro.yaml`):** 10 E10 7B text-reasoning items (seed-0 sample), bf16 cache: 10/10 identical byte for byte (text and token ids), so E10's answers are the bf16 math baseline.
+- **H6.2 A quantized cache is slower at short context and faster past a crossover length.**
+  - Prediction: crossover L* = (fixed extra ms per step, measured at 128 and 512 tokens) ÷ (bytes saved per cached token / bandwidth). Calibration run `20261205-182045-e6_kv_calibration` gives a fixed extra cost of +0.35 ms (8-bit) and +0.31 ms (4-bit). Predicted **L* = 3,059 (8-bit), 1,757 (4-bit)**.
+  - Rule: the measured crossover (the first L ≥ 1k at which the median b-bit step time ≤ bf16, interpolated between grid points) lies within a factor of 2 of L*. Supported for both widths; partly for one; not supported if neither (including no crossover by 16k). The calibration lengths are never test points.
+  - **Pre-run note:** between 128 and 512 tokens, the 4-bit step time grew by 0.17 ms and the 8-bit one by 0.18 ms, vs 0.05 ms for bf16. If quantized attention cost grows with L faster than the bytes it saves, there is no crossover at all. The prediction model assumes a fixed cost, as written above.
+- **H6.3 A quantized cache raises peak memory during long prefills.** After the first chunk, each chunk writes a score table of query heads × chunk tokens × cached tokens × 2 bytes (1.88 GB at 16k for 7B), which the fused bf16 kernel never writes.
+  - Predicted extra peak (quantized − bf16) = 1 to 3 tables minus the KV bytes saved: at 16k, +1.44 to +5.19 GB (8-bit) and +1.20 to +4.96 GB (4-bit). At 4k: +0.36 to +1.30 and +0.30 to +1.24 GB.
+  - Rule: at 4k, 8k and 16k × 8/4-bit (6 comparisons), the measured median extra peak lies within these bounds. Supported ≥ 5/6, partly 3–4, not ≤ 2.
+  - It fails if MLX fuses or frees the table, or if the bf16 path also materializes scores.
+- **Results (M5 Task 3, 2026-12-06):** runs `20261206-001620-e6_speed`, `20261206-004546-e6_needle`, `20261206-021027-e6_math` (bf16 math = E10 c1, reproduction 10/10). Report: `lab analyze configs/analysis/e6.yaml` → `results/analysis/e6_kv_precision/` (`src/lab/analysis/kv_precision.py`).
+  - **H6.1 partly.** (a) holds: 8-bit needle 90/90 like bf16; math 0.900 vs 0.892 (+0.008, CI 0.000 to +0.025). (b) fails as written: **4-bit breaks the model at every length**: 0/90 needles, 0/120 math, all degenerate text (hand count 90/90 broken; the classifier files 87 as "no code"), even on 100-token math prompts. The 16k drop cannot exceed a total 1k drop, and the hypothesized mechanism (more competitors at long L) is refuted.
+  - **H6.2 not supported:** no crossover by 16k. Quantized decode is slower at every length and the gap grows with L (16k: 8-bit +2.88 ms, 4-bit +1.42 ms per step), as flagged before the runs. Quantized prefill is also slower (16k TTFT 45.6 s vs 39.2 s).
+  - **H6.3 supported (6/6):** extra peak at 16k +3.12 GB (8-bit) and +2.87 GB (4-bit), inside the predicted 1–3 score-table ranges. At 16k, the "compressed" cache needs 9.0 GB peak vs 5.9 GB for bf16. Check: resident KV slope 0.542× and 0.293× bf16 (pass).
+  - **Exploratory (defined after the runs):** ablation run `20261206-114310-e6_kv_ablation` (`configs/experiments/e6_kv_ablation.yaml`). Rounding keys and/or values to b bits inside the bf16 cache (fused bf16 attention): 4-bit keys alone break every prompt (0/8 identical to bf16), 4-bit values alone do not (7/8 identical, the eighth coherent). So the failure is the rounding of keys, not MLX's kernel. Keys and values had similar relative error (12.7% vs 10.2%), so where the error enters matters: a key error shifts q·k inside the softmax exponent, a value error is averaged linearly. Key outlier channels are a likely contributor, not separately tested.
+  - **Lesson:** in mlx-lm 0.32.2 on Qwen2.5-7B, a quantized KV cache saves resident memory but costs speed and peak memory, and 4-bit keys destroy the model.
+- **Check:** resident KV memory at 8-bit ≈ 0.531× and 4-bit ≈ 0.281× bf16 (codes + bf16 scale and bias per 64 values). Arithmetic.
+- **Removed (2026-12-05):** H6.3 (rotating window `max_kv_size`). It is true by construction (a fact outside the window cannot be retrieved), and E5's prompt-cache result (H5.6) already shows what the cache holds. The ID H6.3 is reused above for the memory hypothesis.
+- **Answers:** *"What's the trade-off between KV memory and quantization?"*, *"Why might 4-bit not be faster in every case?"*, *"Can compressing the cache change what the model remembers?"*
 
 ### E7: Batching in serving
 - **IV:** simultaneous requests ∈ {1, 2, 4, 8}.

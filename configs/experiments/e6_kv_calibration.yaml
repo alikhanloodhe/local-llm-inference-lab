@@ -1,0 +1,21 @@
+# M5 Task 1: short calibration for the H6.2 prediction (DESIGN.md §8 E6). 7B decode at 128 and 512 tokens with a
+# bf16, 8-bit and 4-bit KV cache: the fixed extra cost per decode step of a quantized cache. These two lengths are
+# used for the prediction only, never as test points.
+experiment: e6_kv_calibration
+description: E6 calibration, decode cost of a quantized KV cache at short context (H6.2 prediction input).
+hypotheses: []
+runtime: mlx
+models: [qwen7b-q4]
+dataset: {manifest: datasets/manifests/context_v1.json, split: all, categories: [context], strata: ["128", "512"]}
+generation:
+  temperature: 0.0
+  max_tokens: 128
+  ignore_eos: true
+  seed: 1234
+  system_prompt: "You are a helpful assistant."
+generation_variants:
+  - {kv_bits: null}
+  - {kv_bits: 8}
+  - {kv_bits: 4}
+benchmark: {warmup_runs: 2, repetitions: 3, order: randomized_blocks, order_seed: 0, cooldown_s: 5}
+preflight: {require_ac_power: true, max_background_cpu: 20}

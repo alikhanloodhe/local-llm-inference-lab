@@ -1,0 +1,15 @@
+# M5 Task 3 / E6: reproduction check before reusing E10's 7B text-reasoning answers as the bf16 baseline (user's
+# choice a). 10 items (random.Random(0).sample of the sorted e10_math_v1 ids), bf16 KV cache, the same settings as
+# E10 c1. Pass: all 10 answers identical byte for byte to run 20261205-161129-e10_math.
+experiment: e6_repro
+description: E6 bf16 reproduction check of 10 E10 7B text-reasoning answers.
+runtime: mlx
+models: [qwen7b-q4]
+dataset:
+  manifest: datasets/manifests/e10_math_v1.json
+  split: all
+  categories: [math]
+  ids: [math-1011, math-191, math-432, math-441, math-448, math-501, math-533, math-759, math-856, math-913]
+generation: {temperature: 0.0, max_tokens: 1024, seed: 1234, system_prompt: "You are a helpful assistant."}
+benchmark: {warmup_runs: 1, repetitions: 1, order: sequential}
+preflight: {require_ac_power: true, max_background_cpu: 20}

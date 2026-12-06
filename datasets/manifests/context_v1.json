@@ -1,0 +1,704 @@
+{
+ "name": "context_v1",
+ "built": "2026-12-05",
+ "seed": 20261251,
+ "sources": {
+  "wikitext": {
+   "repo": "Salesforce/wikitext",
+   "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+   "file": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+   "sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91"
+  }
+ },
+ "tokenizer": {
+  "model": "qwen7b-q4",
+  "repo": "mlx-community/Qwen2.5-7B-Instruct-4bit",
+  "revision": "c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed"
+ },
+ "system_prompt": "You are a helpful assistant.",
+ "lengths": [
+  128,
+  512,
+  1024,
+  2048,
+  4096,
+  8192,
+  16384
+ ],
+ "needle_lengths": [
+  1024,
+  4096,
+  16384
+ ],
+ "depth": 0.5,
+ "counts": {
+  "context": {
+   "total": 14,
+   "dev": 0
+  },
+  "needle": {
+   "total": 90,
+   "dev": 0
+  },
+  "cache": {
+   "total": 5,
+   "dev": 0
+  }
+ },
+ "items": [
+  {
+   "id": "ctx-128-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "d5cbe937d775603fb337197e53a8a3109fa44e08930e25405c59babdd2efe7c8"
+  },
+  {
+   "id": "ctx-128-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "3db1cdd31ac753f35af687002004293937c5bcf3a83f66f5b12304e9bf34c6be"
+  },
+  {
+   "id": "ctx-512-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "d12a460985ba58aaf6cdf278b3ef4d67433f4b7e5d49afe188281cbed1c46fe0"
+  },
+  {
+   "id": "ctx-512-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "a32b318d7d1fcda1cd7f1704d9f9bbe5fc42f09525a9477ac4addcc76ccdd1ba"
+  },
+  {
+   "id": "ctx-1024-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "8e7c0bec111b6f0e18549bfe4bfb53b81953cf325ad5f2782020acb926ed2e56"
+  },
+  {
+   "id": "ctx-1024-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "ec64b232bfa0ee6ee1be586cd653d153f377930293493ef5375cbca845093ed6"
+  },
+  {
+   "id": "ctx-2048-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "50dff167eb377c38efe5960e1b0db3602464d7044fb14d7bf09ebf6cb872cb1e"
+  },
+  {
+   "id": "ctx-2048-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "d003b1626bb035416b20954084a713b0eb50ac727e6decaa837077e94c6b5562"
+  },
+  {
+   "id": "ctx-4096-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "cc8375945a0b54a89c57bf378e091f598f5a623afa2fc597d68d4d721835093c"
+  },
+  {
+   "id": "ctx-4096-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "920f654bfbd16d608cbcfa13b8db39ce23b4bea82b018aa691f93cc870463d79"
+  },
+  {
+   "id": "ctx-8192-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "42b7346144dc89c614d0fd5ad91d93b3bee9e197d5df02c4669088b9ed02862e"
+  },
+  {
+   "id": "ctx-8192-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "78807dbc23ecb21ac931f002138562185db932a8f2b31d49487917bb64dac080"
+  },
+  {
+   "id": "ctx-16384-0",
+   "category": "context",
+   "split": "test",
+   "sha256": "591cf0efd410f4384454fc52edcd47346596f6f23c5f8adf3a5a1dd95ce2e83a"
+  },
+  {
+   "id": "ctx-16384-1",
+   "category": "context",
+   "split": "test",
+   "sha256": "661d556a379492e9c48ff8e7422c82b72f3e11e6f1336e57980780547d828400"
+  },
+  {
+   "id": "needle-1024-00",
+   "category": "needle",
+   "split": "test",
+   "sha256": "0e404968fdc6942ae57ad5c8464dcb5a5b491fbd61f67931f2d4a97be1982491"
+  },
+  {
+   "id": "needle-1024-01",
+   "category": "needle",
+   "split": "test",
+   "sha256": "10bc3679753d8a7ba83f9b0db25fa9d9a04e0677f71578dcec00c094581e7c91"
+  },
+  {
+   "id": "needle-1024-02",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d60161b8745646505f2d5b2cb61ab87d6a0547668b56d527c86c6e7ed044211b"
+  },
+  {
+   "id": "needle-1024-03",
+   "category": "needle",
+   "split": "test",
+   "sha256": "1b59a7f3325366232a6082d99d51faecf3c3f367b2c8523f42f7969f47f0525c"
+  },
+  {
+   "id": "needle-1024-04",
+   "category": "needle",
+   "split": "test",
+   "sha256": "07353ed6af813b3840cbc92e43b2b204f8f116c79b2c8f8a4a140a92e85f3d2c"
+  },
+  {
+   "id": "needle-1024-05",
+   "category": "needle",
+   "split": "test",
+   "sha256": "b926dd35d0e869d8233e2c28bd42719397cade91145b8a9b0a1162c3aff1bcf7"
+  },
+  {
+   "id": "needle-1024-06",
+   "category": "needle",
+   "split": "test",
+   "sha256": "6a9e7ac0b3ed5c05781171bcde162764dcb12089b0642ecf4eeb9528dbfb27b8"
+  },
+  {
+   "id": "needle-1024-07",
+   "category": "needle",
+   "split": "test",
+   "sha256": "65046dfd7f9e1f3eca6b5cb94adcf23a6b2a6d59f9705b758b5665de3216089b"
+  },
+  {
+   "id": "needle-1024-08",
+   "category": "needle",
+   "split": "test",
+   "sha256": "b0580561d189b04c7dbb1cd701246956fc634a66db2a5fb22f48f8b1fb5abaf1"
+  },
+  {
+   "id": "needle-1024-09",
+   "category": "needle",
+   "split": "test",
+   "sha256": "2eae8e71d382eec8bdfea5227d711c392298400a910b2cfae418409465743bcd"
+  },
+  {
+   "id": "needle-1024-10",
+   "category": "needle",
+   "split": "test",
+   "sha256": "4e8e2d3fcf90c8dc8931204c5c120e7e3953155be8055e0a5216be8acd1ab2c2"
+  },
+  {
+   "id": "needle-1024-11",
+   "category": "needle",
+   "split": "test",
+   "sha256": "267fd89c590cabf1bfcbfbd6e6e5609c92ea3c4ac722e14ab13749bd6d09e834"
+  },
+  {
+   "id": "needle-1024-12",
+   "category": "needle",
+   "split": "test",
+   "sha256": "1da9a58bac1367f62a216a6f96f2f6b0165a2afcdcad0b7fc7bb159196a1ce97"
+  },
+  {
+   "id": "needle-1024-13",
+   "category": "needle",
+   "split": "test",
+   "sha256": "a2accd8aa1a9f70b93d5934a3f134a5558626d9090fe77ae5ad9160cbc1d1842"
+  },
+  {
+   "id": "needle-1024-14",
+   "category": "needle",
+   "split": "test",
+   "sha256": "5dcc5df5d34fe27b7b4f0f1b25116891dc26a242177bbc337eaea398f9620d77"
+  },
+  {
+   "id": "needle-1024-15",
+   "category": "needle",
+   "split": "test",
+   "sha256": "8c3a4fff27192ba430e5a9246f8b3f4dffadffbe94a6a81996f433812e0025e4"
+  },
+  {
+   "id": "needle-1024-16",
+   "category": "needle",
+   "split": "test",
+   "sha256": "761775fe8c8630da1379ce085fecf9ab48a02035423afb39841e126feec7e7d3"
+  },
+  {
+   "id": "needle-1024-17",
+   "category": "needle",
+   "split": "test",
+   "sha256": "a062d5da5047f9a7dcc2170ac17f25e32f851f2631a08063dfd72974a0e4a0d8"
+  },
+  {
+   "id": "needle-1024-18",
+   "category": "needle",
+   "split": "test",
+   "sha256": "69037e0d19a8e405ec898081c020b0287454e8ada07cea97329ad7c0402541e7"
+  },
+  {
+   "id": "needle-1024-19",
+   "category": "needle",
+   "split": "test",
+   "sha256": "cde36f8e51f38771551241f4829d4a6270093333ea2b990d804e433216e4c9ac"
+  },
+  {
+   "id": "needle-1024-20",
+   "category": "needle",
+   "split": "test",
+   "sha256": "639bd865c1e878d7f7ca21f45da192731add9de93c2116b4f919b3a2a18eb6ec"
+  },
+  {
+   "id": "needle-1024-21",
+   "category": "needle",
+   "split": "test",
+   "sha256": "2bb2cfddd4b42f3a6e72291b6f67efdcfca49d39ab367d5b58509625c985fec7"
+  },
+  {
+   "id": "needle-1024-22",
+   "category": "needle",
+   "split": "test",
+   "sha256": "42730dc57ef444ff244f1d84f51aab2161faab24575d2c4074fdd92b2200295a"
+  },
+  {
+   "id": "needle-1024-23",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d7a840647820d592ac1b2a30b5f8f2ac25143419bf559a6105cf5e1e67140f34"
+  },
+  {
+   "id": "needle-1024-24",
+   "category": "needle",
+   "split": "test",
+   "sha256": "b0ff6faa619f36b7a47d1b921298a72812d167831a80d908b80f4c85144ac9c1"
+  },
+  {
+   "id": "needle-1024-25",
+   "category": "needle",
+   "split": "test",
+   "sha256": "70967bc88571c7d136f5adfca698fa98ee1620ae4723ebd717e21180487e6c6d"
+  },
+  {
+   "id": "needle-1024-26",
+   "category": "needle",
+   "split": "test",
+   "sha256": "dd1514b57e9106ae31feb9d26876cbdbb6f90642841acb88fac73587c2acd252"
+  },
+  {
+   "id": "needle-1024-27",
+   "category": "needle",
+   "split": "test",
+   "sha256": "0fec2c4b4b7c2e8c6c807ebcde5953509de21285cefde853340bdb959ca357be"
+  },
+  {
+   "id": "needle-1024-28",
+   "category": "needle",
+   "split": "test",
+   "sha256": "445e0685698df383a8c67afcf4ab7316dbea7cd0b4404250a419d40751f46dc0"
+  },
+  {
+   "id": "needle-1024-29",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d087df38db66a44828e46de8f4eec7760ca64ae7c0d249a2ed26c0ad5dc16a81"
+  },
+  {
+   "id": "needle-4096-00",
+   "category": "needle",
+   "split": "test",
+   "sha256": "29cef6988885d458a8592cc7a44316c4d431d55e623eb85e0c188ded01cf4170"
+  },
+  {
+   "id": "needle-4096-01",
+   "category": "needle",
+   "split": "test",
+   "sha256": "05ad4290a0a88981f8206bf65e9557f43cda79c7e4636dbdce7e781525bb455a"
+  },
+  {
+   "id": "needle-4096-02",
+   "category": "needle",
+   "split": "test",
+   "sha256": "468b0d337a59041fbbaeab74f4a0645a8adf42a1d7b4e8686e2cd69ffac51314"
+  },
+  {
+   "id": "needle-4096-03",
+   "category": "needle",
+   "split": "test",
+   "sha256": "abd926989d256363030233b18d8f10b9859fbc81a9a1df96d3c8e55a5a8d8a7e"
+  },
+  {
+   "id": "needle-4096-04",
+   "category": "needle",
+   "split": "test",
+   "sha256": "5e3b2521fb7edbb47c39d1223f4b68c7aa1ba5fb97509bf7c959b3678e5f3a1f"
+  },
+  {
+   "id": "needle-4096-05",
+   "category": "needle",
+   "split": "test",
+   "sha256": "8f3985df074b28a66ed478e287eb369570c464085d762987ead557a487097a92"
+  },
+  {
+   "id": "needle-4096-06",
+   "category": "needle",
+   "split": "test",
+   "sha256": "981d9857095d124834f8318bc8ea2a2db20282b2023030774de72dd4198fc0a1"
+  },
+  {
+   "id": "needle-4096-07",
+   "category": "needle",
+   "split": "test",
+   "sha256": "f29833fdb39c9efb11963d05b452eda842178d33e78fad6dab95b6cf05d718bd"
+  },
+  {
+   "id": "needle-4096-08",
+   "category": "needle",
+   "split": "test",
+   "sha256": "5ffaf92e99321abe81eebebb8c63208d2b254a91c2aa1fbe58125dbba313f515"
+  },
+  {
+   "id": "needle-4096-09",
+   "category": "needle",
+   "split": "test",
+   "sha256": "a674d00e2a2184cd7d63f6e144116bd917cec92b8d0085b1f51cf6102bf2598f"
+  },
+  {
+   "id": "needle-4096-10",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d1ebedf8dcc59c5535a1ef13c1fa9818d894189576a0ce02cf4933b31b4b9c78"
+  },
+  {
+   "id": "needle-4096-11",
+   "category": "needle",
+   "split": "test",
+   "sha256": "bbf0032a38f1031f508a74fa6f8b38472c42d68e8015e9f66ca2106fac49feb7"
+  },
+  {
+   "id": "needle-4096-12",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d973b55e1d9a2ef3ffe50a8daa5a2c64ce075492f5b5272eaf92c377d358f1f4"
+  },
+  {
+   "id": "needle-4096-13",
+   "category": "needle",
+   "split": "test",
+   "sha256": "04ae7dc7ccd5155d54850f175c5872b9577f451d6a0c39d4da3234bb780a6432"
+  },
+  {
+   "id": "needle-4096-14",
+   "category": "needle",
+   "split": "test",
+   "sha256": "353d049c4108c069d09f9e99d3b942cd2777a01b384cdb2fd275e02faf85cc56"
+  },
+  {
+   "id": "needle-4096-15",
+   "category": "needle",
+   "split": "test",
+   "sha256": "1c4ea802793490197d2839e7d3ba16f21037f39bb88491c3383faac936fb13d8"
+  },
+  {
+   "id": "needle-4096-16",
+   "category": "needle",
+   "split": "test",
+   "sha256": "4f9ee83a2ee4492b00b1d3930a82792a599059c0ac72f4ad12d5ae74304bdd64"
+  },
+  {
+   "id": "needle-4096-17",
+   "category": "needle",
+   "split": "test",
+   "sha256": "65b54bcbd9f54a76561c6281c8e4f3d8e83f44a3207b77deed102cd93e5c98f8"
+  },
+  {
+   "id": "needle-4096-18",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d57894b0e8773c0ca4a41c59ec51ec9b11570c3288c4b53946ca847ab8d32534"
+  },
+  {
+   "id": "needle-4096-19",
+   "category": "needle",
+   "split": "test",
+   "sha256": "a338f888f4dbdac1e8c992a9fa0b31d7ef3daed0aa86643bf4360aff665da79f"
+  },
+  {
+   "id": "needle-4096-20",
+   "category": "needle",
+   "split": "test",
+   "sha256": "5b4523e48890dfba3cd4410947116a60710a45f80c226fb0c4f3e923ca9fbde8"
+  },
+  {
+   "id": "needle-4096-21",
+   "category": "needle",
+   "split": "test",
+   "sha256": "9a0b7a36561f2831091b5ec2328ff70f4024dca1cb7ad8decb891e24dbd994d2"
+  },
+  {
+   "id": "needle-4096-22",
+   "category": "needle",
+   "split": "test",
+   "sha256": "cb1f5a30a68a76942bb91a02ac28c0e188ee33dedb6127bd27036c13c02a3c0c"
+  },
+  {
+   "id": "needle-4096-23",
+   "category": "needle",
+   "split": "test",
+   "sha256": "236980a583ea6cea326312d41d30b499df39b8077b25ce450e8708cf19215e4a"
+  },
+  {
+   "id": "needle-4096-24",
+   "category": "needle",
+   "split": "test",
+   "sha256": "03d989c9e92f64df4354ebd3e4af00ad3f3a9d98e291703f55586c04defae679"
+  },
+  {
+   "id": "needle-4096-25",
+   "category": "needle",
+   "split": "test",
+   "sha256": "cb73056acc1d5caa78ed205d79e75d00ef0ba60fe304924adc8eb3618f14f4d8"
+  },
+  {
+   "id": "needle-4096-26",
+   "category": "needle",
+   "split": "test",
+   "sha256": "3e1cf69abd1def8c9da212be5b1b25557f36102b07579f1ed95e5df36770f51f"
+  },
+  {
+   "id": "needle-4096-27",
+   "category": "needle",
+   "split": "test",
+   "sha256": "4b17d99905fe2e041d7012b8a419c6e9e4dc1a4d5e2cab5e19021d71550ee62e"
+  },
+  {
+   "id": "needle-4096-28",
+   "category": "needle",
+   "split": "test",
+   "sha256": "7634ffceccb636fe71979a5bba9b0d1a59c3b1ab189cf599d7866c8dc50e44af"
+  },
+  {
+   "id": "needle-4096-29",
+   "category": "needle",
+   "split": "test",
+   "sha256": "0c8d8531f6aa8f6eb341fea420f4fc5facd11449541320a5c2986267d789d5df"
+  },
+  {
+   "id": "needle-16384-00",
+   "category": "needle",
+   "split": "test",
+   "sha256": "1821f4e21e7b225023fdd370b15b54a8d0219f820bdf298d737f97cf67a4e514"
+  },
+  {
+   "id": "needle-16384-01",
+   "category": "needle",
+   "split": "test",
+   "sha256": "6630ba7bcbbbae62730d5738eb37e3445aa196299d3df496a0284267f58ad22e"
+  },
+  {
+   "id": "needle-16384-02",
+   "category": "needle",
+   "split": "test",
+   "sha256": "f6152e85822842a643b7e6c2476dc936062e0bb99b30e4cc2c906adbdbffc4b7"
+  },
+  {
+   "id": "needle-16384-03",
+   "category": "needle",
+   "split": "test",
+   "sha256": "5c2c4eb344660e3e4bfd995b6a30a127d227715023e1ac65adc1964d345ac719"
+  },
+  {
+   "id": "needle-16384-04",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d81231f7d90a504b302c249dc82ae2858bc7f8daa290cd6b6e2f6bcec0d3561d"
+  },
+  {
+   "id": "needle-16384-05",
+   "category": "needle",
+   "split": "test",
+   "sha256": "166519ecdcc04bf9dce1aa6fec100d2f5ed252bdff0859a0b954504edfca8aec"
+  },
+  {
+   "id": "needle-16384-06",
+   "category": "needle",
+   "split": "test",
+   "sha256": "96737fd9ede5681531e8f6334240e06a65e66c0b60981e066eadfe6d6989b57b"
+  },
+  {
+   "id": "needle-16384-07",
+   "category": "needle",
+   "split": "test",
+   "sha256": "ec5eb8de423832ea23a809ff14b89357588fd3be4bcd514916bab88ff6a105c1"
+  },
+  {
+   "id": "needle-16384-08",
+   "category": "needle",
+   "split": "test",
+   "sha256": "4ae71b7cb06bc55334a97f0d1d398f5ee99ed452b22604e507cd71a8c10e693c"
+  },
+  {
+   "id": "needle-16384-09",
+   "category": "needle",
+   "split": "test",
+   "sha256": "6631bb78782b3b20d344a2d7493ab9dd6f66dbeb4badc7a76f4818c5283bc281"
+  },
+  {
+   "id": "needle-16384-10",
+   "category": "needle",
+   "split": "test",
+   "sha256": "9cefef78215b58679ec887a1e8ea3354f94801a797110b5d9316be3cbc7cf023"
+  },
+  {
+   "id": "needle-16384-11",
+   "category": "needle",
+   "split": "test",
+   "sha256": "b18e594f44a8916e899b4e6cbdef595430d04465c7c8dd85ee71c9144eaef331"
+  },
+  {
+   "id": "needle-16384-12",
+   "category": "needle",
+   "split": "test",
+   "sha256": "30b9b1707b414cfd61317a8923ebbbe0d07db2a2b3e0b66e5d4acd30f7e14d55"
+  },
+  {
+   "id": "needle-16384-13",
+   "category": "needle",
+   "split": "test",
+   "sha256": "918e76b5ba675c16f37986e75f090bfe1acc03ddb255792ba1e81a6a7b740f9a"
+  },
+  {
+   "id": "needle-16384-14",
+   "category": "needle",
+   "split": "test",
+   "sha256": "335a45c4d7ac0069a7cb4ea0685ee959a7cfe07947e6a2d779fe96e80b90deb3"
+  },
+  {
+   "id": "needle-16384-15",
+   "category": "needle",
+   "split": "test",
+   "sha256": "727f2062f60f15b184f58cc1baa8d5ea3e0bcc755e9f0f0a2b948117fbd678ec"
+  },
+  {
+   "id": "needle-16384-16",
+   "category": "needle",
+   "split": "test",
+   "sha256": "92a0fc52105972d9614fe20c8548956b1b4b621886ba4beb6c8ee2556628c2c3"
+  },
+  {
+   "id": "needle-16384-17",
+   "category": "needle",
+   "split": "test",
+   "sha256": "42c6d2a8d035d76b2475cf1dbc5899935886965925ba33093f78a39db5aa2ef0"
+  },
+  {
+   "id": "needle-16384-18",
+   "category": "needle",
+   "split": "test",
+   "sha256": "3c039a752123559fe99b8811b0723ce49899abc68ceccbf9b46ac98bacb89f1a"
+  },
+  {
+   "id": "needle-16384-19",
+   "category": "needle",
+   "split": "test",
+   "sha256": "2d229f32e247601605e2251071a223736cbe788b6b4ab1bfd3a1f9c1c56165d4"
+  },
+  {
+   "id": "needle-16384-20",
+   "category": "needle",
+   "split": "test",
+   "sha256": "c27a8379535ccdf88c20725a6e198e3a922428c835e65ef8a3d5c9b59e8e8cde"
+  },
+  {
+   "id": "needle-16384-21",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d5e23f691a5009b77eec6379af1c1b9cb410a773f7c0a41fa6b30e08c6748d5f"
+  },
+  {
+   "id": "needle-16384-22",
+   "category": "needle",
+   "split": "test",
+   "sha256": "34d83ea02c3ea0f6ca2709ad09636d89f2f40685547fff6d8e6ea0976ec4f7b6"
+  },
+  {
+   "id": "needle-16384-23",
+   "category": "needle",
+   "split": "test",
+   "sha256": "1bfc574fdbb28fe8926b84b0b0ffd6153a2ee7ef7402b64387c06c634ca65bd3"
+  },
+  {
+   "id": "needle-16384-24",
+   "category": "needle",
+   "split": "test",
+   "sha256": "cfb9f03545362d2818770abeeb5c8e1438dac67ecf05c89aaa0dc2afaa793d8b"
+  },
+  {
+   "id": "needle-16384-25",
+   "category": "needle",
+   "split": "test",
+   "sha256": "bf68e8d46c08f114a831b6ddbd4c294b3d618bc57e13d7f636d4580ae6e91038"
+  },
+  {
+   "id": "needle-16384-26",
+   "category": "needle",
+   "split": "test",
+   "sha256": "33c59f78820b35995dad94b4f60fb831a8eeac8fabfa52486ee7e2f26fcf3315"
+  },
+  {
+   "id": "needle-16384-27",
+   "category": "needle",
+   "split": "test",
+   "sha256": "beff46c63bce0adb29578da38849cd398927f3f14d9133ed000580a34678ce76"
+  },
+  {
+   "id": "needle-16384-28",
+   "category": "needle",
+   "split": "test",
+   "sha256": "d4c8a41a73fb6c167dda12d766c0d4e4546f51dbf6ae2faf0295d341e7831f77"
+  },
+  {
+   "id": "needle-16384-29",
+   "category": "needle",
+   "split": "test",
+   "sha256": "b9c5ec22291d443a15e70cf255773ac32732bbf3eb568092bce09e90972323d0"
+  },
+  {
+   "id": "cache-q0",
+   "category": "cache",
+   "split": "test",
+   "sha256": "2e30930431337fa3c174e356919dd7423665564345a4c2eb4e715bd36c3aa397"
+  },
+  {
+   "id": "cache-q1",
+   "category": "cache",
+   "split": "test",
+   "sha256": "0d3cf039737f1d2f67f6a647b6228830d0c9a424cdd55ba3c827b6df36b3d95a"
+  },
+  {
+   "id": "cache-q2",
+   "category": "cache",
+   "split": "test",
+   "sha256": "e267171a7a136805e8a1a0158cbc73836bdf998de32e3503765e0e1c68e1956f"
+  },
+  {
+   "id": "cache-q3",
+   "category": "cache",
+   "split": "test",
+   "sha256": "3d7004cf3e36beabf926474c8bd63022aff7a32f8517bbb7e4743af6d22f158c"
+  },
+  {
+   "id": "cache-q4",
+   "category": "cache",
+   "split": "test",
+   "sha256": "466d884b2a3f48b1051fe5c5c2a9bfe731584c988f6e57130047555b0101c5d8"
+  }
+ ]
+}

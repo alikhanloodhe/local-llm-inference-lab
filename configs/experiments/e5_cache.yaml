@@ -1,0 +1,14 @@
+# M5 Task 2 / E5: prompt caching (H5.6, check C5.2). One 8,192-token document, 5 questions, with and without reusing
+# the KV cache of the previous question. The first question of each repetition is cold (cache reset per group).
+experiment: e5_cache
+description: E5 prompt cache, follow-up TTFT with and without cache reuse, 7B and 14B 4-bit.
+hypotheses: [H5.6, C5.2]
+runtime: mlx
+models: [qwen7b-q4, qwen14b-q4]
+dataset: {manifest: datasets/manifests/context_v1.json, split: all, categories: [cache]}
+generation: {temperature: 0.0, max_tokens: 64, seed: 1234, system_prompt: "You are a helpful assistant."}
+generation_variants:
+  - {prompt_cache: false}
+  - {prompt_cache: true}
+benchmark: {warmup_runs: 1, repetitions: 3, order: randomized_blocks, order_seed: 0, cooldown_s: 5}
+preflight: {require_ac_power: true, max_background_cpu: 20}

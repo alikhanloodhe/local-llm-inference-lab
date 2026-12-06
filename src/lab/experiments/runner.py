@@ -116,6 +116,8 @@ def run_experiment(resolved: ResolvedExperiment, *, runtime: Runtime | None = No
                    text=text, schema=schema)
         for gi, g in enumerate(gens):
             for rep in block.repetitions:
+                if hasattr(runtime, "reset_prompt_cache"):
+                    runtime.reset_prompt_cache()           # E5: the first prompt of every (variant, rep) group is cold
                 for prompt in prompts:
                     # Distinct streams per repetition (and, with per_prompt, per prompt); greedy ignores the seed.
                     # Every generation variant reuses the same seeds, so temperatures are compared on the same draws.

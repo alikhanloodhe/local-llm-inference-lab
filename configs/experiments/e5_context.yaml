@@ -1,0 +1,10 @@
+# M5 Task 2 / E5: TTFT, decode speed and memory vs context length (H5.1, H5.3, check C5.1; DESIGN.md §8 E5).
+experiment: e5_context
+description: E5 context length sweep, 7B and 14B 4-bit, exact-length prompts 128-16k tokens.
+hypotheses: [H5.1, H5.3, C5.1]
+runtime: mlx
+models: [qwen7b-q4, qwen14b-q4]
+dataset: {manifest: datasets/manifests/context_v1.json, split: all, categories: [context]}
+generation: {temperature: 0.0, max_tokens: 128, ignore_eos: true, seed: 1234, system_prompt: "You are a helpful assistant."}
+benchmark: {warmup_runs: 1, repetitions: 3, order: randomized_blocks, order_seed: 0, cooldown_s: 5}
+preflight: {require_ac_power: true, max_background_cpu: 20}

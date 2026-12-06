@@ -59,6 +59,8 @@ class GenerationResult:
     # Generated token ids, including a final EOS (M4): needed to recompute the model's probabilities
     # for exactly these tokens. Re-tokenizing `text` does not always give the same ids.
     output_token_ids: list[int] | None = None
+    # M5 (E5, H5.6): prompt tokens taken from a reused KV cache (not prefilled again); 0 without a prompt cache.
+    cached_prompt_tokens: int = 0
 
     @property
     def ttft_s(self) -> float:

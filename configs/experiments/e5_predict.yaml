@@ -1,0 +1,11 @@
+# M5 Task 1: predictions for E5 and E6 (DESIGN.md §8), computed before the runs. `lab e5-predict configs/experiments/e5_predict.yaml`
+name: e5_predict
+e5_models: [qwen7b-q4, qwen14b-q4]
+e6_model: qwen7b-q4
+lengths: [128, 512, 1024, 2048, 4096, 8192, 16384]   # context_v1 lengths (exact rendered prompt tokens)
+e5_output_tokens: 128                                # decode tokens per timed request (ignore_eos)
+e6_memory_lengths: [4096, 8192, 16384]
+kv_calibration_run: 20261205-182045-e6_kv_calibration                             # e6_kv_calibration run id
+manifest: datasets/manifests/context_v1.json
+kv_error_item: needle-4096-00                        # one real prompt for the K/V quantization-error measurement
+system_prompt: "You are a helpful assistant."

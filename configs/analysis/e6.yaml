@@ -1,0 +1,20 @@
+# M5 Task 3: E6 report (H6.1-H6.3 + KV memory check; rules in DESIGN.md §8 E6, written before the runs).
+# `lab analyze configs/analysis/e6.yaml` regenerates results/analysis/e6_kv_precision/ from the stored runs only.
+analysis: e6_kv_precision
+speed_run: 20261206-001620-e6_speed
+needle_run: 20261206-004546-e6_needle
+math_run: 20261206-021027-e6_math
+math_bf16_run: 20261205-161129-e10_math          # E10 7B c1 answers (user's choice a)
+repro_run: 20261206-001459-e6_repro
+predict_run: 20261205-182333-e5_predict
+bootstrap: {n: 10000, seed: 0}
+audit_n: 8
+ablation_run: 20261206-114310-e6_kv_ablation    # exploratory, added after the E6 runs
+audit_notes:
+  - "All 90 4-bit needle answers read by hand (2026-12-06): every one is degenerate text ('two two two', ', , , ,', 'a a gu lim', empty, or a single letter). By hand all 90 are broken. The pre-registered classifier puts 87 of them under 'no code' and 2 under 'forgot', because its readability test only catches non-ASCII text; the 2 'forgot' strings ('DZFZFZF ZZF', 'A5MVv') are not codes from the prompt. The table is kept as defined; the hand count is 90/90 broke."
+  - "4-bit math answers are degenerate in the same way from the first tokens ('To Step Let Let Step', 'two two two', stray '<|im_start|>'), on prompts of only 94-118 tokens. So the 4-bit failure does not need a long context, which refutes H6.1's mechanism (more competitors at long L): the drop is total at 1k, 4k and 16k, and (b) fails because the 16k drop cannot be larger than a total 1k drop."
+  - "8-bit math answers that differ from bf16 (47%, first difference at a median of 77 tokens) are rewordings of the same solution; sampled ones reach the same number. 1 item gained, 0 lost."
+  - "Ablation: fake 4-bit keys alone break the model and fake 4-bit values alone leave the output intact (7/8 identical to bf16 in 60 tokens; the eighth, math-62, rewords one clause after 102 characters and stays coherent), with attention in the fused bf16 kernel. So the failure is the rounding of keys, not MLX's quantized kernel. Relative error was similar (keys 12.7%, values 10.2%; e5_predict run), so the size of the error does not explain it; where it enters does: a key error shifts the attention score q·k, which the softmax exponentiates, while a value error is averaged linearly. Qwen2.5 keys also have outlier channels (largest ÷ median channel 7.9 on average, 77 in the last layer) that stretch each group's scale and coarsen the other channels; this part is a likely contributor, not tested separately."
+  - "Speed run and needle run ran awake on AC power. The math run started 02:10 and the Mac idle-slept at 02:11:52 until 11:08 (pmset log), partly on battery; its answers are unaffected (greedy, and the 10-item reproduction shows run-to-run identity) and its timings are not used."
+  - "H6.2: no crossover. Quantized decode is slower at every length, and the gap grows with L (16k: 8-bit +2.88 ms, 4-bit +1.42 ms per step vs bf16), the opposite of the bytes model. This was flagged before the runs from the calibration slopes. Quantized prefill is also slower at long L (16k TTFT 45.6 / 45.3 s vs 39.2 s). In mlx-lm 0.32.2 a quantized cache buys memory, not speed."
+  - "Deviation from the method: the Mac was in use for other work during the E6 runs (not idle). Answers are unaffected (greedy decoding is deterministic; memory is MLX's own allocation). Timing: the median spread of 3 repetitions is 4.9% (TTFT) and 3.5% (step time), higher than E5's ~2%, with spikes up to 38%. H6.2 is robust: at 8k and 16k the quantized cache is slower than bf16 in every repetition (12/12 comparisons). Lengths ≤ 4k are noisier: one 4k repetition flips sign for 4-bit, and the 4-bit bump at 1k in the chart is the noisiest cell (30% spread), most likely interference. Step time at 128 tokens matches the idle calibration run within 1%."

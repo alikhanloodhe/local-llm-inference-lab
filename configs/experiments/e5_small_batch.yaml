@@ -1,0 +1,9 @@
+# M5 Task 2, exploratory (added after the E5 cache run, 2026-12-06): why follow-up TTFT with a reused cache depends on
+# the number of new tokens in steps. One forward pass of M new tokens over the 8,172-token cached document of cache-q0.
+# `lab e5-predict configs/experiments/e5_small_batch.yaml` (~3 min).
+name: e5_small_batch
+models: [qwen7b-q4, qwen14b-q4]
+manifest: datasets/manifests/context_v1.json
+item: cache-q0
+system_prompt: "You are a helpful assistant."
+probe: {base_tokens: 8172, sizes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 17, 18, 20, 24, 25, 28, 32, 33, 36, 40, 48, 64], reps: 5}

@@ -90,6 +90,21 @@ class GenerationConfig(_Strict):
     condition: str | None = None
     prompt_template: str | None = None
     json_schema: dict[str, Any] | Literal["item"] | None = None
+    # M5 (E5, E6). kv_bits: quantize the KV cache to 8 or 4 bits (None = the model's dtype, bf16). quantized_kv_start:
+    # cache length at which quantization begins. mlx-lm's default is 5,000, which would leave every prompt shorter
+    # than that unquantized, so we use 0. mlx-lm still runs the first prefill chunk (2,048 tokens) with a bf16 cache
+    # and quantizes after it. prompt_cache: reuse the KV cache of the previous request for the longest shared token
+    # prefix (E5, H5.6); the runtime trims the rest and prefills only the new tokens.
+    kv_bits: Literal[4, 8] | None = None
+    kv_group_size: int = 64
+    quantized_kv_start: int = Field(0, ge=0)
+    prompt_cache: bool = False
+
+    @model_validator(mode="after")
+    def _cache_options(self) -> "GenerationConfig":
+        if self.prompt_cache and self.kv_bits is not None:
+            raise ValueError("prompt_cache with kv_bits is not supported (the quantized cache is not reused)")
+        return self
 
 
 class BenchmarkConfig(_Strict):
@@ -155,6 +170,8 @@ class DatasetRef(_Strict):
     manifest: str                                   # path relative to the repo root
     split: Literal["dev", "test", "all"] = "dev"
     categories: list[str] | None = None
+    strata: list[str] | None = None                 # keep only items whose stratum is listed (M5: lengths)
+    ids: list[str] | None = None                    # keep only these item ids (M5: E6 reproduction check)
 
 
 class ExperimentConfig(_Strict):
@@ -204,12 +221,15 @@ class ExperimentConfig(_Strict):
             out += [Prompt(id=it["id"], text=it["prompt"],
                            question=e10_question(it) if it["category"] == "math" else None,
                            spec=it["gold"].get("spec") if it["category"] == "extraction" else None)
-                    for it in load_items(ROOT / self.dataset.manifest, self.dataset.split, self.dataset.categories)]
+                    for it in load_items(ROOT / self.dataset.manifest, self.dataset.split, self.dataset.categories)
+                    if (not self.dataset.strata or it["stratum"] in self.dataset.strata)
+                    and (not self.dataset.ids or it["id"] in self.dataset.ids)]
         return out
 
     @model_validator(mode="after")
     def _valid_variants(self) -> "ExperimentConfig":
-        allowed = {"temperature", "top_p", "top_k", "min_p", "condition", "prompt_template", "json_schema"}
+        allowed = {"temperature", "top_p", "top_k", "min_p", "condition", "prompt_template", "json_schema", "kv_bits",
+                   "prompt_cache"}
         for v in self.generation_variants:
             if not v or set(v) - allowed:
                 raise ValueError(f"generation_variants entries may only set {sorted(allowed)}: got {v}")

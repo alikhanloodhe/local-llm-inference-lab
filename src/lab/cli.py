@@ -98,8 +98,14 @@ def _data(args: argparse.Namespace) -> int:
         datasets.download_sources()
         print("downloaded pinned sources to datasets/raw/")
     elif args.action == "build":
-        m = (datasets.build_e10_math(args.name) if args.name.startswith("e10_math")
-             else datasets.build_core_v1(args.name))
+        if args.name.startswith("context"):
+            from lab.evaluation.context import build_context
+
+            m = build_context(args.name)
+        elif args.name.startswith("e10_math"):
+            m = datasets.build_e10_math(args.name)
+        else:
+            m = datasets.build_core_v1(args.name)
         print(f"built {len(m['items'])} items -> datasets/processed/{args.name}.jsonl + {manifest.relative_to(datasets.ROOT)}")
     elif args.action == "verify":
         print(f"{datasets.verify(manifest)} items match their manifest hashes")
@@ -138,7 +144,11 @@ def _analyze(args: argparse.Namespace) -> int:
     import yaml
 
     kind = yaml.safe_load(Path(args.config).read_text())["analysis"]
-    if kind.startswith("e10"):
+    if kind.startswith("e6"):
+        from lab.analysis.kv_precision import run_kv as run_analysis
+    elif kind.startswith("e5"):
+        from lab.analysis.context_cost import run_context as run_analysis
+    elif kind.startswith("e10"):
         from lab.analysis.structured import run_structured as run_analysis
     elif kind.startswith("e4"):
         from lab.analysis.truncation import run_truncation as run_analysis
@@ -197,6 +207,20 @@ def _e4_predict(args: argparse.Namespace) -> int:
         raise SystemExit("give a config, or --report RUN_ID")
     run_dir = e4_predict.run_e4_predict(Path(args.config), allow_battery=args.allow_battery)
     print((run_dir / "report.md").read_text())
+    return 0
+
+
+def _e5_predict(args: argparse.Namespace) -> int:
+    from lab.experiments import e5_predict
+
+    if args.report:
+        print(e5_predict.render(e5_predict.resolve_run(args.report)).read_text())
+        return 0
+    if not args.config:
+        raise SystemExit("give a config, or --report RUN_ID")
+    run_dir = e5_predict.run_e5_predict(Path(args.config), allow_battery=args.allow_battery)
+    rep = run_dir / "report.md"
+    print(rep.read_text() if rep.exists() else f"wrote {run_dir}")
     return 0
 
 
@@ -358,6 +382,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--report", metavar="RUN_ID", help="re-render a stored e4-predict run's report")
     p.add_argument("--allow-battery", action="store_true")
     p.set_defaults(func=_e4_predict)
+    p = sub.add_parser("e5-predict", help="M5: E5/E6 predictions from config.json, E0 constants and a KV calibration run")
+    p.add_argument("config", nargs="?", help="e.g. configs/experiments/e5_predict.yaml")
+    p.add_argument("--report", metavar="RUN_ID", help="re-render a stored e5-predict run's report")
+    p.add_argument("--allow-battery", action="store_true")
+    p.set_defaults(func=_e5_predict)
 
     p = sub.add_parser("convert", help="M3/E2: quantize bf16 checkpoints locally (mlx_lm.convert) and check them")
     p.add_argument("ids", nargs="*", help="derived model ids (default: all derived models)")

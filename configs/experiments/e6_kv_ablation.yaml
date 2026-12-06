@@ -1,0 +1,19 @@
+# M5 Task 3, exploratory (added after the E6 runs, 2026-12-06): 4-bit KV broke every 7B answer. Is it the rounding
+# itself or MLX's quantized-attention kernel, and is it the keys or the values? Fake quantization rounds K and/or V to
+# b bits and back inside the normal bf16 cache (fused bf16 attention). `lab e5-predict configs/experiments/e6_kv_ablation.yaml`
+name: e6_kv_ablation
+model: qwen7b-q4
+manifests: [datasets/manifests/e10_math_v1.json, datasets/manifests/context_v1.json]
+items: [math-10, math-16, math-62, math-70, needle-1024-00, needle-1024-01, needle-4096-00, needle-4096-01]
+system_prompt: "You are a helpful assistant."
+ablation:
+  max_tokens: 60
+  variants:
+    - {name: "bf16"}
+    - {name: "real 4-bit (mlx-lm QuantizedKVCache)", real: 4}
+    - {name: "real 8-bit (mlx-lm QuantizedKVCache)", real: 8}
+    - {name: "fake 4-bit K and V", keys: 4, values: 4}
+    - {name: "fake 4-bit K only", keys: 4}
+    - {name: "fake 4-bit V only", values: 4}
+    - {name: "fake 8-bit K and V", keys: 8, values: 8}
+    - {name: "fake 6-bit K, 4-bit V", keys: 6, values: 4}

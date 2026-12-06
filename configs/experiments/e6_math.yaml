@@ -1,0 +1,14 @@
+# M5 Task 3 / E6: math reasoning with an 8-bit / 4-bit KV cache (H6.1 math part). bf16 answers come from E10's 7B
+# text-reasoning condition (run 20261205-161129-e10_math, user's choice a), after a 10-item byte-for-byte reproduction check.
+experiment: e6_math
+description: E6 KV precision math accuracy and agreement with bf16, 7B 4-bit, e10_math_v1, E1 prompt.
+hypotheses: [H6.1]
+runtime: mlx
+models: [qwen7b-q4]
+dataset: {manifest: datasets/manifests/e10_math_v1.json, split: test}
+generation: {temperature: 0.0, max_tokens: 1024, seed: 1234, system_prompt: "You are a helpful assistant."}
+generation_variants:
+  - {kv_bits: 8}
+  - {kv_bits: 4}
+benchmark: {warmup_runs: 1, repetitions: 1, order: sequential}
+preflight: {require_ac_power: true, max_background_cpu: 20}
