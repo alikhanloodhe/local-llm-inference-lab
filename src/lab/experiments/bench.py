@@ -1,4 +1,4 @@
-"""`lab bench`: predictions first, then the timed run, then the report (docs/DESIGN.md §11.1)."""
+"""`lab bench`: predictions first, then the timed run, then the report (docs/DESIGN.md §11)."""
 
 from __future__ import annotations
 

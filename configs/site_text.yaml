@@ -1,0 +1,402 @@
+# Hand-written text of the results site (DESIGN.md §14). Interpretation, not measurement.
+# `lab publish --check` requires every number here to appear in the reports of the question's experiments (or the E0
+# constants). Rule, verdict and evidence are not written here: they are parsed from the generated reports.
+kicker: A prediction-first study of LLM inference on a laptop
+description: >-
+  An analysis of how open-weight LLMs behave when they run locally on a laptop: how fast they answer, how much memory
+  they need and how good their answers are, as the model, its settings and the workload change. Every result was
+  predicted before it was measured.
+setup:
+  - label: Models
+    value: ["Qwen2.5-Instruct", "Five sizes: 0.5B, 1.5B, 3B, 7B, 14B", "All sizes at 4-bit", "3B and 7B also at 3-, 6-, 8-bit and bf16"]
+  - label: Hardware
+    value: ["MacBook Pro, Apple M4 Pro chip", "20-core GPU", "24 GB unified memory, shared by CPU and GPU"]
+  - label: Software
+    value: ["MLX-LM 0.32.2, on Apple's MLX framework", "Its bundled HTTP server, for multi-user serving"]
+  - label: Data
+    value: ["150 held-out test items, six task categories", "GSM8K math problems", "WikiText-2 text", "Long-context prompts up to 16k tokens"]
+central_question: >-
+  How do model size, weight precision, decoding, context length and batching change the quality, speed and memory of
+  an LLM running on a laptop, and can first-principles models of inference predict those changes?
+central_answer: >-
+  Mostly yes for speed and memory: they follow from three measured hardware constants. Quality is less tidy: it has
+  sharp cliffs that first principles did not predict, such as a 4-bit KV cache that breaks the model.
+key_findings:
+  - title: What first principles predict
+    items:
+      - link: H1.1-overhead
+        claim: Decode speed follows from three measured constants.
+        why: Each token reads every weight once and pays a fixed 1.14 ms software cost. That sum predicted decode within 3% at every size from 0.5B to 14B.
+      - link: H5.1
+        claim: Prefill time follows its arithmetic, attention included.
+        why: From 2k to 16k tokens, 7B prefill took 9.63× longer against 9.71× predicted. Purely linear growth would give 8×; attention, which grows with the square of the prompt, adds the rest.
+      - link: H1.2b
+        claim: The prefill-to-decode speed ratio does not depend on model size.
+        why: Prefill is limited by arithmetic and decode by memory reads. Both grow with the parameter count, so it cancels. Predicted 9.6× for 7B, measured 8.6×.
+      - link: H2.6b
+        claim: Rounding noise predicts how much 3-bit weights hurt.
+        why: The weight error, measured before the run, predicted that 3-bit loses 4.37× as much as 4-bit; measured 5.26×. 7B perplexity goes from 8.803 at 4-bit to 12.590 at 3-bit.
+  - title: What surprised us
+    items:
+      - link: H6.1
+        claim: A 4-bit KV cache breaks the model.
+        why: It found 0 of 90 hidden facts and solved 0 of 120 math problems, at every prompt length. The keys are to blame; a key error sits inside the softmax exponent, while a value error is only averaged. An 8-bit cache loses nothing.
+      - link: H6.2
+        claim: Compressing the KV cache makes decode slower, not faster.
+        why: It reads fewer bytes, yet it was slower at every length up to 16,384 tokens. Its attention path also writes out the full score table, adding +3.12 GB of peak memory at 16k.
+      - link: H10.2
+        claim: Asking for JSON wrecks small models' math.
+        why: Even with the reasoning written first, JSON cut 1.5B math accuracy by 0.600. Inside a JSON string, small models write a plan with no arithmetic, so the working-out never happens.
+      - link: H7.1b
+        claim: One single-user measurement predicts a multi-user server.
+        why: A probe of how MLX charges for a pass of a few tokens, plus one cache read per user, predicted the server's step time within 15% in 7 of 8 settings.
+method:
+  - "Predict: before each run, code computes a number from the model's config.json and three measured hardware constants (bandwidth 236.4 GB/s, compute 7.43 TFLOP/s, a fixed cost of 1.14 ms per decode step)."
+  - "Fix the rule: the tolerance that decides supported, partly or not supported is written in docs/DESIGN.md before the run."
+  - "Run and judge: a miss is a result. It points to the part of the mechanism the prediction left out."
+
+questions:
+  - slug: size
+    label: Model size
+    question: Does a bigger model get slower, heavier and smarter in a predictable way?
+    teaser: Slower and heavier exactly as physics predicts; smarter, but with sharply diminishing returns.
+    tiles:
+      - {value: "within 3%", label: "decode speed predicted from bytes ÷ bandwidth plus a fixed cost, at every size"}
+      - {value: "+0.020", label: "accuracy gained from 7B to 14B; the CI includes 0"}
+      - {value: "2×", label: "memory and time per token of 14B over 7B"}
+    experiments: [e1-speed, e1-scaling]
+    figures:
+      - {src: e1-scaling/accuracy_vs_memory.png, caption: "Accuracy against memory for the five sizes: the curve flattens while memory keeps growing."}
+    answer:
+      - "Slower: each new token reads every weight once, so decode time is bytes ÷ bandwidth plus 1.14 ms of fixed cost. That predicts every size within 3%."
+      - "Heavier: memory is the weights plus the KV cache, within 5% for 0.5B and 1% for the rest."
+      - "Smarter: accuracy rises by +0.248 from 0.5B to 1.5B, but only +0.020 from 7B to 14B, a gain too small to tell from noise on 150 items."
+      - "So 14B costs twice 7B (27.9 vs 56.7 tok/s, 8.513 vs 4.350 GB) for no measurable gain on this item set."
+
+  - slug: precision
+    label: Weight precision
+    question: What do fewer bits per weight cost, and what do they save?
+    teaser: 8-bit and 4-bit cost nothing measurable in accuracy; 3-bit is where it breaks.
+    tiles:
+      - {value: "−0.008", label: "accuracy change of 7B at 4-bit vs bf16 (noise)"}
+      - {value: "−0.092", label: "accuracy change at 3-bit"}
+      - {value: "12.590", label: "perplexity at 3-bit, vs 8.094 at bf16"}
+    experiments: [e2-speed, e2-quantization, e2-perplexity]
+    figures:
+      - {src: e2-quantization/pareto_accuracy_memory.png, caption: "Accuracy against memory for every size and bit width. The frontier is made of 4-bit models (plus 3B 8-bit): spend memory on parameters, not precision."}
+    answer:
+      - "Saves: memory and decode time shrink with the bytes, within −3.8% to +2.6% of the prediction. Prefill does not get faster, because it is limited by arithmetic, not by reading weights."
+      - "Costs: on 7B, 8-bit and 4-bit change accuracy by −0.009 and −0.008, which is noise. 3-bit costs −0.092."
+      - "Perplexity sees what 150 graded answers cannot: 8.094 (bf16), 8.803 (4-bit), 12.590 (3-bit)."
+      - "On a memory budget, a bigger 4-bit model beats a smaller full-precision one: 7B 4-bit has lower perplexity than 3B bf16."
+
+  - slug: sampling
+    label: Sampling
+    question: How does sampling randomness change answers, and can cutting off unlikely tokens contain it?
+    teaser: Low temperature is harmless. High temperature breaks a small model in two ways, and top-p stops both.
+    tiles:
+      - {value: "−0.227", label: "1.5B accuracy at T = 1.3 vs greedy"}
+      - {value: "−0.072", label: "7B accuracy at T = 1.3 vs greedy"}
+      - {value: "+0.196", label: "recovered by top-p 0.9 at T = 1.3"}
+    experiments: [e3-temperature, e4-truncation]
+    figures:
+      - {src: e3-temperature/accuracy_vs_temperature.png, caption: "Accuracy against temperature: flat at low T, then falling, much faster for 1.5B than for 7B."}
+      - {src: e4-truncation/truncation.png, caption: "1.5B at T = 1.3 with different cut-offs: top-p 0.9 restores accuracy; top-k removes the garbage but not the wrong reasoning."}
+    answer:
+      - "At T = 0.3 accuracy does not change. At T = 1.3 it falls −0.227 for 1.5B and −0.072 for 7B, because the bigger model is more certain of its top token."
+      - "At T = 1.3, 1.5B math collapses: most answers run to the token limit as fragments in several languages."
+      - "Top-p 0.9 brings accuracy back to within −0.031 of greedy. Top-k 40 removes the garbage but loses +0.181 to top-p, because it does not stop fluent wrong reasoning."
+
+  - slug: structured
+    label: Structured output
+    question: What does asking for JSON output cost?
+    teaser: A lot for small models, through what they write inside the JSON, not through the decoding mask.
+    tiles:
+      - {value: "−0.600", label: "1.5B math accuracy in JSON vs free text"}
+      - {value: "6 of 8", label: "comparisons where the decoding mask changes nothing"}
+      - {value: "+0.118", label: "the exception: 0.5B extraction F1 with the mask"}
+    experiments: [e10-structured]
+    figures:
+      - {src: e10-structured/format_cost.png, caption: "Math accuracy per output format and model size."}
+    answer:
+      - "Asking for {\"reasoning\", \"answer\"} JSON instead of free text costs −0.292, −0.600, −0.342 and −0.117 math accuracy, from 0.5B to 7B."
+      - "Inside a JSON string, small models write a plan with no arithmetic, so the working-out never happens."
+      - "Forcing valid JSON with a decoding mask scores the same as asking for JSON in the prompt (6 of 8 comparisons): the format costs, not the mask."
+
+  - slug: context
+    label: Context and KV cache
+    question: What does a long prompt cost, what does caching save, and does compressing the cache help?
+    teaser: Long prompts cost what their FLOPs and bytes predict; reusing the cache saves 144.9×; compressing it backfires.
+    tiles:
+      - {value: "within 1%", label: "prefill time predicted from FLOPs, up to 16k tokens"}
+      - {value: "144.9×", label: "faster follow-up question with a cached document"}
+      - {value: "0 of 90", label: "needles found with a 4-bit KV cache"}
+    experiments: [e5-context, e6-kv-precision]
+    figures:
+      - {src: e5-context/context_cost.png, caption: "Prefill time and decode speed against prompt length, predicted and measured."}
+      - {src: e6-kv-precision/speed_memory.png, caption: "A quantized KV cache: slower at every length, and higher peak memory."}
+    answer:
+      - "Prefill follows its FLOPs, including the attention term that grows with the square of the prompt, within 1% up to 16k tokens."
+      - "Every decode step also reads the whole KV cache: at 16k, 7B decodes at 0.798 of its short-prompt speed."
+      - "Reusing the cache of an 8,192-token document makes a follow-up question 144.9× faster than reading it again."
+      - "An 8-bit cache loses nothing but is slower. A 4-bit cache breaks the model, because rounding the keys distorts attention."
+
+  - slug: serving
+    label: Serving
+    question: How much does serving several users at once help?
+    teaser: A lot during decode, nothing during prefill.
+    tiles:
+      - {value: "308 tok/s", label: "8 users together, vs 55 for one"}
+      - {value: "7 of 8", label: "cells predicted within 15% by the E5 staircase"}
+      - {value: "68.18 s", label: "to prefill 8 prompts of 4k tokens"}
+    experiments: [e7-serving]
+    figures:
+      - {src: e7-serving/serving.png, caption: "Step time, throughput and time to first token for 1 to 8 simultaneous users."}
+    answer:
+      - "Decode: the weights are read once for all users, so 8 users get 308 tok/s in total vs 55 for one, while each slows from 55.3 to 38.5 tok/s."
+      - "That is 33–43% slower than \"batching is free\" predicts at 4–8 users. The kernel staircase measured in E5 predicts it within 15% in 7 of 8 cells."
+      - "Prefill: 8 prompts of 4k tokens take 68.18 s, 8× one prompt, and everyone waits for all of them. With long prompts, end-to-end throughput stays at 11–14 tok/s."
+
+hypotheses:
+  # E1
+  H1.1:
+    claim: Decode reaches most of the speed the spec-sheet bandwidth allows (k = 0.8–0.9).
+    area: speed
+    pred: "k = 0.8–0.9"
+    meas: "0.43 (0.5B) to 0.83 (7B)"
+    why: "True for 7B and 14B (0.83, 0.82). Small models fall short (0.43 for 0.5B, 0.67 for 1.5B) because a fixed 1.14 ms per token, not the weight reads, takes most of their time. The rule of thumb ignored that cost; H1.1-overhead adds it."
+  H1.1-overhead:
+    claim: Bytes ÷ bandwidth plus a fixed cost per token predicts decode speed within 10%.
+    area: speed
+    pred: "55 tok/s (7B)"
+    meas: "56.7 tok/s"
+    why: "Each token reads every weight once (7B: 4.019 GB at 236 GB/s) and pays 1.14 ms of software cost. Measured within 3% at every size: +0.2%, −2.1%, +2.8%, −2.3%."
+  H1.2:
+    claim: Prefill handles prompt tokens at least 10× faster than decode produces new ones.
+    area: speed
+    pred: "at least 10×"
+    meas: "17.4× (0.5B) down to 8.4× (14B)"
+    why: "The 10× was a rule of thumb, not derived. Small models clear it (0.5B 17.4×), 7B and 14B do not (8.6×, 8.4×). H1.2b replaces it with a derived number."
+  H1.2b:
+    claim: The prefill-to-decode ratio follows from the hardware alone and is about the same at every size.
+    area: speed
+    pred: "9.6× (7B)"
+    meas: "8.6×"
+    why: "Prefill is limited by compute (about 2N FLOPs per token) and decode by bytes (N × bytes per weight), so the parameter count N cancels. Predicted 9.8×, 9.6×, 9.4× for 3B, 7B, 14B; measured 9.6×, 8.6×, 8.4×. Written after M1's numbers were known, so it is a weaker test."
+  H1.4:
+    claim: Memory = weights + KV cache.
+    area: memory
+    pred: "8.476 GB (14B)"
+    meas: "8.513 GB"
+    why: "Nothing else large stays resident. 14B: 8.476 GB predicted, 8.513 GB measured (+0.4%). 0.5B is +5% because small fixed buffers are a larger share of a small total. Peak memory, which adds temporary space during prefill, is reported separately."
+  H1.3a:
+    claim: Accuracy rises at every size step.
+    area: quality
+    pred: "a gain at every step"
+    meas: "+0.020 from 7B to 14B, CI includes 0"
+    why: "Clear rises up to 7B (+0.248, +0.141, +0.092). From 7B to 14B it is +0.020, with a CI from −0.027 to +0.068: no evidence of a gain on these items, which is not evidence of no gain. 7B is already near the ceiling in math and extraction."
+  H1.3b:
+    claim: Returns diminish; each doubling of parameters buys less accuracy.
+    area: quality
+    pred: "smaller gains later"
+    meas: "0.151 → 0.021 per doubling"
+    why: "Gain per doubling falls from 0.151 (0.5B→1.5B) to 0.021 (7B→14B); the difference +0.130 has a CI above 0. The smallest models lose points to repetition loops and broken answer formats, which size fixes first."
+  H1.3c:
+    claim: Closed-book QA (pure knowledge) gains the most from size.
+    area: quality
+    pred: "QA gains most"
+    meas: "QA ranks 5th of 6"
+    why: "Wrong prediction. QA ranks 5th of 6 (+0.33). Grounded QA and math gain most (+0.70 each), because small models fail them on reasoning and answer format, not only on missing facts."
+  H1.3d:
+    claim: Extraction stops improving by 7B.
+    area: quality
+    pred: "gain below 0.05 (7B → 14B)"
+    meas: "+0.000"
+    why: "7B→14B gain +0.000 (CI −0.019 to +0.021). A weak test: 7B is already almost perfect at extraction, so there is no room left to gain."
+  # E2
+  H2.1:
+    claim: Memory follows the bytes of the weights at every bit width.
+    area: memory
+    pred: "weights + KV cache"
+    meas: "within +0.6% for all nine models"
+    why: "Within +0.6% for all nine models. A b-bit weight costs b bits plus a share of one scale and one offset per group of weights, and nothing else large stays resident."
+  H2.2:
+    claim: Decode speed follows the bytes, so fewer bits decode proportionally faster.
+    area: speed
+    pred: "bytes ÷ bandwidth + fixed cost"
+    meas: "within −3.8% to +2.6%"
+    why: "Decode reads every weight once per token, so fewer bytes mean less reading; only the fixed per-token cost stays the same. Within −3.8% to +2.6% for all nine models."
+  H2.3:
+    claim: Quantization does not make prefill faster.
+    area: speed
+    pred: "at most 5% faster than bf16"
+    meas: "0.98× to 1.04×"
+    why: "Prefill is limited by arithmetic, which is the same at every bit width. Quantized 7B prefill runs at 0.98× to 1.04× the bf16 rate; the small gain matches the single weight read per prefill, which fewer bytes make cheaper."
+  H2.4a:
+    claim: 8-bit weights lose no accuracy.
+    area: quality
+    pred: "change within ±0.05"
+    meas: "−0.009"
+    why: "Δ −0.009 (CI −0.036 to +0.016). The rounding changes the wording of about a third of outputs (64% stay identical to bf16), but not whether they are right."
+  H2.4b:
+    claim: 4-bit weights lose little accuracy (at most 0.05).
+    area: quality
+    pred: "loss of at most 0.05"
+    meas: "−0.008"
+    why: "Δ −0.008 (CI −0.043 to +0.025). Only 24% of outputs stay identical to bf16, so 4-bit changes the wording a lot, yet the answers stay right."
+  H2.4c:
+    claim: 3-bit weights lose accuracy clearly.
+    area: quality
+    pred: "a clear loss"
+    meas: "−0.092"
+    why: "Δ −0.092 (CI −0.149 to −0.037). One bit fewer roughly doubles the rounding step, so the noise power grows about 4× (measured 4.37×); at 3 bits it starts changing answers, not just wording."
+  H2.4d:
+    claim: At 3-bit, math suffers most and extraction least.
+    area: quality
+    pred: "math drops most"
+    meas: "math 3rd (drop 0.13)"
+    why: "Half right. Extraction is least affected (−0.00), but math ranks 3rd (drop 0.13) behind instruction following (0.22) and QA (0.17). We expected long arithmetic chains to amplify errors; instead format-following and recall degraded first."
+  H2.4e:
+    claim: Fewer bits, fewer outputs identical to bf16.
+    area: quality
+    pred: "agreement falls with every bit"
+    meas: "64% → 55% → 24% → 15%"
+    why: "64%, 55%, 24%, 15% identical at 8, 6, 4 and 3 bits. Greedy decoding flips at any near-tie between two tokens, and after the first flip the rest of the text differs, so even harmless noise shows up here."
+  H2.5:
+    claim: 7B at 4-bit (4.3 GB) is more accurate than 3B at bf16 (6.2 GB).
+    area: quality
+    pred: "7B 4-bit ahead"
+    meas: "+0.031, CI includes 0"
+    why: "+0.031 in its favour, but the CI includes 0 (−0.024 to +0.087): 150 items are too few to settle it. Perplexity settles it (H2.6c)."
+  H2.6a:
+    claim: Perplexity rises at every step down in bits.
+    area: quality
+    pred: "rises at every step"
+    meas: "8.094 → 12.590"
+    why: "7B: 8.094, 8.106, 8.122, 8.803, 12.590 for bf16, 8, 6, 4 and 3 bits; 3B in the same order. Perplexity scores every token of the text, so it sees differences that graded answers cannot."
+  H2.6b:
+    claim: How much worse 3-bit is than 4-bit is predicted by the size of the rounding noise.
+    area: quality
+    pred: "ratio 4.37×"
+    meas: "5.26×"
+    why: "Rounding noise is unrelated to the direction that would raise the loss, so its first-order effect averages out and the loss grows with the mean squared weight error. That error, measured before the run, predicts 4.37×; measured 5.26×, inside the band and above the prediction, as expected once the noise is too large for the approximation."
+  H2.6c:
+    claim: 7B at 4-bit predicts text better than 3B at bf16.
+    area: quality
+    pred: "lower loss for 7B 4-bit"
+    meas: "−0.0707 nats"
+    why: "Lower loss by 0.0707 nats (CI −0.0824 to −0.0592); perplexity 8.803 vs 9.447. More parameters beat more precision, in less memory."
+  # E3
+  H3.3:
+    claim: Low temperature changes nothing; high temperature hurts, and hurts the smaller model more.
+    area: quality
+    pred: "flat, then a steeper drop for 1.5B"
+    meas: "−0.227 vs −0.072 at T = 1.3"
+    why: "A larger model puts more probability on its top token (0.937 vs 0.889 for 1.5B), so flattening the distribution moves it less. T = 0.3: +0.002 and −0.010. T = 1.3: −0.227 for 1.5B vs −0.072 for 7B."
+  H3.4:
+    claim: At T = 0.7, a differently worded answer is usually still correct.
+    area: quality
+    pred: "at least 0.80 still correct"
+    meas: "0.93 (7B), 0.66 (1.5B)"
+    why: "True for 7B (0.93 of differently worded samples stay correct), not for 1.5B (0.66). The smaller model's alternative tokens are more often wrong turns than synonyms."
+  H3.5:
+    claim: A majority vote over 5 samples beats greedy on math (1.5B).
+    area: quality
+    pred: "vote beats greedy"
+    meas: "0.767 vs 0.633, CI touches 0"
+    why: "0.633 → 0.767 (+0.133), but with 30 items the CI touches 0. Samples take different reasoning paths; wrong answers scatter while right answers agree."
+  # E4
+  H4.1:
+    claim: Top-p 0.9 rescues sampling at T = 1.3.
+    area: quality
+    pred: "close to greedy, readable"
+    meas: "−0.031 from greedy, 1% unreadable"
+    why: "Top-p keeps only the smallest set of tokens holding probability 0.9, often a single token at a confident step. It recovers +0.196 over no cut-off, lands −0.031 from greedy, and leaves 1% unreadable math answers."
+  H4.2:
+    claim: Top-k 40 is a weaker guard than top-p 0.9.
+    area: quality
+    pred: "top-p ahead on accuracy and readability"
+    meas: "accuracy +0.181; readability tied"
+    why: "On accuracy yes: top-p wins by +0.181. On readability no: top-k 40 also removes the garbage (1% vs 1%). So there are two failures. Far-tail tokens cause garbage, and any cut-off removes them. Mid-ranked tokens cause fluent wrong reasoning, and only top-p, which adapts to how certain the model is, removes them."
+  H4.3:
+    claim: The predicted number of unlikely tokens per answer orders how unreadable each setting is.
+    area: quality
+    pred: "unreadability follows the risk order"
+    meas: "0 violations in 10 pairs"
+    why: "Predicted risk: 3.11 (no cut-off), 2.31 (top-k 40), 1.43 (top-k 10), 0.13 (top-p 0.9), 0.00 (top-p 0.5). 0 violations in 10 pairs, but most pairs are ties near zero, so it is a weak confirmation."
+  # E10
+  H10.1:
+    claim: In JSON, the answer must come after the reasoning, or the reasoning cannot help.
+    area: quality
+    pred: "answer-first JSON loses at most sizes"
+    meas: "a loss only at 3B and 7B"
+    why: "The mechanism held: reasoning written after a committed answer adds nothing at any size; answer-first JSON scores the same as answer-only JSON. But at 0.5B and 1.5B reasoning-first JSON was already near the floor, so there was nothing to lose, and the rule as written failed."
+  H10.2:
+    claim: JSON costs nothing when the reasoning comes first.
+    area: quality
+    pred: "no cost"
+    meas: "−0.117 to −0.600"
+    why: "Wrong at every size: −0.292, −0.600, −0.342, −0.117. Inside a JSON string, small models write a plan with no arithmetic, so the working-out that free text puts on the page never happens."
+  H10.3:
+    claim: Forcing JSON with a decoding mask gives the same content as asking for JSON in the prompt.
+    area: quality
+    pred: "same content in at least 7 of 8"
+    meas: "6 of 8"
+    why: "Same within tolerance in 6 of 8 comparisons, so the cost is the format, not the mask. The clear exception: at 0.5B, forbidding a code fence changes the first token and with it the whole greedy continuation (+0.118 extraction F1)."
+  # E5
+  H5.1:
+    claim: Prefill time follows its FLOPs, including attention, which grows with the square of the prompt length.
+    area: speed
+    pred: "9.71× (7B, 16k vs 2k)"
+    meas: "9.63×"
+    why: "Time at 16k ÷ time at 2k: 9.63 measured vs 9.71 predicted (7B), 10.04 vs 10.05 (14B). Purely linear growth would give 8; the attention term adds the rest."
+  H5.3:
+    claim: A long cache slows decode by exactly the bytes it adds.
+    area: speed
+    pred: "0.820 (7B at 16k)"
+    meas: "0.798"
+    why: "Every decode step reads all the weights plus the whole KV cache. At 16k, decode runs at 0.798 (7B) and 0.718 (14B) of its short-prompt speed, vs 0.820 and 0.719 predicted."
+  H5.6:
+    claim: With prompt caching, a follow-up question costs only its own new tokens.
+    area: speed
+    pred: "79 ms per follow-up (7B)"
+    meas: "122 ms (× 1.54)"
+    why: "Follow-ups are 144.9× faster than reading the 8,192-token document again. But they take 1.54× (7B) and 1.60× (14B) their FLOP prediction: MLX's quantized matrix kernels charge for short passes in steps (every pass of 5 to 8 new tokens costs about the same), which a FLOP count cannot see."
+  # E6
+  H6.1:
+    claim: An 8-bit KV cache loses nothing; a 4-bit cache forgets at long context.
+    area: quality
+    pred: "4-bit forgets at 16k"
+    meas: "4-bit broken at every length"
+    why: "8-bit: 90 of 90 needles found, math 0.900 vs 0.892. 4-bit does not forget gradually; it breaks the model at every length (0 of 90 needles, 0 of 120 math answers). An ablation showed why: 4-bit keys alone break it, 4-bit values do not. A key error sits inside the softmax exponent; a value error is only averaged."
+  H6.2:
+    claim: Beyond some prompt length, a quantized cache is faster because it reads fewer bytes.
+    area: speed
+    pred: "crossover at 3,059 / 1,757 tokens"
+    meas: "none up to 16,384"
+    why: "Predicted crossovers at 3,059 (8-bit) and 1,757 (4-bit) tokens; there is none up to 16,384. MLX-LM's quantized attention path costs more per step than the bytes it saves, and the gap grows with length."
+  H6.3:
+    claim: The quantized cache raises peak memory.
+    area: memory
+    pred: "extra peak memory within bounds"
+    meas: "+3.12 GB at 16k; 6 of 6 in bounds"
+    why: "The quantized path writes out the full table of attention scores, which the fused bf16 kernel never stores. 6 of 6 within the predicted bounds; at 16k it adds +3.12 GB (8-bit) and +2.87 GB (4-bit)."
+  # E7
+  H7.1:
+    claim: Batching is nearly free; the weights are read once for all users and only each user's cache is extra.
+    area: speed
+    pred: "18.3 ms (8 users, 128 tokens)"
+    meas: "25.9 ms (+42%)"
+    why: "Holds at 1–2 users; misses by +33% to +43% at 4–8. The byte count is right, but MLX's quantized matrix kernels charge more per step for 4–8 tokens per pass: the same staircase E5 found."
+  H7.1b:
+    claim: The kernel staircase measured in E5 on one sequence predicts the multi-user step time.
+    area: speed
+    pred: "28.7 ms (same cell)"
+    meas: "25.9 ms"
+    why: "7 of 8 cells within 15%. One measurement of how MLX charges for B tokens per pass, plus one cache read per user, explains the server. The one miss: 4 users are cheaper than the 4-token pass of the probe (−19%)."
+  H7.2:
+    claim: Batching does not make prefill cheaper; B prompts take B times as long as one.
+    area: speed
+    pred: "66.34 s (8 users × 4k)"
+    meas: "68.18 s"
+    why: "Prefill is limited by arithmetic, so stacking prompts adds work in proportion: 8 users × 4k tokens take 68.18 s vs 66.34 s predicted. The one miss is 2 users with 128-token prompts (+37%), where a fixed server cost per request dominates."

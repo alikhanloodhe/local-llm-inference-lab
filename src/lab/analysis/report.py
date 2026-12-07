@@ -3,7 +3,7 @@
 Inputs in the run directory: records.jsonl, loads.jsonl, predictions.json (written before the run).
 Outputs: report.md and decode_vs_bytes.png in the same directory. `lab report <run>` regenerates both.
 
-Statistics (DESIGN.md §6.3, §11.1): the unit is the prompt. Throughputs are averaged over
+Statistics (DESIGN.md §6.3, §11): the unit is the prompt. Throughputs are averaged over
 repetitions within a prompt, then the median over prompts gets a 95% bootstrap CI.
 TTFT and latency are reported as median and p95 over all timed requests.
 """

@@ -19,8 +19,10 @@ results/runs/*
 !results/runs/.gitkeep
 results/*.db
 CLAUDE.md
+docs/cv_entry.md
 # OS / editors
 .DS_Store
 .vscode/
 .idea/
 .env
+docs/notes/

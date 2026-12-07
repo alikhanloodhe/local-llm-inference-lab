@@ -1,6 +1,6 @@
 """Command-line entry point: `lab <command>`.
 
-Commands are added module by module (docs/DESIGN.md §11).
+The `lab` command: one subcommand per stage (run, bench, eval, analyze, publish, ...).
 M0: info, env, models, run, calibrate, db rebuild. M1: bench, report. M2: data, eval, score. M3: analyze, convert.
 """
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 from lab import __version__
 
-SUBPACKAGES = ("core", "runtimes", "benchmarking", "evaluation", "experiments", "analysis", "api")
+SUBPACKAGES = ("core", "runtimes", "benchmarking", "evaluation", "experiments", "analysis")
 
 
 def _info(_: argparse.Namespace) -> int:
@@ -245,6 +245,25 @@ def _e7_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _publish(args: argparse.Namespace) -> int:
+    from lab.publish import run_publish
+
+    out = run_publish(Path(args.config), check_only=args.check)
+    if not args.check:
+        led = out["ledger"]
+        counts = {v: sum(r["verdict"] == v for r in led) for v in ("supported", "partly", "not supported")}
+        print(f"ledger: {len(led)} hypotheses {counts}; {out['pages']} pages -> {out['site']}; "
+              f"README block {'updated' if out['readme_changed'] else 'unchanged'}")
+        for m in out["missing"]:
+            print(f"MISSING: {m}")
+    bad = out["unmatched_numbers"]
+    for f, toks in bad.items():
+        print(f"number check FAILED in {f}: {', '.join(toks)}")
+    if not bad:
+        print("number check passed: every number in the hand-written texts appears in a generated file")
+    return 1 if bad or out.get("missing") else 0
+
+
 def _convert(args: argparse.Namespace) -> int:
     from lab.core.config import load_registry
     from lab.core.convert import (compare_weights, convert_model, derived_models, output_dir, predict_bytes,
@@ -417,6 +436,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("config", help="e.g. configs/experiments/e7_serving.yaml")
     p.add_argument("--allow-battery", action="store_true", help="non-timing test run on battery")
     p.set_defaults(func=_e7_serve)
+
+    p = sub.add_parser("publish", help="M8: hypothesis ledger, static site, README block, number check")
+    p.add_argument("config", nargs="?", default="configs/publish.yaml")
+    p.add_argument("--check", action="store_true", help="only run the number check on the hand-written texts")
+    p.set_defaults(func=_publish)
 
     p = sub.add_parser("convert", help="M3/E2: quantize bf16 checkpoints locally (mlx_lm.convert) and check them")
     p.add_argument("ids", nargs="*", help="derived model ids (default: all derived models)")

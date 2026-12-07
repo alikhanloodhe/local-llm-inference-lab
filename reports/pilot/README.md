@@ -6,7 +6,7 @@ run `20261124-121457` on the same M4 Pro.
 
 Models: `llama3.2:3b`, `mistral:7b`, `qwen2.5:7b` (Ollama, Q4_K_M).
 
-**Carried forward** (see docs/DESIGN.md §14):
+**Carried forward** (see docs/DESIGN.md §13):
 - Decode speed was 80–99% of the memory-bandwidth ceiling (273 GB/s ÷ weight bytes).
 - Greedy decoding (T=0) was perfectly reproducible; at T=0.7 Qwen-7B stayed 90% consistent and Llama-3B 0%.
 - Constrained JSON decoding fixed syntax but not accuracy.

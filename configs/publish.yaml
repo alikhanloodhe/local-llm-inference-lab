@@ -1,0 +1,25 @@
+# What `lab publish` builds (DESIGN.md §14). Report pages are rendered from generated reports; the question
+# pages combine them with the hand-written text in site_text.yaml.
+site_dir: reports/site
+title: Open LLM Systems Lab
+subtitle: Prediction-first experiments on how size, quantization, decoding, context and batching change the quality, speed and memory of local LLMs (Qwen2.5-Instruct, MLX-LM, Apple M4 Pro).
+site_text: configs/site_text.yaml   # questions, answers, claims and "why" text (hand-written, number-checked)
+experiments:
+  - {slug: e1-speed, id: E1, title: "E1 speed and memory across model sizes", dir: results/runs/20261203-191608-e1_speed}
+  - {slug: e1-scaling, id: E1, title: "E1 accuracy across model sizes", dir: results/analysis/e1_scaling}
+  - {slug: e2-speed, id: E2, title: "E2 speed and memory across bit widths", dir: results/runs/20261204-150513-e2_speed}
+  - {slug: e2-quantization, id: E2, title: "E2 accuracy and agreement across bit widths", dir: results/analysis/e2_quantization}
+  - {slug: e2-perplexity, id: E2, title: "E2 perplexity across bit widths", dir: results/runs/20261204-175306-e2_perplexity}
+  - {slug: e3-temperature, id: E3, title: "E3 temperature", dir: results/analysis/e3_temperature,
+     predictions: results/runs/20261205-113218-e3_predict}
+  - {slug: e4-truncation, id: E4, title: "E4 top-p and top-k", dir: results/analysis/e4_truncation,
+     predictions: results/runs/20261205-141943-e4_predict}
+  - {slug: e10-structured, id: E10, title: "E10 structured output", dir: results/analysis/e10_structured}
+  - {slug: e5-context, id: E5, title: "E5 context length and prompt caching", dir: results/analysis/e5_context,
+     predictions: results/runs/20261205-182333-e5_predict}
+  - {slug: e6-kv-precision, id: E6, title: "E6 KV-cache precision", dir: results/analysis/e6_kv_precision,
+     predictions: results/runs/20261205-182333-e5_predict}
+  - {slug: e7-serving, id: E7, title: "E7 batching in serving", dir: results/analysis/e7_serving,
+     predictions: results/runs/20261206-122849-e7_predict}
+readme_block: README.md
+checked_texts: [reports/paper/report.md, README.md, docs/cv_entry.md, configs/publish.yaml]   # missing files are skipped (cv_entry is local only)

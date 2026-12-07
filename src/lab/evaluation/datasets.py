@@ -1,4 +1,4 @@
-"""Build and verify the core_v1 evaluation set (docs/DESIGN.md §6.1, §11.2).
+"""Build and verify the core_v1 evaluation set (docs/DESIGN.md §6.1, §12).
 
 `build_core_v1()` reads the pinned raw files, samples items with a fixed seed, audits the gold
 answers, splits dev/test (stratified), and writes:

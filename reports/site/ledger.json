@@ -1,0 +1,392 @@
+[
+ {
+  "experiment": "E1",
+  "page": "e1-speed",
+  "source": "results/runs/20261203-191608-e1_speed/report.md",
+  "id": "H1.1",
+  "rule": "decode reaches k = 0.8-0.9 of the spec-bandwidth ceiling (273 GB/s / bytes per token); 0.5B falls well below (k < 0.6) because fixed per-token overhead dominates",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "qwen0.5b-q4 k=0.43, qwen1.5b-q4 k=0.67, qwen3b-q4 k=0.74, qwen7b-q4 k=0.83, qwen14b-q4 k=0.82"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-speed",
+  "source": "results/runs/20261203-191608-e1_speed/report.md",
+  "id": "H1.1-overhead",
+  "rule": "decode within ±10% of the overhead-adjusted prediction (1 / (overhead + bytes/BW_E0)); the model used to calibrate the overhead in E0 is not a test",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen1.5b-q4 +0.2%, qwen3b-q4 -2.1%, qwen7b-q4 +2.8%, qwen14b-q4 -2.3%"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-speed",
+  "source": "results/runs/20261203-191608-e1_speed/report.md",
+  "id": "H1.2",
+  "rule": "prefill throughput (prompt_tokens / TTFT) >= 10x decode throughput at every size",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "qwen0.5b-q4 17.4x, qwen1.5b-q4 11.0x, qwen3b-q4 9.6x, qwen7b-q4 8.6x, qwen14b-q4 8.4x"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-speed",
+  "source": "results/runs/20261203-191608-e1_speed/report.md",
+  "id": "H1.2b",
+  "rule": "prefill / decode within ±15% of the predicted ratio (prefill ceiling / E0 decode ceiling) for every model with >= 2B non-embedding parameters; smaller models are reported, not tested (added 2026-12-03 after M1, see DESIGN.md §8 E1)",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen0.5b-q4 17.4x vs 12.2x (+43%) (not tested), qwen1.5b-q4 11.0x vs 10.5x (+6%) (not tested), qwen3b-q4 9.6x vs 9.8x (-2%), qwen7b-q4 8.6x vs 9.6x (-11%), qwen14b-q4 8.4x vs 9.4x (-11%)"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-speed",
+  "source": "results/runs/20261203-191608-e1_speed/report.md",
+  "id": "H1.4",
+  "rule": "resident memory at the last token (MLX active memory) within 10% of weights + KV cache at the final context; peak memory, which adds the prefill transient, is reported separately",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen0.5b-q4 +5%, qwen1.5b-q4 +1%, qwen3b-q4 +1%, qwen7b-q4 +0%, qwen14b-q4 +0%"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-scaling",
+  "source": "results/analysis/e1_scaling/report.md",
+  "id": "H1.3a",
+  "rule": "overall (macro) accuracy rises at every size step; supported if every step's paired 95% CI > 0",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "0.5B→1.5B +0.248 [+0.184, +0.314], 1.5B→3B +0.141 [+0.070, +0.212], 3B→7B +0.092 [+0.036, +0.148], 7B→14B +0.020 [-0.027, +0.068]"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-scaling",
+  "source": "results/analysis/e1_scaling/report.md",
+  "id": "H1.3b",
+  "rule": "gain per doubling of parameters is smaller for 7B→14B than for 0.5B→1.5B; supported if the paired 95% CI of (early − late) > 0",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "per doubling: 0.5B→1.5B +0.151, 7B→14B +0.021; early − late +0.130 [+0.066, +0.194]"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-scaling",
+  "source": "results/analysis/e1_scaling/report.md",
+  "id": "H1.3c",
+  "rule": "QA has the largest 0.5B→14B gain of the six categories; supported if largest and its CI > 0",
+  "verdict": "not supported",
+  "verdict_text": "not supported",
+  "evidence": "QA ranks #5 of 6; grounded +0.70, math +0.70, instruction +0.61, extraction +0.57, qa +0.33, summarization +0.09"
+ },
+ {
+  "experiment": "E1",
+  "page": "e1-scaling",
+  "source": "results/analysis/e1_scaling/report.md",
+  "id": "H1.3d",
+  "rule": "extraction gains < 0.05 from 7B→14B; supported if the upper end of the paired 95% CI < 0.05",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "extraction 7B→14B +0.000 [-0.019, +0.021] (threshold 0.05)"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-speed",
+  "source": "results/runs/20261204-150513-e2_speed/report.md",
+  "id": "H2.1",
+  "rule": "resident memory at the last token within ±10% of weights + KV cache, for every model; the memory saved vs the bf16 model of the same size is reported",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen3b-q4-local +0.6%, qwen7b-q3 +0.5%, qwen3b-q8 +0.3%, qwen7b-q4-local +0.4%, qwen7b-q4 +0.4%, qwen7b-q6 +0.3%, qwen3b-bf16 +0.1%, qwen7b-q8 +0.2%, qwen7b-bf16 +0.1%"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-speed",
+  "source": "results/runs/20261204-150513-e2_speed/report.md",
+  "id": "H2.2",
+  "rule": "decode within ±10% of the overhead-adjusted prediction (1 / (overhead + bytes/BW_E0)), for every model; the spec-bandwidth ceilings are reported alongside",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen3b-q4-local -3.8%, qwen7b-q3 -1.8%, qwen3b-q8 -2.6%, qwen7b-q4-local -2.2%, qwen7b-q4 -1.7%, qwen7b-q6 -2.2%, qwen3b-bf16 -1.3%, qwen7b-q8 +2.6%, qwen7b-bf16 -0.7%"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-speed",
+  "source": "results/runs/20261204-150513-e2_speed/report.md",
+  "id": "H2.3",
+  "rule": "no quantized model converted from the largest bf16 model in the run (7B) has prefill throughput more than 5% above that bf16 model's; other sizes are reported, not tested",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen7b-q3 1.04x, qwen7b-q4-local 1.03x, qwen7b-q6 0.98x, qwen7b-q8 1.01x; reported: qwen3b-q4-local 1.03x, qwen3b-q8 1.01x, qwen7b-q4 1.03x"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-quantization",
+  "source": "results/analysis/e2_quantization/report.md",
+  "id": "H2.4a",
+  "rule": "7B 8-bit ≈ bf16: supported if the paired 95% CI of Δ lies inside ±0.05",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "Δ = -0.009 (CI -0.036 to +0.016)"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-quantization",
+  "source": "results/analysis/e2_quantization/report.md",
+  "id": "H2.4b",
+  "rule": "7B 4-bit small loss: supported if Δ ≥ −0.05 and the CI lower end > −0.10",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "Δ = -0.008 (CI -0.043 to +0.025)"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-quantization",
+  "source": "results/analysis/e2_quantization/report.md",
+  "id": "H2.4c",
+  "rule": "7B 3-bit clear loss: supported if the whole CI of Δ is below 0",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "Δ = -0.092 (CI -0.149 to -0.037)"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-quantization",
+  "source": "results/analysis/e2_quantization/report.md",
+  "id": "H2.4d",
+  "rule": "bf16 → 3-bit drop per category (7B): supported if math drops most (ties count; its drop must be > 0) and extraction is among the two smallest drops",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "instruction +0.22, qa +0.17, math +0.13, summarization +0.02, grounded +0.01, extraction -0.00"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-quantization",
+  "source": "results/analysis/e2_quantization/report.md",
+  "id": "H2.4e",
+  "rule": "share of outputs identical to bf16 strictly decreases 8 > 6 > 4 > 3-bit (7B)",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen7b-q8 64%, qwen7b-q6 55%, qwen7b-q4-local 24%, qwen7b-q3 15%"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-quantization",
+  "source": "results/analysis/e2_quantization/report.md",
+  "id": "H2.5",
+  "rule": "7B 4-bit (4.3 GB) beats 3B bf16 (6.2 GB): supported if the CI of the difference is above 0",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "Δ = +0.031 (CI -0.024 to +0.087)"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-perplexity",
+  "source": "results/runs/20261204-175306-e2_perplexity/report.md",
+  "id": "H2.6a",
+  "rule": "perplexity strictly increases as bits fall, in both families (point estimates)",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "qwen7b-bf16 8.094 < qwen7b-q8 8.106 < qwen7b-q6 8.122 < qwen7b-q4-local 8.803 < qwen7b-q3 12.590; qwen3b-bf16 9.447 < qwen3b-q8 9.467 < qwen3b-q4-local 10.552"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-perplexity",
+  "source": "results/runs/20261204-175306-e2_perplexity/report.md",
+  "id": "H2.6b",
+  "rule": "ΔNLL(7B 3-bit) / ΔNLL(7B 4-bit) within a factor 2 of the measured noise-power ratio MSE(3)/MSE(4)",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "ΔNLL 3-bit +0.4418 / 4-bit +0.0840 = 5.26 (CI 5.02 to 5.52); predicted 4.37, band 2.19–8.74"
+ },
+ {
+  "experiment": "E2",
+  "page": "e2-perplexity",
+  "source": "results/runs/20261204-175306-e2_perplexity/report.md",
+  "id": "H2.6c",
+  "rule": "7B 4-bit has lower NLL than 3B bf16: supported if the paired CI of the difference is below 0",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "ΔNLL qwen7b-q4-local − qwen3b-bf16 = -0.0707 (CI -0.0824 to -0.0592); perplexity 8.803 vs 9.447"
+ },
+ {
+  "experiment": "E3",
+  "page": "e3-temperature",
+  "source": "results/analysis/e3_temperature/report.md",
+  "id": "H3.3",
+  "rule": "Δ(T) = acc(T) − acc(greedy). (i) CI of Δ(0.3) inside ±0.05 for both models; (ii) CI of Δ(1.3) below 0 for the smaller model; (iii) drop at 1.3 (smaller − larger) with CI above 0. Supported if all three; partly if (iii)'s difference > 0 but a condition fails; not supported if ≤ 0",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "(i) yes: qwen1.5b-q4 Δ(0.3) +0.002 [-0.041, +0.044]; qwen7b-q4 Δ(0.3) -0.010 [-0.038, +0.017]. (ii) yes: qwen1.5b-q4 Δ(1.3) -0.227 [-0.290, -0.163]; qwen7b-q4 -0.072 [-0.112, -0.036]. (iii) yes: drop difference +0.155 [+0.075, +0.229]"
+ },
+ {
+  "experiment": "E3",
+  "page": "e3-temperature",
+  "source": "results/analysis/e3_temperature/report.md",
+  "id": "H3.4",
+  "rule": "T = 0.7, items whose greedy answer is correct, samples worded differently from greedy: share still correct ≥ 0.80 with CI lower end ≥ 0.70 for both models → supported; ≥ 0.50 for both → partly; else not supported",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "qwen1.5b-q4 0.66 [0.57, 0.74] of 142 differing samples; qwen7b-q4 0.93 [0.88, 0.98] of 166 differing samples"
+ },
+ {
+  "experiment": "E3",
+  "page": "e3-temperature",
+  "source": "results/analysis/e3_temperature/report.md",
+  "id": "H3.5",
+  "rule": "smaller model, math: majority vote of 5 samples at T = 0.7 − greedy accuracy; CI above 0 → supported; ≥ 0 → partly; < 0 → not supported",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "vote 0.767 vs greedy 0.633: +0.133 [+0.000, +0.300] (n = 30)"
+ },
+ {
+  "experiment": "E4",
+  "page": "e4-truncation",
+  "source": "results/analysis/e4_truncation/report.md",
+  "id": "H4.1",
+  "rule": "top-p 0.9 at T = 1.3: (i) CI of acc − acc(untruncated T = 1.3) above 0; (ii) acc − acc(greedy) ≥ −0.05 with CI lower end ≥ −0.10; (iii) unreadable share on math ≤ 5%. Supported if all three; partly if (i) holds but (ii) or (iii) fails; not supported if (i) fails",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "(i) yes: vs untruncated +0.196 [+0.151, +0.240]; (ii) yes: vs greedy -0.031 [-0.091, +0.031]; (iii) yes: unreadable on math 1%"
+ },
+ {
+  "experiment": "E4",
+  "page": "e4-truncation",
+  "source": "results/analysis/e4_truncation/report.md",
+  "id": "H4.2",
+  "rule": "(i) CI of acc(top-p 0.9) − acc(top-k 40) above 0; (ii) unreadable share on math ≥ 10 points higher for top-k 40 than top-p 0.9. Supported if both; partly if the accuracy difference > 0 but a condition fails; not supported if ≤ 0",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "(i) yes: top-p 0.9 − top-k 40 +0.181 [+0.144, +0.219]; (ii) no: unreadable on math 1% vs 1% (+0 points)"
+ },
+ {
+  "experiment": "E4",
+  "page": "e4-truncation",
+  "source": "results/analysis/e4_truncation/report.md",
+  "id": "H4.3",
+  "rule": "across the 5 T = 1.3 settings, unreadable share (all items) ordered as Part A's predicted risk: a pair violates if the higher-risk setting is more than 3 points less unreadable. Supported with 0 violations, partly with 1, not supported with ≥ 2",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "0 violation(s) of 10 pairs"
+ },
+ {
+  "experiment": "E10",
+  "page": "e10-structured",
+  "source": "results/analysis/e10_structured/report.md",
+  "id": "H10.1",
+  "rule": "per size: (i) CI of acc(5) − acc(3) below 0; (ii) acc(5) − acc(6) within ±0.05 with CI inside ±0.10. Supported if (i) and (ii) at ≥ 3 of 4 sizes; partly if (i) at ≥ 3 sizes but (ii) fails at more than one; not supported otherwise",
+  "verdict": "not supported",
+  "verdict_text": "not supported",
+  "evidence": "0.5B: 5−3 -0.050 [-0.117, +0.017] (no), 5−6 +0.000 [-0.033, +0.033] (yes); 1.5B: 5−3 -0.042 [-0.108, +0.017] (no), 5−6 +0.000 [-0.033, +0.033] (yes); 3B: 5−3 -0.375 [-0.467, -0.283] (yes), 5−6 +0.000 [-0.050, +0.042] (yes); 7B: 5−3 -0.608 [-0.692, -0.525] (yes), 5−6 +0.008 [-0.017, +0.033] (yes)"
+ },
+ {
+  "experiment": "E10",
+  "page": "e10-structured",
+  "source": "results/analysis/e10_structured/report.md",
+  "id": "H10.2",
+  "rule": "per size, equivalent if acc(3) − acc(1) within ±0.05 with CI inside ±0.10. Supported if equivalent at ≥ 3 of 4 sizes; not supported if the CI of acc(3) − acc(1) is entirely below 0 at ≥ 2 sizes; partly otherwise",
+  "verdict": "not supported",
+  "verdict_text": "not supported",
+  "evidence": "0.5B: 3−1 -0.292 [-0.383, -0.200] (not equivalent); 1.5B: 3−1 -0.600 [-0.692, -0.500] (not equivalent); 3B: 3−1 -0.342 [-0.442, -0.242] (not equivalent); 7B: 3−1 -0.117 [-0.183, -0.050] (not equivalent)"
+ },
+ {
+  "experiment": "E10",
+  "page": "e10-structured",
+  "source": "results/analysis/e10_structured/report.md",
+  "id": "H10.3",
+  "rule": "8 comparisons (4 sizes × 2 tasks): math acc(3) − acc(4) with CI inside ±0.10; extraction mean field F1 constrained − prompt-only with CI inside ±0.05. Supported if ≥ 7 of 8 inside; partly if 5–6; not if ≤ 4",
+  "verdict": "partly",
+  "verdict_text": "partly supported",
+  "evidence": "6/8 inside. math 0.5B -0.008 [-0.042, +0.025]; extraction 0.5B +0.118 [+0.051, +0.196] ✗; math 1.5B +0.025 [-0.033, +0.083]; extraction 1.5B +0.011 [+0.000, +0.028]; math 3B +0.033 [-0.058, +0.125] ✗; extraction 3B +0.000 [+0.000, +0.000]; math 7B -0.017 [-0.083, +0.050]; extraction 7B +0.000 [+0.000, +0.000]"
+ },
+ {
+  "experiment": "E5",
+  "page": "e5-context",
+  "source": "results/analysis/e5_context/report.md",
+  "id": "H5.1",
+  "rule": "TTFT(L) ÷ TTFT(2k) within ±10% of the FLOPs prediction at 8k and 16k, both models (4 comparisons). Supported 4/4, partly 2–3, not ≤ 1",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "4/4 within ±10%: 7B 8k 4.35 vs 4.37 (-0.5%); 7B 16k 9.63 vs 9.71 (-0.9%); 14B 8k 4.42 vs 4.44 (-0.4%); 14B 16k 10.04 vs 10.05 (-0.1%)"
+ },
+ {
+  "experiment": "E5",
+  "page": "e5-context",
+  "source": "results/analysis/e5_context/report.md",
+  "id": "H5.3",
+  "rule": "decode tok/s(L) ÷ tok/s(128) within ±0.05 of the bytes prediction at 8k and 16k, both models. Supported 4/4, partly 2–3, not ≤ 1",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "4/4 within ±0.05: 7B 8k 0.875 vs 0.902 (-0.027); 7B 16k 0.798 vs 0.820 (-0.022); 14B 8k 0.826 vs 0.838 (-0.012); 14B 16k 0.718 vs 0.719 (-0.001)"
+ },
+ {
+  "experiment": "E5",
+  "page": "e5-context",
+  "source": "results/analysis/e5_context/report.md",
+  "id": "H5.6",
+  "rule": "median follow-up TTFT (questions 2–5, all repetitions) within a factor of 2 of the prediction, both models",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "7B 122 ms vs 79 ms predicted (× 1.54); 14B 259 ms vs 162 ms predicted (× 1.60)"
+ },
+ {
+  "experiment": "E6",
+  "page": "e6-kv-precision",
+  "source": "results/analysis/e6_kv_precision/report.md",
+  "id": "H6.1",
+  "rule": "(a) 8-bit: needle accuracy within ±0.10 of bf16 at 1k, 4k, 16k, and math accuracy within ±0.05 with CI inside ±0.10. (b) 4-bit: CI of needle accuracy (4-bit − bf16) at 16k below 0, and the drop at 16k larger than at 1k. Supported if (a) and (b); partly if one; not if neither",
+  "verdict": "partly",
+  "verdict_text": "partly",
+  "evidence": "(a) holds: 8-bit needle Δ 1k +0.00, 4k +0.00, 16k +0.00; math Δ +0.008 (CI +0.000 to +0.025). (b) fails: 4-bit needle Δ at 16k -1.00 (CI -1.00 to -1.00), at 1k -1.00"
+ },
+ {
+  "experiment": "E6",
+  "page": "e6-kv-precision",
+  "source": "results/analysis/e6_kv_precision/report.md",
+  "id": "H6.2",
+  "rule": "measured crossover (first L ≥ 1k where the median b-bit step time ≤ bf16, interpolated) within a factor of 2 of the predicted L*. Supported for both widths; partly for one; not if neither (including no crossover by 16k)",
+  "verdict": "not supported",
+  "verdict_text": "not supported",
+  "evidence": "8-bit: no crossover up to 16,384; 4-bit: no crossover up to 16,384 vs predicted 3,059, 1,757"
+ },
+ {
+  "experiment": "E6",
+  "page": "e6-kv-precision",
+  "source": "results/analysis/e6_kv_precision/report.md",
+  "id": "H6.3",
+  "rule": "measured median extra peak memory (b-bit − bf16) within the predicted bounds at 4k, 8k, 16k × 8/4-bit. Supported ≥ 5/6, partly 3–4, not ≤ 2",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "6/6 within bounds: 4k 8-bit +0.55 GB; 4k 4-bit +0.59 GB; 8k 8-bit +1.37 GB; 8k 4-bit +1.25 GB; 16k 8-bit +3.12 GB; 16k 4-bit +2.87 GB"
+ },
+ {
+  "experiment": "E7",
+  "page": "e7-serving",
+  "source": "results/analysis/e7_serving/report.md",
+  "id": "H7.1",
+  "rule": "median step time within ±15% of the bandwidth model, overhead + (weights + B · KV(L)) / bandwidth, in each of the 8 cells. Supported ≥ 7/8, partly 4–6, not ≤ 3",
+  "verdict": "partly",
+  "verdict_text": "partly",
+  "evidence": "4/8 within ±15%: L=128 B=1 18.1 vs 18.0 ms (+0%); L=128 B=2 19.4 vs 18.1 ms (+7%); L=128 B=4 24.1 vs 18.1 ms (+33% ✗); L=128 B=8 25.9 vs 18.3 ms (+42% ✗); L=4,096 B=1 19.9 vs 19.0 ms (+5%); L=4,096 B=2 22.4 vs 20.0 ms (+12%); L=4,096 B=4 29.8 vs 22.0 ms (+35% ✗); L=4,096 B=8 37.3 vs 26.0 ms (+43% ✗)"
+ },
+ {
+  "experiment": "E7",
+  "page": "e7-serving",
+  "source": "results/analysis/e7_serving/report.md",
+  "id": "H7.1b",
+  "rule": "median step time within ±15% of the E5 staircase, probe(B) − KV(8,172) / bandwidth + B · KV(L) / bandwidth, in each of the 8 cells. Supported ≥ 7/8, partly 4–6, not ≤ 3",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "7/8 within ±15%: L=128 B=1 18.1 vs 18.4 ms (-2%); L=128 B=2 19.4 vs 21.6 ms (-10%); L=128 B=4 24.1 vs 29.8 ms (-19% ✗); L=128 B=8 25.9 vs 28.7 ms (-10%); L=4,096 B=1 19.9 vs 19.4 ms (+3%); L=4,096 B=2 22.4 vs 23.5 ms (-4%); L=4,096 B=4 29.8 vs 33.7 ms (-12%); L=4,096 B=8 37.3 vs 36.4 ms (+2%)"
+ },
+ {
+  "experiment": "E7",
+  "page": "e7-serving",
+  "source": "results/analysis/e7_serving/report.md",
+  "id": "H7.2",
+  "rule": "median TTFT within ±25% of B · prefill FLOPs(L) / R + t0 at B ∈ {2, 4, 8} × both lengths (6 cells). Supported ≥ 5/6, partly 3–4, not ≤ 2",
+  "verdict": "supported",
+  "verdict_text": "supported",
+  "evidence": "5/6 within ±25%: L=128 B=2 0.73 vs 0.53 s (+37% ✗); L=128 B=4 1.21 vs 1.02 s (+19%); L=128 B=8 2.18 vs 1.99 s (+9%); L=4,096 B=2 17.22 vs 16.62 s (+4%); L=4,096 B=4 34.22 vs 33.19 s (+3%); L=4,096 B=8 68.18 vs 66.34 s (+3%)"
+ }
+]

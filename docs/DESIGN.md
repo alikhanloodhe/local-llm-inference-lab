@@ -1,9 +1,8 @@
-# Open LLM Systems Lab: Design Document
+# Open LLM Systems Lab: Study Protocol
 
-**Status:** v1.4 (M0–M3 done; E3–E10 scope review 2026-12-05: E9 removed, E4 grid cut, low-value hypotheses dropped) · **Date:** 2026-12-05
+**Status:** complete (E0–E7 and E10 run and reported, 2026-12-06) · **Date:** 2026-12-07
 **Hardware:** MacBook Pro, Apple M4 Pro (14-core CPU, 20-core GPU), 24 GB unified memory, macOS
-**How to use this document:** it is the single source of truth for scope, methodology and build order.
-Each build module (§11) is implemented and reviewed one at a time. When a decision changes, update this file first.
+**What this document is:** the study design. For each experiment: the question, the hypotheses with numeric predictions, and the rule that decides each verdict, with the date it was written. Rules were written before the runs they judge; changes made after seeing data are marked as such, and analyses added afterwards are labelled exploratory.
 
 ---
 
@@ -63,7 +62,7 @@ E0 is implemented as `lab calibrate`, which writes the measured values to `resul
 - **Bandwidth constant:** the 4-bit quantized matrix-vector kernel (65536×8192, group 64), because that is the operation decode actually runs. A plain reduce and a copy are measured alongside it for comparison.
 - **Overhead method:** t_token(0.5B) − weight_bytes / BW_qmatvec. This assumes t_token = overhead + bytes/BW, which M1 tests across four sizes.
 
-**Pilot evidence (Ollama, Nov 2026):** the bandwidth model already explains decode speed. Measured speeds were 80–99% of 273 GB/s ÷ model size for llama3.2:3b (109 tok/s), mistral:7b (54) and qwen2.5:7b (57.5). See §14.
+**Pilot evidence (Ollama, Nov 2026):** the bandwidth model already explains decode speed. Measured speeds were 80–99% of 273 GB/s ÷ model size for llama3.2:3b (109 tok/s), mistral:7b (54) and qwen2.5:7b (57.5). See §13.
 
 ---
 
@@ -78,7 +77,7 @@ E0 is implemented as `lab calibrate`, which writes the measured values to `resul
 - Every size has an official bf16 checkpoint, so quantization can be done locally under full control.
 - It has a 32k context window and uses grouped-query attention (GQA) with **different KV-head counts across sizes**, which gives the KV-cache experiments real contrast.
 - It is well supported in MLX.
-- Qwen3 was considered and rejected as the primary family: its thinking mode adds a confound to timing and evaluation. See §13.
+- Qwen3 was considered and rejected as the primary family: its thinking mode adds a confound to timing and evaluation.
 
 ### 4.2 Architecture facts (verified from `config.json`, 2026-12-01)
 
@@ -129,7 +128,7 @@ Locally converted models are written by `mlx_lm.convert`, with group size 64 for
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Interfaces:  CLI (`lab …`)  ·  Streamlit dashboard  ·  FastAPI│
+│ Interfaces:  CLI (`lab …`)  ·  static results site (M8)       │
 └───────────────────────────────┬──────────────────────────────┘
 ┌───────────────────────────────▼──────────────────────────────┐
 │ Experiment Manager: YAML config → validated (pydantic) →     │
@@ -221,7 +220,7 @@ preflight: {require_ac_power: true, max_background_cpu: 20}
 | Decode throughput | (output_tokens − 1) / (t_last − t_first) | median, 95% CI |
 | End-to-end latency | request → last token; always shown with output length | median, p95 |
 | Resident memory | `mx.get_active_memory()` at the last token: weights + KV + small buffers (tests H1.4) | median |
-| Peak memory | `mx.get_peak_memory()` per request + process RSS; adds the prefill transient (§11.1) | max |
+| Peak memory | `mx.get_peak_memory()` per request + process RSS; adds the prefill transient (§11) | max |
 | Request throughput | completed requests / wall time (concurrency runs) | mean |
 | Chars/sec | decode tok/s × chars per token (only for cross-tokenizer comparisons) | median |
 
@@ -245,7 +244,7 @@ Cold and warm requests are stored separately (`cold_load` flag), and a load is n
 - **Split:** stratified, seeded. 50 items go to `dev` (prompt tuning allowed) and 150 to `test` (held out; touched only by final runs). The manifest stores item hashes, so silently editing an item is detectable.
 - **Scaling up:** the sources are large, so any experiment that needs tighter CIs can draw more items (e.g. 200 GSM8K items for quantization sensitivity) through a separate manifest.
 - **Synthetic extraction generator:** it builds records (invoice, meeting, task, shipping notice) from *templates* with random field values. The labels are therefore exact, and templates can be held out.
-- **Human evaluation:** 10 summaries per configuration are rated 1–5 for faithfulness, coverage and fluency in a blind, shuffled Streamlit rating page. The report includes the correlation between ROUGE-L and the human ratings.
+- **Human evaluation:** 10 summaries per configuration are rated 1–5 for faithfulness, coverage and fluency in a blind, shuffled Streamlit rating page. *(Dropped 2026-12-06: no hypothesis depends on it.)* The report includes the correlation between ROUGE-L and the human ratings.
 - **LLM judge (optional, never alone):** a judge is used only if its agreement with the human ratings is measured and reported. If one is used, it must not be from the Qwen family (self-preference bias).
 
 ### 6.2 Evaluators (one module each)
@@ -277,7 +276,7 @@ Cold and warm requests are stored separately (`cold_load` flag), and a load is n
 
 ## 8. Experiments
 
-Each experiment lists: question → hypotheses with predictions → design → outputs → the interview question it lets you answer *with your own data*.
+Each experiment lists: question → hypotheses with predictions → design → outputs → what it shows.
 
 ### E0: Hardware calibration (prerequisite)
 - **Measure:**
@@ -301,19 +300,19 @@ Each experiment lists: question → hypotheses with predictions → design → o
 
   Expected k ≈ 0.8–0.9. **Prediction of failure:** 0.5B (and possibly 1.5B) falls well below its line, because fixed per-token overhead dominates once the weights are tiny.
 - **H1.2 Prefill is compute-bound.** Prefill tok/s scales ≈ 1/N, and prefill throughput is ≥10× decode throughput at every size.
-- **H1.2b Prefill ÷ decode ratio from the constants** *(added 2026-12-03, after M1; H1.2 is kept unchanged and still reported).* The ≥10× threshold of H1.2 was a rule of thumb, not derived. Derivation: prefill ≈ compute / (2N) and decode ≈ BW / (N · bytes per weight), so N cancels and prefill ÷ decode ≈ compute · bytes per weight / (2 · BW): about 9× for 4-bit (0.5625 B/weight) and about 31× for bf16 on this machine. Per model, the predicted ratio is the prefill ceiling ÷ the E0 decode ceiling (both at full efficiency). **Rule:** the measured ratio is within ±15% of the predicted ratio for every model with ≥ 2B non-embedding parameters (3B and up). 0.5B and 1.5B are reported but not tested: the per-token overhead slows their decode, so their ratio is expected to be above the prediction. (M1's measurements were known when this rule was written; E1 is its first test.)
+- **H1.2b Prefill ÷ decode ratio from the constants** *(added 2026-12-03, after the first benchmark (§11); H1.2 is kept unchanged and still reported).* The ≥10× threshold of H1.2 was a rule of thumb, not derived. Derivation: prefill ≈ compute / (2N) and decode ≈ BW / (N · bytes per weight), so N cancels and prefill ÷ decode ≈ compute · bytes per weight / (2 · BW): about 9× for 4-bit (0.5625 B/weight) and about 31× for bf16 on this machine. Per model, the predicted ratio is the prefill ceiling ÷ the E0 decode ceiling (both at full efficiency). **Rule:** the measured ratio is within ±15% of the predicted ratio for every model with ≥ 2B non-embedding parameters (3B and up). 0.5B and 1.5B are reported but not tested: the per-token overhead slows their decode, so their ratio is expected to be above the prediction. (The first benchmark's measurements were known when this rule was written; E1 is its first test.)
 - **H1.3 Accuracy rises with size, with diminishing returns.** Closed-book QA (knowledge) is the most size-sensitive category. Extraction and instruction following saturate early. Diminishing returns are quantified as accuracy gained per extra GB and per extra ms/token.
-  **Rules (fixed 2026-12-03, before the test split was run; agreed with the user).** All on the 150-item test split, greedy. Every comparison between models is **paired**: all models answer the same items, so the CI is a bootstrap over items of the per-item score difference (10,000 resamples, stratified by category; the same resamples for every quantity). "Overall" = the mean of the six category scores (macro average, so QA and extraction with 30 items do not outweigh the others).
+  **Rules (fixed 2026-12-03, before the test split was run).** All on the 150-item test split, greedy. Every comparison between models is **paired**: all models answer the same items, so the CI is a bootstrap over items of the per-item score difference (10,000 resamples, stratified by category; the same resamples for every quantity). "Overall" = the mean of the six category scores (macro average, so QA and extraction with 30 items do not outweigh the others).
   - **H1.3a (rises with size).** Overall accuracy rises at every step 0.5B → 1.5B → 3B → 7B → 14B. *Supported:* every step's paired 95% CI is above 0. *Partly:* every point estimate rises, but some CI includes 0. *Not supported:* some step's point estimate falls.
   - **H1.3b (diminishing returns).** Gain per doubling of parameters (gain / log2 of the size ratio) is smaller for 7B → 14B than for 0.5B → 1.5B. *Supported:* the paired 95% CI of (early − late) is above 0. *Partly:* the point estimate is smaller but the CI includes 0. *Not supported:* otherwise.
   - **H1.3c (knowledge needs size).** QA has the largest 0.5B → 14B gain of the six categories. *Supported:* QA's point gain is the largest and its paired CI is above 0. *Partly:* QA is second, or largest with a CI including 0. *Not supported:* otherwise. (Gains of different categories are compared on point estimates; with 22–30 items each, this ranking is noisy and is reported as such.)
   - **H1.3d (extraction saturates).** Extraction gains less than 0.05 from 7B → 14B. *Supported:* the upper end of the paired 95% CI is below 0.05. *Partly:* the point estimate is below 0.05 but the CI's upper end is not. *Not supported:* the point estimate is ≥ 0.05. Caveat: 7B already scores 0.99 on dev, so a ceiling effect makes this a weak test; it is reported as such.
   - **Limitation.** All sizes are the Instruct models (pre-training + the same post-training recipe), so "size" includes how well post-training worked at each size; it is the main variable, not a perfectly isolated one.
   - **Order (Task 2).** First all five sizes on `dev`; the small models' answers are read by hand to check the evaluators. Fixes are made only then, and prompts and evaluators are frozen before the test split is run.
-  - **Dev audit result (2026-12-03, run `20261203-231525-e1_eval_dev`).** All wrong answers of 0.5B–3B were read next to their scores. Extraction, QA, grounded and IFEval scoring agreed with human judgement; the 7 truncations were all repetition loops (0.5B and 1.5B), a real model failure. **One evaluator bug, fixed:** when the "Final answer" marker was followed by the number on the next lines (markdown or LaTeX `\boxed{}`), the math parser returned no number and skipped its fallback. It now takes the first `\boxed{}` number, else the first number, after the last marker; else the last number in the response. Re-scoring changed 4 dev answers, 2 of them to correct (1.5B math 0.57 → 0.86); M2's 7B run was unchanged. **Prompts and evaluators were frozen after this fix, before the first test run.**
+  - **Dev audit result (2026-12-03, run `20261203-231525-e1_eval_dev`).** All wrong answers of 0.5B–3B were read next to their scores. Extraction, QA, grounded and IFEval scoring agreed with human judgement; the 7 truncations were all repetition loops (0.5B and 1.5B), a real model failure. **One evaluator bug, fixed:** when the "Final answer" marker was followed by the number on the next lines (markdown or LaTeX `\boxed{}`), the math parser returned no number and skipped its fallback. It now takes the first `\boxed{}` number, else the first number, after the last marker; else the last number in the response. Re-scoring changed 4 dev answers, 2 of them to correct (1.5B math 0.57 → 0.86); the earlier 7B dev run was unchanged. **Prompts and evaluators were frozen after this fix, before the first test run.**
   - **Test audit (2026-12-04, run `20261203-233830-e1_eval_test`); nothing was changed, since the test split is frozen.** Item-level flaws: instruction-3425 asks for ≥1200 words, which is impossible within `max_tokens` 1024 (~750–800 words); instruction-1216 (≥800 words) is borderline (7B was truncated); in QA, the "Big Mac" item gives credit for echoing the question (its alias list contains "Big Mac"). To interpret carefully: every grounded "hallucination" of 3B–14B comes from the same 2 SQuAD 2.0 false-premise items ("Philo of Pneumatica", "most of the forces"), so the models accepted a wrong premise rather than inventing facts; grounded token F1 penalizes full-sentence answers (7B), mixing correctness with brevity.
-  - **Sensitivity analysis (decided 2026-12-04 with the user, before any H1.3 analysis code was written).** The **primary** H1.3a–d verdicts use all 150 test items exactly as pre-registered. A **sensitivity** analysis, labelled as added after the test audit, repeats every verdict (1) without instruction-3425, instruction-1216 and the QA Big Mac item, and (2) with grounded answerable items scored by gold containment (whole tokens, as in QA) instead of token F1. The report states whether any verdict changes. Re-running with a larger token limit was rejected: changing the protocol after seeing test results; it is noted for a future `core_v2`.
-  - **Exploratory ceiling analysis (added 2026-12-04 after the H1.3 analysis, at the user's suggestion; not pre-registered).** The report adds, for 7B vs 14B, per-category counts of items only one model wins and of items all models get right or wrong, plus the 7B→14B step restricted to categories where 7B scores < 0.9. Math (7B = 1.00) and extraction (0.98) cannot separate the two; restricted to the other four categories, the step is +0.041 (CI −0.025 to +0.109) vs +0.020 overall. Conclusion to state: *no evidence of a gain on this item mix*, not *evidence of no gain*. A harder 7B-vs-14B item set is a possible follow-up after E2.
+  - **Sensitivity analysis (decided 2026-12-04, before any H1.3 analysis code was written).** The **primary** H1.3a–d verdicts use all 150 test items exactly as pre-registered. A **sensitivity** analysis, labelled as added after the test audit, repeats every verdict (1) without instruction-3425, instruction-1216 and the QA Big Mac item, and (2) with grounded answerable items scored by gold containment (whole tokens, as in QA) instead of token F1. The report states whether any verdict changes. Re-running with a larger token limit was rejected: changing the protocol after seeing test results; it is noted for a future `core_v2`.
+  - **Exploratory ceiling analysis (added 2026-12-04 after the H1.3 analysis; not pre-registered).** The report adds, for 7B vs 14B, per-category counts of items only one model wins and of items all models get right or wrong, plus the 7B→14B step restricted to categories where 7B scores < 0.9. Math (7B = 1.00) and extraction (0.98) cannot separate the two; restricted to the other four categories, the step is +0.041 (CI −0.025 to +0.109) vs +0.020 overall. Conclusion to state: *no evidence of a gain on this item mix*, not *evidence of no gain*. A harder 7B-vs-14B item set is a possible follow-up after E2.
 - **H1.4 Memory ≈ weights + KV(num_ctx) + buffers.** Measured resident memory is within 10% of the prediction.
 - **Answers:** *"How would you decide whether a larger model is worth its inference cost?"*
 
@@ -328,10 +327,10 @@ Each experiment lists: question → hypotheses with predictions → design → o
 - **Headline chart:** quality vs memory, all configurations from E1 and E2, with the Pareto frontier.
 - **Answers:** *"What is quantization and why does it save memory?"*, *"Why might 4-bit not be faster?"*, *"Which tasks are most sensitive?"*
 - **Conversion (M3 Task 4, 2026-12-04).** `lab convert` runs `mlx_lm.convert` (mlx-lm 0.32.2, affine, group 64, default rule: every 2-D Linear/Embedding weight is quantized, norms and attention biases stay 16-bit) on the pinned bf16 snapshots. `conversion.json` beside each model records source revision, versions, settings and file hashes.
-  - **Scale/bias dtype: bf16, chosen by the user** (the mlx-lm default, taken from the source config). The model then computes in bf16 like the bf16 reference, so bit width is the only variable. Forcing float16 was rejected because it would add the compute format as a second variable.
-  - **Not byte-identical to mlx-community's 4-bit** (used in E1). That model stores scales/biases in float16 (so it computes in float16) and was made with mlx-lm 0.18.1. Even when converted with float16, ~3% of codes differ (one step each). Weight error is the same: whole-model RMS error 9.401% (ours) vs 9.395% (float16 conversion). Task 5 measures `qwen7b-q4-local` vs `qwen7b-q4` as a side comparison: same weights in effect, different compute dtype.
+  - **Scale/bias dtype: bf16** (the mlx-lm default, taken from the source config). The model then computes in bf16 like the bf16 reference, so bit width is the only variable. Forcing float16 was rejected because it would add the compute format as a second variable.
+  - **Not byte-identical to mlx-community's 4-bit** (used in E1). That model stores scales/biases in float16 (so it computes in float16) and was made with mlx-lm 0.18.1. Even when converted with float16, ~3% of codes differ (one step each). Weight error is the same: whole-model RMS error 9.401% (ours) vs 9.395% (float16 conversion). The E2 speed run measures `qwen7b-q4-local` vs `qwen7b-q4` as a side comparison: same weights in effect, different compute dtype.
   - **Disk size vs prediction** (from the source safetensors headers): within +0.006% for all 6 models. 7B: 8.09 / 6.19 / 4.28 / 3.33 GB (8/6/4/3-bit) vs bf16 15.23 GB; 3B: 3.28 / 1.74 GB. Each conversion takes 4–8 s.
-- **Speed + memory rules (M3 Task 5, approved by the user 2026-12-04, written before the run `configs/experiments/e2_speed.yaml`).** Workload identical to `e1_speed`. Models: 7B bf16/8/6/4/3, 3B bf16/8/4 (local conversions) and the mlx-community 7B 4-bit as a side comparison (float16 compute, not part of the H2.3 test).
+- **Speed + memory rules (2026-12-04, written before the run `configs/experiments/e2_speed.yaml`).** Workload identical to `e1_speed`. Models: 7B bf16/8/6/4/3, 3B bf16/8/4 (local conversions) and the mlx-community 7B 4-bit as a side comparison (float16 compute, not part of the H2.3 test).
   - **H2.1:** resident memory at the last token within ±10% of weights + KV cache for every model; memory saved vs the same-size bf16 model reported (predicted vs measured).
   - **H2.2:** decode within ±10% of the overhead-adjusted prediction 1 / (1.14 ms + bytes/236 GB/s) for every model. Predicted (tok/s): 7B 16 / 30 / 39 / 55 / 69 (bf16/8/6/4/3); 3B 37 / 66 / 116 (bf16/8/4). The spec-bandwidth ceilings (7B 19 / 36 / 47 / 68 / 87) are reported, not tested; the earlier 69/89 above were rough.
   - **H2.3:** no quantized model converted from 7B bf16 has prefill throughput more than 5% above 7B bf16's (median over prompts; 5% = noise margin). 3B variants and the side model are reported, not tested. Verdict: supported if all pass, partly if some, not supported if none.
@@ -340,7 +339,7 @@ Each experiment lists: question → hypotheses with predictions → design → o
   - **Post-hoc explanation of the prefill ratios (not pre-registered).** Quantized prefill is slightly *faster* (q4 1.03×, q3 1.04×; the CIs do not overlap bf16's), not slower as DESIGN's "dequantization adds work" suggested. Model: TTFT = compute + one read of all weights (bf16 7B: 14.2 GB / 236 GB/s = 60 ms of its 1263 ms). Subtracting the bytes each format saves predicts every quantized TTFT within ±14 ms (7B q8/q4/q3, 3B q8/q4), except 6-bit: +47 ms slower than predicted. Guess, not tested: 6-bit codes do not divide a 32-bit word evenly, so unpacking costs more. Dequantization cost is not measurable at 583 prompt tokens.
   - **Compute format (side comparison):** mlx-community 7B 4-bit (float16) vs local 4-bit (bf16): decode 54.2 vs 53.9 tok/s, prefill 479 vs 477. No practical difference on the M4 Pro.
   - **Session-to-session drift:** the same `qwen7b-q4` decoded at 56.7 tok/s in E1 (2026-12-03) and 54.2 here (−4.4%), larger than either run's CI. Compare speeds within one run (randomized blocks); across runs, differences under ~5% are not meaningful.
-- **Quality rules (M3 Task 6a, approved by the user 2026-12-04, written before the run `configs/experiments/e2_eval_test.yaml`).** The 8 local models (7B bf16/8/6/4/3, 3B bf16/8/4) on the core_v1 test split (150 items), settings identical to `e1_eval_test` (greedy, 1024 tokens, frozen prompts and evaluators). Same statistics as H1.3: macro overall, paired stratified bootstrap (10,000 draws, seed 0, every model on the same draws), 95% percentile CI. Δ = quantized − bf16 of the same size. Primary verdicts on all items; the E1 sensitivity variants (without the 3 flawed items; grounded by containment) are reported. The mlx-community 4-bit answers from `e1_eval_test` (7B, 3B) are a side comparison, not part of any verdict. *Partly* follows the H1.3 convention: the direction holds but the CI condition does not.
+- **Quality rules (2026-12-04, written before the run `configs/experiments/e2_eval_test.yaml`).** The 8 local models (7B bf16/8/6/4/3, 3B bf16/8/4) on the core_v1 test split (150 items), settings identical to `e1_eval_test` (greedy, 1024 tokens, frozen prompts and evaluators). Same statistics as H1.3: macro overall, paired stratified bootstrap (10,000 draws, seed 0, every model on the same draws), 95% percentile CI. Δ = quantized − bf16 of the same size. Primary verdicts on all items; the E1 sensitivity variants (without the 3 flawed items; grounded by containment) are reported. The mlx-community 4-bit answers from `e1_eval_test` (7B, 3B) are a side comparison, not part of any verdict. *Partly* follows the H1.3 convention: the direction holds but the CI condition does not.
   - **H2.4a (8-bit ≈ lossless).** *Supported:* the CI of Δ(7B 8-bit) lies inside ±0.05. *Partly:* the point estimate is inside ±0.05, the CI is not. *Not supported:* the point estimate is outside ±0.05.
   - **H2.4b (4-bit: small loss).** *Supported:* Δ(7B 4-bit) ≥ −0.05 and its CI lower end > −0.10. *Partly:* one of the two holds. *Not supported:* neither.
   - **H2.4c (3-bit: clear loss).** *Supported:* the CI of Δ(7B 3-bit) is entirely below 0. *Partly:* the point estimate is below 0, the CI includes 0. *Not supported:* the point estimate is ≥ 0.
@@ -360,7 +359,7 @@ Each experiment lists: question → hypotheses with predictions → design → o
   - **First divergence at token 0 is real:** on extraction, the first token is a near-tie between `{` and ```` ```json ````. Quantization flips it on 28–29 of 30 items. The lenient JSON parse accepts both, so the score is unchanged.
   - **Side comparison:** mlx-community 4-bit (float16 scales) scores 0.697 vs 0.662 for the local 4-bit, and only 54% of their outputs are identical. Two 4-bit conversions with equal weight error differ by about as much as 8-bit differs from 4-bit. On 150 items, the choice of 4-bit conversion is noise-level.
   - 6-bit is above bf16 (+0.022, CI includes 0): noise, not a gain.
-- **Perplexity rules (M3 Task 6b, 2026-12-04, written before the run `lab ppl configs/experiments/e2_perplexity.yaml`; data, size and windowing chosen by the user).**
+- **Perplexity rules (2026-12-04, written before the run `lab ppl configs/experiments/e2_perplexity.yaml`).**
   - **Data:** WikiText-2 raw test (`Salesforce/wikitext` @ `b08601e0`, file sha256 pinned in the config). Rows are joined as stored and tokenized once with the Qwen2.5 tokenizer; the run checks that every model gives identical tokens.
   - **Windows:** the first 98 non-overlapping windows of 1024 tokens (100,352 tokens; 1023 scored per window).
   - **Models:** the 8 local models, plus mlx-community 7B and 3B 4-bit as a side comparison.
@@ -395,10 +394,10 @@ Each experiment lists: question → hypotheses with predictions → design → o
     - 8-bit ratio 0.018 vs 0.006 predicted (3× higher); 6-bit 0.042 vs 0.060.
     - Both are tiny in absolute terms (≤ 0.004 nats). Not explained: the error is not spread evenly across tensors, and only 5 layers were sampled.
   - **H2.6c supported:** 7B 4-bit − 3B bf16 = −0.071 nats (CI −0.082 to −0.059). Perplexity settles what the 150-item accuracy test (H2.5) could not.
-  - **Side comparison:** mlx-community 4-bit vs local 4-bit differ by 0.001 nats (7B 8.812 vs 8.803; 3B equal). So the 0.035 accuracy gap in Task 6a came from near-tie argmax flips on a small item set, not from a quality difference: the two conversions are equally good.
+  - **Side comparison:** mlx-community 4-bit vs local 4-bit differ by 0.001 nats (7B 8.812 vs 8.803; 3B equal). So the 0.035 accuracy gap in the E2 quality run came from near-tie argmax flips on a small item set, not from a quality difference: the two conversions are equally good.
 - **Memory–quality trade-off (M3 Task 7, 2026-12-04; `lab analyze configs/analysis/e2.yaml`, section in `results/analysis/e2_quantization/report.md` + `pareto_accuracy_memory.png`).**
   - **Scope:** all 13 configurations from E1 and E2. Accuracy is bootstrapped together (same items, same draws). Memory and decode speed come from the speed runs (the E2 run for models measured in both). Perplexity is shown where measured.
-  - **Frontier rule (chosen by the user):** point estimates, with CIs drawn. A configuration is on the frontier if no other uses no more memory with a higher accuracy.
+  - **Frontier rule:** point estimates, with CIs drawn. A configuration is on the frontier if no other uses no more memory with a higher accuracy.
   - **Frontier:** 0.5B 4-bit (0.30 GB, 0.216) → 1.5B 4-bit (0.91, 0.464) → 3B 4-bit (1.78, 0.616) → 3B 8-bit (3.32, 0.633) → 7B 4-bit (4.35, 0.697) → 14B 4-bit (8.51, 0.717).
   - **What it shows:**
     - At any memory budget, the better buy is more parameters at 4-bit, not fewer at higher precision. 7B 6-bit, 7B 8-bit, 7B bf16 and 3B bf16 are all dominated.
@@ -408,7 +407,7 @@ Each experiment lists: question → hypotheses with predictions → design → o
 
 ### Scope review of E3–E10 (2026-12-05, before any of them was built)
 
-The user asked to keep only experiments that reveal something, not to maximize their number. Each remaining hypothesis was kept only if it passes all four tests:
+The goal was to keep only experiments that reveal something, not to maximize their number. Each remaining hypothesis was kept only if it passes all four tests:
 
 1. It makes a prediction that could fail.
 2. It is not true by construction.
@@ -427,8 +426,8 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
   - diversity (share identical to the greedy output, distinct outputs, first divergence position);
   - **next-token entropy measured from logprobs**;
   - share of item pairs whose texts differ but are both correct.
-- **What E3 shows (user's framing, 2026-12-05):** raising T (1) makes answers random, (2) moves them away from the right answer, and (3) at high T makes them unreadable. The report is organised in that order.
-- **Sampler check (formerly H3.2; reclassified as a validity check on 2026-12-05, user's decision):** sampling at temperature T reproduces the greedy output with probability Π_t p_T(y_t | y_<t), where p_T = softmax(z/T) and y is the greedy output.
+- **What E3 shows (framing, 2026-12-05):** raising T (1) makes answers random, (2) moves them away from the right answer, and (3) at high T makes them unreadable. The report is organised in that order.
+- **Sampler check (formerly H3.2; reclassified as a validity check on 2026-12-05):** sampling at temperature T reproduces the greedy output with probability Π_t p_T(y_t | y_<t), where p_T = softmax(z/T) and y is the greedy output.
   - This is the chain rule of probability, true by definition, so it is not a hypothesis about LLMs. What can fail is whether the real system meets its assumptions:
     - the sampler draws softmax(z/T) and nothing else;
     - the logits during generation equal our recomputed ones;
@@ -443,15 +442,15 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **H3.5** A majority vote over 5 samples at T=0.7 is ≥ greedy accuracy on math (self-consistency). Tested on 1.5B only: 7B math is at the ceiling (0.96–1.00 in E1/E2), so it cannot improve.
 - **Mechanism figure:** for a fixed prefix, plot the actual next-token distribution at each T. This shows the flattening directly from the model's logits. It needs no generation.
 - **M4 Task 1 protocol (written 2026-12-05, before the greedy run):**
-  - Greedy run `configs/experiments/e3_greedy.yaml` (T = 0, max 1024 tokens, E1's settings) on the E3 items, dev + test (user's choice D2). Its texts must equal E1's for the same items (determinism check).
-  - `lab e3-predict` recomputes each step's distribution with one forward pass over prompt + answer (user's choice D1), in float32. A step where the generated token is not the forward pass's arg-max is counted and reported (a near-tie computed slightly differently with and without the KV cache).
-  - **H3.2 prediction:** for each model, T and category, the expected share identical to greedy = mean over items of Π_t p_T(y_t), including the final EOS. Its 95% interval is what 5 seeds per item would show if the prediction is exact (Binomial(5, P_i) per item, simulated). Task 2's verdict rule compares the measured share with this interval.
+  - Greedy run `configs/experiments/e3_greedy.yaml` (T = 0, max 1024 tokens, E1's settings) on the E3 items, dev + test. Its texts must equal E1's for the same items (determinism check).
+  - `lab e3-predict` recomputes each step's distribution with one forward pass over prompt + answer, in float32. A step where the generated token is not the forward pass's arg-max is counted and reported (a near-tie computed slightly differently with and without the KV cache).
+  - **H3.2 prediction:** for each model, T and category, the expected share identical to greedy = mean over items of Π_t p_T(y_t), including the final EOS. Its 95% interval is what 5 seeds per item would show if the prediction is exact (Binomial(5, P_i) per item, simulated). The sampling run's verdict rule compares the measured share with this interval.
   - **H3.3 mechanism check:** the mean probability of the greedy token (over each answer's steps, then over items) is higher for 7B than for 1.5B. Supported if the paired, stratified bootstrap 95% CI of 7B − 1.5B is above 0; partly if the difference is positive but the CI includes 0; not supported if it is ≤ 0. Caveat: each model is measured on its own greedy answer, so the two answers differ.
   - **Mechanism-figure prefix**, chosen by a fixed rule. First rule: the 7B step whose second-highest probability is largest. It picked an exact two-way tie ("February 1" vs "2", equal logits), which stays 50/50 at every T and so shows nothing. Replaced the same day (the figure is an illustration, not a test): among steps where the top two tokens hold < 85% of the probability, the one whose top token is closest to p = 0.5.
 - **M4 Task 2 verdict rules (written 2026-12-05, before the sampling run):**
   - **Run:** `configs/experiments/e3_sampling.yaml`: 1.5B and 7B, T ∈ {0.3, 0.7, 1.0, 1.3}, seeds 1234–1238 (the same 5 seeds at every T), top-p 1.0, top-k off, max 1024 tokens, E3 items. T = 0 is the Task 1 greedy run.
   - **Scoring:** each sample is scored with the frozen M2 evaluators. An item's score at a temperature is the mean over its 5 samples. Accuracy is the macro mean over math, QA and extraction. CIs come from a paired, stratified bootstrap over items (10,000 draws, seed 0), with every (model, T) on the same draws. "Correct" means a score of 1 (math, QA) or field F1 = 1 (extraction).
-  - **Sampler check (written as H3.2):** for each (model, T), the measured share of samples identical to the greedy text is compared with the Task 1 predicted 95% interval (all items). Supported (now "passes") if ≥ 7 of the 8 cells fall inside; partly if 5–6; not supported ("fails") if ≤ 4. Per category it is reported, not tested.
+  - **Sampler check (written as H3.2):** for each (model, T), the measured share of samples identical to the greedy text is compared with the predicted 95% interval (all items). Supported (now "passes") if ≥ 7 of the 8 cells fall inside; partly if 5–6; not supported ("fails") if ≤ 4. Per category it is reported, not tested.
   - **H3.3:** let Δ(T) = accuracy(T) − accuracy(greedy).
     - (i) Flat at small T: the CI of Δ(0.3) lies inside ±0.05 for both models.
     - (ii) Decline: the CI of Δ(1.3) is entirely below 0 for 1.5B.
@@ -471,7 +470,7 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
     - The cause is the design. mlx-lm draws each step's random numbers from the seed and the step index only, and the runner gave every item the same seeds (1234 + rep). Seed s therefore applies the same noise to all 110 items. Items share token pairs, so a seed tends to keep (or lose) the greedy path on many items at once.
     - Measured spread of the identical share between seeds is 3× the spread expected under independence on 1.5B (p < 0.001) and 2× on 7B (p ≈ 0.01). Seed 1234 is the lowest in all 8 cells. The 550 samples per cell behave like a few independent draws, so the predicted interval (which assumed independence) is far too narrow.
     - The report's "Validity checks" section computes this from the stored samples.
-    - **Fix (2026-12-05):** `benchmark.seed_scheme`, default `per_prompt`. Each generation's seed is a hash of (config seed, repetition, prompt id), so no two items share a random stream. The same seeds are reused at every T, so settings are still compared on matched draws. This E3 run is recorded as `seed_scheme: shared`. Not re-run (agreed 2026-12-05): the other three assumptions were confirmed directly, and the seed fix is covered by a test.
+    - **Fix (2026-12-05):** `benchmark.seed_scheme`, default `per_prompt`. Each generation's seed is a hash of (config seed, repetition, prompt id), so no two items share a random stream. The same seeds are reused at every T, so settings are still compared on matched draws. This E3 run is recorded as `seed_scheme: shared`. Not re-run (decided 2026-12-05): the other three assumptions were confirmed directly, and the seed fix is covered by a test.
     - Accuracy is barely affected: its seed-to-seed spread is at the independent level except 7B at T = 1.3 (2×, p = 0.007), so the H3.3–H3.5 CIs stand, with that caveat on 7B Δ(1.3).
   - **Unreadable output (exploratory, found by the hand audit, reported not tested):** 1.5B math at T = 1.3 hits the 1,024-token limit in 88% of samples and 89% are > 5% non-ASCII characters; both are ~0–1% at T = 1.0. On QA at T = 1.3, 16% (1.5B) and 10% (7B) of answers are script-mixing fragments, all wrong. 7B math stays readable (1–2%).
   - **Hand audit (16 T = 1.3 samples scored wrong):** all are real errors. 1.5B math degenerates: one unlikely token derails the reasoning, and the text becomes multilingual fragments until the 1,024-token limit (88% of samples at T = 1.3 vs 1% at T = 1.0). That is a cliff, not a gradual decline.
@@ -482,9 +481,9 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **Answers:** *"Why does temperature change the distribution but not the weights?"*
 
 ### E4: Top-p and top-k
-- **Question (reframed 2026-12-05, user's guideline: show behaviour, not definitions):** E3 found that at T = 1.3 the 1.5B model derails. One unlikely token from the far end of the distribution is picked, the text goes off course, and it collapses into script-mixing fragments: 88% of math samples. Top-p and top-k exist to cut off those unlikely tokens. **Does cutting them off stop high temperature from derailing the model?**
-- **Model: 1.5B only (user's choice, 2026-12-05).** That is where T = 1.3 breaks. 7B loses only 0.07 at T = 1.3, so it has little to rescue.
-- **Sampler:** mlx-lm 0.32.2 stock (user's choice D3 a). Top-p or top-k filters the *untempered* distribution first; temperature then flattens only the surviving tokens.
+- **Question (reframed 2026-12-05 to show behaviour, not definitions):** E3 found that at T = 1.3 the 1.5B model derails. One unlikely token from the far end of the distribution is picked, the text goes off course, and it collapses into script-mixing fragments: 88% of math samples. Top-p and top-k exist to cut off those unlikely tokens. **Does cutting them off stop high temperature from derailing the model?**
+- **Model: 1.5B only (chosen 2026-12-05).** That is where T = 1.3 breaks. 7B loses only 0.07 at T = 1.3, so it has little to rescue.
+- **Sampler:** mlx-lm 0.32.2 stock. Top-p or top-k filters the *untempered* distribution first; temperature then flattens only the surviving tokens.
 - **Part A (no generation, before the run):** recompute 1.5B's next-token distribution at every step of its greedy answers (E3 greedy run, all 110 items). Apply each setting exactly as the sampler does, using mlx-lm's own `apply_top_p` and `apply_top_k`, then softmax(·/T).
   - **Unlikely token:** one the model itself gives less than 1% probability at T = 1, before any filter.
   - **Risk of a setting:** expected number of unlikely tokens per answer, Σ_t (probability mass the sampler puts on unlikely tokens at step t), averaged over items. Also reported: P(at least one) = 1 − Π_t (1 − mass_t).
@@ -528,7 +527,7 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
   - the nucleus at T = 1.3 under the stock order vs temperature-first order. Under the stock order the nucleus does not depend on T; this shows what "top-p at T = 1.3" means in mlx-lm.
 - **Removed (2026-12-05):**
   - The 27-setting grid (3 T × 3 top-p × 3 top-k): nucleus sizes need no generation, and combining top-p *and* top-k tests no hypothesis.
-  - The 7B run (user's choice (a)).
+  - The 7B run.
 - **Run time:** about 30–45 min (20 passes over 110 items; top-k samples that derail run to 1,024 tokens), plus a few minutes for Part A.
 - **Answers:** *"What's the difference between top-k and top-p?"*, *"How does top-p interact with temperature?"*, *"Why do sampling defaults always include a truncation?"*
 
@@ -576,12 +575,12 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **Runs:**
   - speed and memory: `context_v1` context prompts at all 7 lengths, greedy, 128 tokens, EOS masked, 3 repetitions;
   - needle: 30 codes at each of 1k, 4k and 16k tokens (7 characters, inserted at a sentence end at 0.42–0.56 depth), greedy, max 16 tokens; correct if the code appears in the answer;
-  - math: the 120 `e10_math_v1` items with E1's prompt, greedy, max 1,024, at 8-bit and 4-bit. The bf16 answers are E10's 7B text-reasoning answers (user's choice a), after checking that 10 of them reproduce byte for byte.
+  - math: the 120 `e10_math_v1` items with E1's prompt, greedy, max 1,024, at 8-bit and 4-bit. The bf16 answers are E10's 7B text-reasoning answers, after checking that 10 of them reproduce byte for byte.
 - **Mechanism measurement (descriptive, run `20261205-182333-e5_predict`):** relative error of real keys and values (needle-4096-00) after quantization. Keys: 0.8% at 8-bit, 12.7% at 4-bit. Values: 0.6% and 10.2%. Key channels have outliers (largest ÷ median channel 7.9 on average, 77 in the last layer); values don't (2.0).
 - **H6.1 8-bit KV is lossless; 4-bit KV forgets, more so at long context.** A 4-bit cache perturbs every key by ~13%, and retrieving one code among L tokens needs its attention score to stay above all the others. The more competitors, the more often noise wins.
   - Rule: (a) 8-bit equals bf16: needle accuracy within ±0.10 at all 3 lengths, and math accuracy within ±0.05 with CI inside ±0.10. (b) 4-bit: the CI of needle accuracy (4-bit − bf16) at 16k is below 0, and the drop at 16k is larger than at 1k.
   - Supported if (a) and (b); partly if one; not if neither. Reported: math accuracy at 4-bit, and agreement with bf16 (the token at which the answer first differs).
-  - **Needle outcomes (added 2026-12-06 before the E6 results, user's choice; reported, no rule changes):** correct = the gold code appears in the answer (exact, case-sensitive); **forgot** = no gold code, but the answer contains a code-shaped string (a standalone run of 5–9 characters, all uppercase letters or digits); **broke** = empty after stripping, or not readable (fewer than half of its characters are ASCII letters, digits, spaces or punctuation); **no code** = readable text without a code-shaped string (e.g. "the text does not mention a code"). Math answers are also counted as broke when empty or unreadable by the same test.
+  - **Needle outcomes (added 2026-12-06 before the E6 results; reported, no rule changes):** correct = the gold code appears in the answer (exact, case-sensitive); **forgot** = no gold code, but the answer contains a code-shaped string (a standalone run of 5–9 characters, all uppercase letters or digits); **broke** = empty after stripping, or not readable (fewer than half of its characters are ASCII letters, digits, spaces or punctuation); **no code** = readable text without a code-shaped string (e.g. "the text does not mention a code"). Math answers are also counted as broke when empty or unreadable by the same test.
   - **Reproduction check (2026-12-06, run `20261206-001459-e6_repro`, `configs/experiments/e6_repro.yaml`):** 10 E10 7B text-reasoning items (seed-0 sample), bf16 cache: 10/10 identical byte for byte (text and token ids), so E10's answers are the bf16 math baseline.
 - **H6.2 A quantized cache is slower at short context and faster past a crossover length.**
   - Prediction: crossover L* = (fixed extra ms per step, measured at 128 and 512 tokens) ÷ (bytes saved per cached token / bandwidth). Calibration run `20261205-182045-e6_kv_calibration` gives a fixed extra cost of +0.35 ms (8-bit) and +0.31 ms (4-bit). Predicted **L* = 3,059 (8-bit), 1,757 (4-bit)**.
@@ -610,11 +609,11 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
   - Predicted step time ≈ (weight bytes + B × KV bytes read) / bandwidth + overhead, all from E0 constants and §4.2.
   - So aggregate tok/s should rise almost linearly with B at short contexts, and per-request latency only modestly.
   - The experiment reports where the measurement leaves the prediction, for example once compute starts to matter.
-- **Design (M6 Task 1, agreed 2026-12-06; written before any E7 run):**
+- **Design (2026-12-06, written before any E7 run):**
   - **Server:** `mlx_lm.server` 0.32.2 in its own process, 7B 4-bit, `--prompt-cache-size 0`, so every request prefills its full prompt (E5 already measured caching). Defaults kept: decode concurrency 32, prompt concurrency 8, prefill chunk 2,048.
     - Code facts: greedy requests without a seed are batched (`BatchGenerator`, continuous batching). Requests that arrive together are prefilled as one batch, then decoded as one batch.
   - **Client:** `lab e7-serve` (`src/lab/experiments/serving.py`), standard library only. Each block sends B streaming requests at the same instant. EOS is masked with a logit bias, so each request decodes exactly 128 tokens.
-  - **Grid:** L ∈ {128, 4,096} (`context_v1`; request i uses prompt i mod 2; the second length is the user's choice b) × B ∈ {1, 2, 4, 8}. 5 repetitions, cell order shuffled per repetition (seed 0), warm-up blocks at B = 1 and 8 for each L, 3 s cooldown.
+  - **Grid:** L ∈ {128, 4,096} (`context_v1`; request i uses prompt i mod 2) × B ∈ {1, 2, 4, 8}. 5 repetitions, cell order shuffled per repetition (seed 0), warm-up blocks at B = 1 and 8 for each L, 3 s cooldown.
   - **Per request:**
     - TTFT = from sending to the first text chunk.
     - Step time = (last chunk − first chunk) / (completion tokens − 1). Token counts come from the server's usage report, because it sends a chunk only when a token adds visible text.
@@ -624,10 +623,10 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **H7.1 rule (bandwidth model, as written above):** in each of the 8 cells, the measured median step time is within ±15% of the predicted value. Supported ≥ 7/8, partly 4–6, not ≤ 3.
   - Predicted 128 tokens: 18.0, 18.1, 18.1, 18.3 ms (B = 1, 2, 4, 8). 4k: 19.0, 20.0, 22.0, 26.0 ms.
   - **Expectation stated before the run:** the E5 small-batch probe suggests this misses at B ≥ 2, because MLX's quantized matmul costs more per pass above 1 token.
-- **H7.1b (user's choice a, the E5 staircase):** step(B, L) = probe(M = B) − KV(8,172) / bandwidth + B · KV(L) / bandwidth. The probe is one forward pass of M tokens over an 8,172-token cache (run `20261206-000707-e5_small_batch`). The weight and compute part is taken from the probe; each user adds its own KV read.
+- **H7.1b (the E5 staircase):** step(B, L) = probe(M = B) − KV(8,172) / bandwidth + B · KV(L) / bandwidth. The probe is one forward pass of M tokens over an 8,172-token cache (run `20261206-000707-e5_small_batch`). The weight and compute part is taken from the probe; each user adds its own KV read.
   - Predicted 128 tokens: 18.4, 21.6, 29.8, 28.7 ms. 4k: 19.4, 23.5, 33.7, 36.4 ms.
   - Same rule as H7.1. It tests whether a kernel effect measured on one sequence carries over to different users batched together.
-- **H7.2 (proposed in Task 1, approved by the user 2026-12-06): batching does not make prefill cheaper.** Prefill is already compute-bound (E5 H5.1), so B prompts prefilled as one batch cost B times one prompt, and each of them waits for all. TTFT(B, L) = B · prefill FLOPs(L) / R + t0, with R = 6.86 TFLOP/s and t0 = 41 ms from the E5 length sweep.
+- **H7.2 (added 2026-12-06, before the run): batching does not make prefill cheaper.** Prefill is already compute-bound (E5 H5.1), so B prompts prefilled as one batch cost B times one prompt, and each of them waits for all. TTFT(B, L) = B · prefill FLOPs(L) / R + t0, with R = 6.86 TFLOP/s and t0 = 41 ms from the E5 length sweep.
   - Predicted 128 tokens: 0.53, 1.02, 1.99 s (B = 2, 4, 8). 4k: 16.6, 33.2, 66.3 s.
   - Rule: the median TTFT is within ±25% of the prediction at B ∈ {2, 4, 8} × both lengths (6 comparisons). Supported ≥ 5/6, partly 3–4, not ≤ 2.
   - It fails if batching makes prefill more efficient (for example, short prompts that do not fill the GPU), or if the server serializes prompts so that early arrivals start sooner.
@@ -637,7 +636,7 @@ What was removed, and why, is listed at the end of each experiment. Hypothesis I
 - **Check C7.1 (reported, no rule):** the share of batched answers identical to the B = 1 answer for the same prompt. Batched kernels round differently, so a near-tie may flip.
 - **Results (M6 Task 2, 2026-12-06):** run `20261206-132919-e7_serving` (the first run, `20261206-125205-e7_serving`, failed its validity check and was repeated; see below). Report: `lab analyze configs/analysis/e7.yaml` → `results/analysis/e7_serving/` (`src/lab/analysis/serving_report.py`). Validity passed: 0 errors, exact token counts, 0 cached tokens, first tokens of a block within 0.06 step times.
   - **H7.1 partly (4/8):** the bandwidth model holds at B = 1–2 (128 tokens: 18.1, 19.4 ms vs 18.0, 18.1) but misses at B = 4–8 by +33% to +43% (128 tokens: 24.1, 25.9 ms vs 18.1, 18.3; 4k: 29.8, 37.3 vs 22.0, 26.0).
-  - **H7.1b supported (7/8):** the E5 staircase predicts the step time within −12% to +3%, except 128 tokens B = 4 (24.1 vs 29.8 ms, −19%). Throughput 55 → 103 → 166 → 308 tok/s at 128 tokens (5.6× for 8 users), 50 → 215 at 4k (4.3×). Each user slows from 55 to 39 tok/s (128) and from 50 to 27 tok/s (4k).
+  - **H7.1b supported (7/8):** the E5 staircase predicts the step time within −12% to +3%, except 128 tokens B = 4 (24.1 vs 29.8 ms, −19%). Throughput 55 → 103 → 166 → 308 tok/s at 128 tokens (5.6× for 8 users), 50 → 215 at 4k (4.3×). Each user slows from 55.3 to 38.5 tok/s (128) and from 50.3 to 26.8 tok/s (4k).
   - **H7.2 supported (5/6):** TTFT = B × one prefill: 4k 17.2, 34.2, 68.2 s vs 16.6, 33.2, 66.3 s predicted (all within 4%). The miss is 128 tokens B = 2 (+37%), explained by a fixed server cost of ~0.15–0.35 s per request.
   - **C7.1:** every batched answer is byte-identical to E5's direct-runtime answer. The server's B = 1 answer flips one near-tie per prompt, so the pre-registered shares read 0%. All answers are coherent.
   - **First run:** `mlx_lm.server` (Python `ThreadingHTTPServer`, listen backlog 5) reset 1–2 of 8 simultaneous connections, so the B = 8 blocks served 6–7 users. Fixed in the client (connections opened 5 ms apart, then a barrier sends together).
@@ -652,18 +651,18 @@ Removed 2026-12-01. Fine-tuning is demonstrated in a separate project. The ID E8
 It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization formats, so a difference cannot be attributed to the runtime. The comparison is also the kind of leaderboard this project avoids (§1.3), and it needed a 4.7 GB download. The ID is kept unused.
 
 ### E10: Structured output (what a format costs, and why)
-- **Question (reframed 2026-12-05, approved by the user):** what does a structured output format cost a model, and why? The test separates three possible causes: the JSON format itself, the loss of reasoning tokens, and the decoding mask.
+- **Question (reframed 2026-12-05):** what does a structured output format cost a model, and why? The test separates three possible causes: the JSON format itself, the loss of reasoning tokens, and the decoding mask.
 - **Why the original H10.2 was dropped:** our E1 runs already answer it. Prompt-only Qwen writes valid JSON at every size: valid after stripping code fences 1.00 / 0.95 / 0.97 / 1.00 / 1.00 (0.5B → 14B). The only "format failure" is a ```json fence. 0.5B's low field F1 (0.42) is wrong values inside valid JSON, so a constraint has almost nothing to fix.
 - **Mechanism:** constrained decoding sets the logit of every token that would break the schema to −∞ before sampling, so only tokens that keep the output valid can be chosen.
   - This guarantees **syntax** and adds no **knowledge**.
-  - Library: **llguidance** (user's choice). It compiles a JSON schema into a per-step token mask that handles multi-character tokens such as `{"`. Our own mlx-lm logits processor applies the mask.
+  - Library: **llguidance**. It compiles a JSON schema into a per-step token mask that handles multi-character tokens such as `{"`. Our own mlx-lm logits processor applies the mask.
   - **Implementation (2026-12-05, after the rules, changes no rule):** llguidance 1.9.1, the optional `constrained` dependency, wrapped by `src/lab/runtimes/constrained.py`.
     - llguidance's default JSON options: flexible whitespace, so the model may pretty-print as it does unconstrained.
     - Bitmask width = the model's logits width (7B pads its vocabulary to 152,064, 0.5B–3B to 151,936).
     - Tests check the mask token by token against the real Qwen tokenizer. They also check that the extraction schema accepts exactly what the grader's `conforms` accepts.
   - **Smoke test (0.5B, one problem):** prompt-only JSON wrote `"answer": 48 + (48 / 2) = 72`, doing its arithmetic inside the answer field. The constraint (answer must be a number) stops it at `48`. This is the kind of mask effect H10.3 can detect.
 - **Models:** 0.5B, 1.5B, 3B, 7B (4-bit). Greedy, max 1,024 tokens, E1's system prompt.
-- **Math items:** `e10_math_v1`, 120 GSM8K test items from the pinned core_v1 source, excluding core_v1's math items (user's choice b, built 2026-12-05).
+- **Math items:** `e10_math_v1`, 120 GSM8K test items from the pinned core_v1 source, excluding core_v1's math items (built 2026-12-05).
   - Gold audit: the parsed gold equals GSM8K's `####` line on all 120 items, and all 44 annotated arithmetic steps in 10 random solutions recompute exactly.
 - **Math conditions** (one greedy answer per item):
   1. **text, reasoning:** E1's prompt ("Reason step by step, then write … 'Final answer: <number>'").
@@ -672,7 +671,7 @@ It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization for
   4. **JSON, reasoning → answer, prompt-only:** the same prompt as 3, no mask.
   5. **JSON, answer → reasoning, constrained:** schema `{"answer": number, "reasoning": string}`. The answer is committed before any reasoning token exists.
   6. **JSON, answer only, constrained:** schema `{"answer": number}`.
-  - The JSON prompts name the keys in schema order. JSON answers are read with the M2 lenient parser. The answer is the `answer` field, correct if it equals the gold within 1e-6 relative. A missing or unparseable answer counts as wrong.
+  - The JSON prompts name the keys in schema order. JSON answers are read with the lenient extraction parser (§12). The answer is the `answer` field, correct if it equals the gold within 1e-6 relative. A missing or unparseable answer counts as wrong.
 - **Extraction:** the 40 core_v1 extraction items. Prompt-only = the stored E1 runs (same prompt, greedy, max 1,024). Constrained = a new run with a per-item schema that mirrors the grader exactly:
   - each field is its type or null (the prompt itself says "use null …");
   - date and time use the grader's regex patterns, and a list is an array of strings;
@@ -738,8 +737,7 @@ It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization for
 | Datasets | Hugging Face `datasets` | manifests pin item ids and hashes |
 | Metrics | own evaluators; `rouge-score` | no hidden scoring |
 | Analysis | pandas, numpy, matplotlib/plotly | bootstrap code reused from the pilot |
-| Dashboard | Streamlit | read-only over `lab.db` + human-rating page |
-| API | FastAPI | thin wrapper: run experiment, query results |
+| Results site | static HTML (`lab publish`, markdown-it-py) | rendered from the generated reports; see §14 |
 | Tests | pytest with a `FakeRuntime` | the whole pipeline runs offline in CI |
 
 ---
@@ -747,83 +745,43 @@ It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization for
 ## 10. Repository structure
 
 ```
-open-llm-systems-lab/            (~/Documents/Projects/open-llm-systems-lab; fresh repo)
+open-llm-systems-lab/
 ├── configs/
-│   ├── models.yaml              # model registry: repo, revision, quant, local path
-│   └── experiments/             # e0_calibration.yaml … e9_runtime.yaml, smoke.yaml
+│   ├── models.yaml              # model registry: repo, revision, quantization, local path
+│   ├── experiments/             # one YAML per run (benchmark, eval, prediction, serving)
+│   ├── analysis/                # one YAML per cross-run report (e1.yaml … e10.yaml)
+│   ├── publish.yaml             # report list and number-check scope for `lab publish`
+│   └── site_text.yaml           # hand-written text of the results site (number-checked)
 ├── datasets/
-│   ├── raw/                     # downloaded sources (git-ignored)
-│   ├── processed/               # normalized items (JSONL)
-│   ├── manifests/               # core_v1.json (ids, hashes, split)
-│   └── generators/              # synthetic extraction generator
+│   ├── raw/                     # downloaded sources (git-ignored, pinned and hash-checked)
+│   ├── processed/               # frozen items (JSONL): core_v1, e10_math_v1, context_v1
+│   └── manifests/               # source revisions, seeds, item ids, splits and hashes
 ├── src/lab/
-│   ├── core/                    # config schema, environment capture, preflight, storage
-│   ├── runtimes/                # base.py, mlx_runtime.py, ollama_runtime.py, fake.py
-│   ├── benchmarking/            # latency.py, throughput.py, memory.py, concurrency.py, calibration.py
-│   ├── evaluation/              # evaluators (one file each) + runner
-│   ├── experiments/             # e1_scaling.py … e9_runtime.py
-│   ├── analysis/                # stats.py, predictions.py, pareto.py, report.py
-│   ├── api/                     # FastAPI app
-│   └── cli.py                   # `lab run|bench|eval|report|rescore|db`
-├── dashboard/                   # Streamlit pages
+│   ├── core/                    # config schema, environment capture, preflight, storage, conversion
+│   ├── runtimes/                # Runtime interface, MLX runtime, constrained decoding, FakeRuntime
+│   ├── evaluation/              # one evaluator per category, dataset builders
+│   ├── experiments/             # benchmark, perplexity, prediction and serving drivers
+│   ├── analysis/                # statistics, predictions, one report module per experiment
+│   ├── publish.py               # ledger, results site, README block, number check
+│   └── cli.py                   # the `lab` command
 ├── models/                      # locally converted weights (git-ignored)
-├── results/                     # runs/ + lab.db (raw runs git-ignored; curated runs committed)
+├── results/
+│   ├── hardware_constants.json  # E0 constants used by every prediction
+│   ├── runs/                    # one folder per run: config, predictions, records.jsonl, report
+│   └── analysis/                # cross-run reports, charts and summaries
 ├── reports/
-│   ├── paper/                   # technical report (paper structure)
-│   └── pilot/                   # Nov 2026 Ollama pilot run + summary; v1 archive stays in the old repo
+│   ├── site/                    # generated results site (`lab publish`)
+│   ├── paper/                   # technical report
+│   └── pilot/                   # Nov 2026 Ollama pilot run and summary
 ├── docs/DESIGN.md               # this file
-├── scripts/                     # one-off helpers (model download, conversion)
-├── tests/
+├── tests/                       # offline tests (FakeRuntime; no models needed)
 ├── pyproject.toml
 └── README.md
 ```
 
-### 10.1 Migration from the current code
-
-| Current | Becomes | Action |
-|---|---|---|
-| `app/stats.py` | `src/lab/analysis/stats.py` | **ported in M0** (bootstrap CIs, paired diffs) |
-| `app/checks.py` | `src/lab/evaluation/instructions.py` | port in M2 and extend for IFEval |
-| `app/extraction_eval.py` | `src/lab/evaluation/extraction.py` | port in M2; add P/R/F1 and the synthetic generator |
-| `app/runtime.py` | `src/lab/core/environment.py`, `preflight.py` | **ported in M0**; MLX versions added, AC power enforced |
-| `tests/fakes.py` | `src/lab/runtimes/fake.py` | **rewritten in M0** as `FakeRuntime` |
-| `app/ollama_client.py` | `src/lab/runtimes/ollama_runtime.py` | port behind the Runtime interface |
-| `app/main.py` | `src/lab/api/` | rewrite as a thin API over the lab |
-| `app/benchmark.py`, `studies.py`, `pipeline.py`, `reporting.py` | `benchmarking/`, `experiments/`, `analysis/report.py` | reuse ideas; rewrite on the new interfaces |
-| `reports/runs/20261124-121457` | `reports/pilot/run_20261124-121457/` | copied (done); summarized in `reports/pilot/README.md` |
-| `app/`, `run_*.py` | — | removed once ported (git history keeps them) |
-
-The ports are taken from the pilot repo at commit `51fbae0`. The evaluator ports moved from M0 to M2, which is where they are extended and spot-checked on real outputs.
-
 ---
 
-## 11. Build plan (modules)
-
-Each module ends with a review: demo command, tests passing, and a short note of what was learned. Work on a module starts only when the previous one is accepted. M7 (LoRA) was dropped.
-
-**Time estimate (revised 2026-12-01).** The spec's figure of about 5 weeks at ~4 h/day assumed hand-written code. With Claude Code doing the implementation, writing code is not the bottleneck. These three things are:
-
-| Cost | Estimate | Notes |
-|---|---|---|
-| Implementation (M0–M8) | ~1–2 days of sessions in total | Modules are built one at a time; the user learns each module as it is implemented and reviewed |
-| Machine time for runs | ~12–18 h in total (after the 2026-12-05 scope review) | E1/E2 ~1–2 h each (done); E3 ~1.8 h (done); E4 ~0.75 h; E10 ~1–2 h; E5/E6 a few hours; E7 ~1 h. Runs need AC power and an idle machine |
-| Validation | part of every module | Sanity-check measurements against physics, spot-check evaluators on real outputs, audit the dataset's gold answers |
-
-**Calendar time: about 1–2 weeks**, set mainly by overnight runs. Rhythm: build and review a module during the day, run it overnight, analyze the next morning.
-
-| Module | Scope | Deliverable / acceptance criteria | Models needed |
-|---|---|---|---|
-| **M0 Foundation** | Repo restructure, config schema, `Runtime` + `MLXRuntime` + `FakeRuntime`, storage (JSONL + SQLite), environment capture, preflight, E0 calibration | `lab run configs/experiments/smoke.yaml` on 0.5B writes `records.jsonl` + DB rows; `hardware_constants.json` produced; all tests pass offline | Stage A |
-| **M1 Benchmark engine** | TTFT, prefill/decode split, load time, peak memory, warm/cold, randomized blocks, median/p95, `predictions.py` | `lab bench` on the 4 Stage-A models; report shows predicted vs measured decode ceiling | Stage A |
-| **M2 Evaluation engine** | Dataset builders + synthetic generator, `core_v1` manifest with dev/test split, all evaluators (unit-tested), eval runner, CIs | `lab eval` of 7B-4bit on `dev`; per-category scores with CIs | Stage A |
-| **M3 Scaling + quantization** | E1, E2, local conversion script, perplexity, bf16-agreement metric, Pareto chart | E1 + E2 reports with hypotheses marked supported / not supported | Stage B |
-| **M4 Decoding** | Logprob capture, entropy, greedy-path reproduction probability, nucleus size (analysis only), diversity metrics, JSON-schema logits processor, E3, E4, E10 | E3 + E4 + E10 reports with distribution-flattening figure | — |
-| **M5 Context + KV cache** | Long-context prompt builder, prompt-cache runs, KV quantization, needle probe (E6 quality measure), E5, E6 | E5 + E6 reports; memory-vs-L slopes vs predicted KV bytes; KV-quant speed crossover vs prediction | — |
-| **M6 Serving** | Concurrency load generator, `mlx_lm.server` driver, E7 (E9 removed 2026-12-05) | E7 report: throughput / p95 vs concurrency, against the bandwidth-model prediction | — |
-| ~~M7 LoRA~~ | Out of scope; fine-tuning is covered in a separate project | — | — |
-| **M8 Publish** | Streamlit dashboard (5 pages + rating page), FastAPI, technical report, README, CV entry with real numbers | Dashboard runs locally from `lab.db`; paper in `reports/paper/` | — |
-
-### 11.1 M1 design: benchmark engine (agreed 2026-12-01)
+## 11. Benchmark protocol (fixed 2026-12-01)
 
 **Workload.** The bench config (`configs/experiments/bench_stage_a.yaml`) uses 8 synthetic prompts of about 512 words each, all with the same instruction, and decodes with `ignore_eos` for a fixed 256 output tokens.
 - In a dense transformer, timing depends only on sequence lengths, not on content. Fixing both lengths removes output length as a confound. This was the pilot's problem: some models stopped after 2 tokens.
@@ -859,15 +817,15 @@ Load time therefore has R samples per model. Caveat: after the first load the we
 - `lab bench <config>` prints the predictions, runs, and writes the run.
 - `lab report <run_id>` regenerates `report.md` and charts inside the run directory from `records.jsonl`, `predictions.json` and the stored constants.
 
-H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in M3 (E1), with 14B added.
+H1.1, H1.2 and H1.4 were marked *preliminary* in this first benchmark. They are tested formally in E1, with 14B added.
 
-**Findings while building M1:**
+**Findings while building the benchmark:**
 - **The prefill transient.** Peak memory on 0.5B was 2.5× weights + KV for a 583-token prompt and grew by ~0.8 MB per prompt token. This is not logits: running the layers without the LM head gives the same peak. mlx-lm evaluates the whole prefill graph in one call, so every layer's activations coexist. Evaluating layer by layer cut the peak for 1000 tokens from 823 MB to 51 MB. It grows with L up to the 2048-token prefill chunk, which is relevant to E5/E6.
-- **H1.4 is tested on resident memory**, as worded in §8 ("measured resident memory"). M1's first report draft wrongly tested peak. Peak is reported alongside as resident + transient.
+- **H1.4 is tested on resident memory**, as worded in §8 ("measured resident memory"). The first report draft wrongly tested peak. Peak is reported alongside as resident + transient.
 - **A rule applied to an empty set is "not testable", never "supported".** Example: H1.1's band check when only the smallest model was run.
 - **A stale `lab.db` schema triggers an automatic rebuild from the JSONL files.**
 
-**M1 result** (run `20261201-193453-bench_stage_a`; numbers in its `report.md`):
+**First benchmark result** (run `20261201-193453-bench_stage_a`; numbers in its `report.md`):
 - **The overhead model predicts decode to within 2%** on the three models it was not calibrated on.
 - **Resident memory is within 1.5% of weights + KV** for 1.5B–7B.
 - **H1.1 as worded is partly supported.** Only 7B reaches k = 0.8–0.9 of the spec ceiling; 1.5B and 3B fall below the band. The cause is the fixed per-token overhead, which is exactly what the overhead model captures.
@@ -876,9 +834,11 @@ H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in 
   - at ~0.56 bytes/param (4-bit + scales) that is ≈ 9, while at 2 bytes/param (bf16) it would be ≈ 31;
   - quantization shrinks the bytes decode must read but not the FLOPs prefill must do, so it compresses the ratio. This is the mechanism behind H2.3.
 
-  For E1 (M3), H1.2 is restated as the derived ratio. *This revision was made after seeing M1 data and is reported as such.*
+  For E1, H1.2 is restated as the derived ratio. *This revision was made after seeing this benchmark's data and is reported as such.*
 
-### 11.2 M2 design: evaluation engine (agreed 2026-12-01)
+---
+
+## 12. Evaluation protocol (fixed 2026-12-01)
 
 **Sources.** Each source is pinned to a dataset commit and downloaded as a single file to `datasets/raw/` (~39 MB in total). `lab data build` samples the items with a fixed seed and writes:
 - `datasets/processed/core_v1.jsonl`: the items, committed;
@@ -895,7 +855,7 @@ H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in 
 | Math (GSM8K) | step-by-step reasoning, then `Final answer: <number>` | numeric match of the final-answer line; if there is no such line, the last number in the text | answer-line present |
 | QA (TriviaQA) | a short answer only | gold alias appears as a whole-token span in the normalized response | EM, token F1 (max over aliases) |
 | Extraction (synthetic) | JSON with the given keys only | field-level F1 on the lenient parse | strict validity (the whole response is JSON with exactly the keys), lenient validity (after stripping fences or prose), precision and recall |
-| Summarization (CNN/DM) | a 3–4 sentence summary | ROUGE-L F1 against the highlights (with stemming) | — (human ratings come in M8) |
+| Summarization (CNN/DM) | a 3–4 sentence summary | ROUGE-L F1 against the highlights (with stemming) | — |
 | Grounded (SQuAD v2) | an answer from the context only, else exactly `unanswerable` | answerable: token F1; unanswerable: 1 if abstained | EM, abstention precision and recall, **hallucination rate** |
 | Instruction (IFEval) | the original prompt | prompt-level strict pass (all instructions obeyed) | instruction-level pass rate |
 
@@ -924,47 +884,7 @@ H1.1, H1.2 and H1.4 are marked *preliminary* in M1. They are tested formally in 
 
 ---
 
-## 12. Dashboard and report
-
-**Dashboard pages:**
-1. Model comparison / scaling
-2. Quantization (quality vs memory, Pareto)
-3. Generation behaviour (distribution at each T and top-p, sample outputs)
-4. Context and memory (TTFT vs L, memory vs L, KV precision)
-5. Evaluation results (by category, with CIs)
-
-There is also a blind human-rating page.
-
-**Technical report:**
-1. Abstract
-2. Introduction and research questions
-3. Background (decoding, quantization, prefill/decode, KV cache)
-4. Experimental setup
-5. Methodology
-6. Results (predicted vs measured)
-7. Discussion: which hypotheses held and which failed, and why
-8. Limitations
-9. Conclusion
-
-Every number in the report is generated from stored runs.
-
----
-
-## 13. Risks and open decisions
-
-| Item | Risk / decision | Default |
-|---|---|---|
-| Model family | Qwen2.5 vs Qwen3 (thinking mode confounds timing and eval) | **Decided: Qwen2.5** (2026-12-01) |
-| 7B bf16 (15.2 GB) | May exceed the default GPU wired-memory limit | E0: the default working set is 19.1 GB (`iogpu.wired_limit_mb`=0), leaving ~3.9 GB for KV cache and activations. Short contexts should fit without `sudo`; long contexts may still need the limit raised |
-| Thermal throttling | Long runs on a laptop slow down over time | Randomized blocks, log thermal state, cool-down between blocks |
-| Benchmark contamination | GSM8K and TriviaQA may be in the training data | Stated in limitations; synthetic extraction set is contamination-free |
-| Small n | 30–40 items per category means wide CIs | Report CIs; expand manifests where a hypothesis needs it |
-| API drift | mlx-lm APIs change between versions | Pin versions; record them in every run |
-| Repo | New repo `open-llm-systems-lab` at `~/Documents/Projects/open-llm-systems-lab`; old repo kept as the pilot | **Decided** (2026-12-01) |
-
----
-
-## 14. Pilot study (prior work, Nov 2026)
+## 13. Pilot study (prior work, Nov 2026)
 
 **v1 (withdrawn):** the metrics were invalid. The scorer could never award 5/5, memory counted RAM used by the whole system, JSON validity was guaranteed by constrained decoding, and the "quantization" study only ever ran Q4. Kept in `reports/archive_v1_invalid/` with an explanation.
 
@@ -989,19 +909,12 @@ Lessons learned (now methodology rules):
 
 ---
 
-## 15. Interview checklist → evidence
+## 14. Results site and number check
 
-| Question | Answered by your own result in |
-|---|---|
-| Why does temperature change the distribution but not the weights? | E3 (distribution figure, entropy vs T) |
-| Top-k vs top-p? | E4 (nucleus size vs entropy, descriptive; H4.1–H4.3: does truncation stop high T from derailing the model) |
-| What is quantization and why does it reduce memory? | E2 (H2.1) |
-| Why might 4-bit not be faster in every case? | E2 (H2.3 prefill), E6 (H6.2 short-context KV quant) |
-| What happens in prefill vs decode? | E5 (H5.1, H5.3), E1 (H1.1, H1.2, H1.2b) |
-| Why does the KV cache exist? | E5 (H5.6 prompt cache, H5.3 decode slowdown) |
-| How does the KV cache grow with context? | E5 (H5.4, slopes vs §4.2) |
-| TTFT vs tokens/sec? | E5, E7 (H7.1) |
-| How do you compare two models fairly? | §7 rules, pilot lessons (§14) |
-| Why is perplexity insufficient for instruction models? | E2 (perplexity vs task accuracy disagreement), §6.2 |
-| Is a larger model worth its cost? | E1 + E2 Pareto frontier |
-| How does constrained (JSON) decoding work, and what doesn't it fix? | E10 (control check, H10.1–H10.3) |
+`lab publish` turns the stored results into what a reader sees, without hand-editing any generated number.
+
+- **Ledger.** It parses the hypothesis table of every generated report (rows `| ID | rule | **verdict** | evidence |`) into one list of all hypotheses, `reports/site/ledger.json`, and writes the same table into README.md between markers.
+- **Results site** (`reports/site/`, static HTML, opens without Python or a server). The reader starts from the central question and six sub-questions. Each question page gives a short answer, the key figures and one card per hypothesis: claim, predicted and measured, verdict, a sentence on *why*, and, folded, the rule written before the run and the generated evidence. A key-findings page lists the four clearest predictions and the four biggest surprises. The full generated reports and the technical report are rendered inside the same folder.
+- **Text sources.** Rules, verdicts and evidence are parsed from the generated reports. Questions, claims and "why" sentences are interpretation, written by hand in `configs/site_text.yaml`.
+- **Number check** (`lab publish --check`). Every number in the hand-written texts (technical report, README, site text) must appear in a generated file: an analysis report, run report or summary, or the E0 constants. The check is scoped: a report section or a hypothesis is checked against its own experiment's files only, where a random 3-decimal value matches by chance 0–19% of the time (36% against all reports). Exempt: small integers (≤ 16), model sizes and bit widths, years and dates, section numbers. It caught one real error: "39 tok/s" where the E7 report prints 38.5.
+- **Link check.** Every local link and image must resolve inside the site folder.

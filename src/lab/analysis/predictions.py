@@ -1,4 +1,4 @@
-"""First-principles predictions (docs/DESIGN.md §2, §11.1). Computed by code, before a run.
+"""First-principles predictions (docs/DESIGN.md §2, §11). Computed by code, before a run.
 
 Inputs: a model's config.json (`arch`), the byte size of every tensor in its safetensors files,
 and the hardware constants measured in E0. Nothing here is fitted to the run being predicted.
