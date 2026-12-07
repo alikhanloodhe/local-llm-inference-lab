@@ -1,0 +1,28 @@
+/Users/alikhanlodhi/Documents/Projects/open-llm-systems-lab/.venv/lib/python3.11/site-packages/mlx_lm/server.py:1894: UserWarning: mlx_lm.server is not recommended for production as it only implements basic security checks.
+  warnings.warn(
+127.0.0.1 - - [06/Dec/2026 13:21:45] "GET /health HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:45] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 13:21:46] "POST /v1/chat/completions HTTP/1.1" 200 -

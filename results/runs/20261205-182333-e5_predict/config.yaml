@@ -1,0 +1,23 @@
+config_hash: 80f5b754a3e8
+name: e5_predict
+e5_models:
+- qwen7b-q4
+- qwen14b-q4
+e6_model: qwen7b-q4
+lengths:
+- 128
+- 512
+- 1024
+- 2048
+- 4096
+- 8192
+- 16384
+e5_output_tokens: 128
+e6_memory_lengths:
+- 4096
+- 8192
+- 16384
+kv_calibration_run: 20261205-182045-e6_kv_calibration
+manifest: datasets/manifests/context_v1.json
+kv_error_item: needle-4096-00
+system_prompt: You are a helpful assistant.

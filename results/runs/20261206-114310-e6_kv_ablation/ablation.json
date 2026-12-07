@@ -1,0 +1,334 @@
+{
+  "gold": {
+    "math-10": "366.0",
+    "math-16": "230.0",
+    "math-62": "25000.0",
+    "math-70": "7425.0",
+    "needle-1024-00": "NRQWEPZ",
+    "needle-1024-01": "JUUFXAN",
+    "needle-4096-00": "T4W9PVG",
+    "needle-4096-01": "ZCABE79"
+  },
+  "results": [
+    {
+      "variant": "bf16",
+      "prompt_id": "math-10",
+      "text": "Let's break down the problem step by step.\n\n1. **First Month Downloads:**\n   - The program had 60 downloads in the first month.\n   - Let's denote the number of downloads in the first month as \\( D_1 \\).\n   - So, \\( D_1"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "math-16",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **First Day Travel:**\n   - Both trains travel westward for 80 miles.\n   - Distance covered by each train on the first day: 80 miles.\n\n2. **Second Day Travel:**\n"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "math-62",
+      "text": "To solve this problem, we need to determine Marcy's annual pension after 30 years of service, given the conditions of her pension plan.\n\n1. **Initial Pension Calculation:**\n   - Marcy works for 40 years.\n   - She gets an annual pension of $50"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "math-70",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **Calculate the number of classes Judy teaches in a week:**\n   - From Monday to Friday, she teaches 5 classes each day.\n   - On Saturday, she teaches 8 classes.\n   - Total number of"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "needle-1024-00",
+      "text": "NRQWEPZ"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "needle-1024-01",
+      "text": "JUUFXAN"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "needle-4096-00",
+      "text": "T4W9PVG"
+    },
+    {
+      "variant": "bf16",
+      "prompt_id": "needle-4096-01",
+      "text": "ZCABE79"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-10",
+      "text": "To Step Let Let Step,, Let Step\n Solution Let Let Step\n\n,\n, Let\n\n.\n Final FinalFinal AnswerSolution To Let Let Step Step\n Step\n\n Final Step\n Step\n Step\n Step\n Step\n Step\n, Let Let Let Let Step\n\nFinal Let Let"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-16",
+      "text": "\n Step trains leave\n two\n two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-62",
+      "text": "To pension. Let year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n year year\n\n"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-70",
+      "text": "Let\n<|im_start|>\n solution\n *)((\nanswer\n Step\nStep\n Step\n to solve\n\n to solve\n to solve\n to solve\n to solve ( to solve\n to solve\n to solve\n to solve\n to solve\n to solve\n to solve\n to solve\n to solve\n to"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-1024-00",
+      "text": "\n"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-1024-01",
+      "text": "U"
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-4096-00",
+      "text": "( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ("
+    },
+    {
+      "variant": "real 4-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-4096-01",
+      "text": "os Largeiosa Large ia Large  Large Large Largeorias ord ord ord ord1\n\n\n\n\n\n Large\n ordonsos Longs Form Largeiosaonsons Large Large Large Largeoria Large Largeornersonsons Long Long Long Long ord Longos Large Largeormons ord Largeiorsos"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-10",
+      "text": "Let's break down the problem step by step.\n\n1. **First Month Downloads:**\n   - The program had 60 downloads in the first month.\n   - Let's denote the number of downloads in the first month as \\( D_1 \\).\n   - So, \\( D_1"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-16",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **First Day Travel:**\n   - Both trains travel westward for 80 miles.\n   - Distance covered by each train on the first day: 80 miles.\n\n2. **Second Day Travel:**\n"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-62",
+      "text": "To solve this problem, we need to determine Marcy's annual pension after 30 years of service, given the conditions of her pension plan.\n\n1. **Initial Pension Calculation:**\n   - Marcy works for 40 years.\n   - She gets an annual pension of $50"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "math-70",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **Calculate the number of classes Judy teaches in a week:**\n   - From Monday to Friday, she teaches 5 classes each day.\n   - On Saturday, she teaches 8 classes.\n   - Total number of"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-1024-00",
+      "text": "NRQWEPZ"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-1024-01",
+      "text": "JUUFXAN"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-4096-00",
+      "text": "T4W9PVG"
+    },
+    {
+      "variant": "real 8-bit (mlx-lm QuantizedKVCache)",
+      "prompt_id": "needle-4096-01",
+      "text": "ZCABE79"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "math-10",
+      "text": "000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "math-16",
+      "text": "0 0 0  0 two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "math-62",
+      "text": "00\n0\n0\n0\n0\n000000000000000000000000000000\n\n0\n 0\n0\n0\n0\n00\n0\n0"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "math-70",
+      "text": "0000000 a a t 000 a 0 a 0 00 00 of 00000 0000 000000 of 0000 of 0 of of 000"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "needle-1024-00",
+      "text": "O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "needle-1024-01",
+      "text": "( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( ( (\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce\u5de5\u4f5c\u4f5c\u98ce"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "needle-4096-00",
+      "text": ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    },
+    {
+      "variant": "fake 4-bit K and V",
+      "prompt_id": "needle-4096-01",
+      "text": ".HttpServletResponse0000000000000000000000000000000010 two  two o o celain2   p\u00e9rdida examples p\u00e9rdida examples p\u00e9rdida\u552c examples examples exampleOUCH.  .."
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "math-10",
+      "text": "a. a. a. a. a. a. a. a. a. a. a. a. a. a.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0."
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "math-16",
+      "text": "two a two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two two"
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "math-62",
+      "text": "000 00 1 1 1010     1 44444140                              "
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "math-70",
+      "text": "a a a a which a which f a a a a a a which a a which a a a which a which a which a which f a a a which a a a a a which a which a which the which a ch a ch with a a a a a a a a a a"
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "needle-1024-00",
+      "text": "O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O O"
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "needle-1024-01",
+      "text": "W Right Right R W R Right R W R First R W Right R W R Right Right Right R W Right R W R W R W R W\n W Right Right W Right W Right W Right W R W R W R W R W Right W R W Right Right W R W Right"
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "needle-4096-00",
+      "text": ",,, (,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+    },
+    {
+      "variant": "fake 4-bit K only",
+      "prompt_id": "needle-4096-01",
+      "text": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n   width   width  ,\n  \n  friendly\n\n\n\n\n \n \n\n\n \n \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "math-10",
+      "text": "Let's break down the problem step by step.\n\n1. **First Month Downloads:**\n   - The program had 60 downloads in the first month.\n   - Let's denote the number of downloads in the first month as \\( D_1 \\).\n   - So, \\( D_1"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "math-16",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **First Day Travel:**\n   - Both trains travel westward for 80 miles.\n   - Distance covered by each train on the first day: 80 miles.\n\n2. **Second Day Travel:**\n"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "math-62",
+      "text": "To solve this problem, we need to determine Marcy's annual pension after 30 years of service, given that she starts receiving an additional 5% of the pension value after 20 years.\n\n1. **Initial Annual Pension:**\n   Marcy receives an annual pension of $5"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "math-70",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **Calculate the number of classes Judy teaches in a week:**\n   - From Monday to Friday, she teaches 5 classes each day.\n   - On Saturday, she teaches 8 classes.\n   - Total number of"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "needle-1024-00",
+      "text": "NRQWEPZ"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "needle-1024-01",
+      "text": "JUUFXAN"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "needle-4096-00",
+      "text": "T4W9PVG"
+    },
+    {
+      "variant": "fake 4-bit V only",
+      "prompt_id": "needle-4096-01",
+      "text": "ZCABE79"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "math-10",
+      "text": "Let's break down the problem step by step.\n\n1. **First Month Downloads:**\n   - The program had 60 downloads in the first month.\n   - Let's denote the number of downloads in the first month as \\( D_1 \\).\n   - So, \\( D_1"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "math-16",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **First Day Travel:**\n   - Both trains travel westward for 80 miles.\n   - Distance covered by each train on the first day: 80 miles.\n\n2. **Second Day Travel:**\n"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "math-62",
+      "text": "To solve this problem, we need to determine Marcy's annual pension after 30 years of service, given the conditions of her pension plan.\n\n1. **Initial Pension Calculation:**\n   - Marcy works for 40 years.\n   - She gets an annual pension of $50"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "math-70",
+      "text": "To solve this problem, let's break it down step by step.\n\n1. **Calculate the number of classes Judy teaches in a week:**\n   - From Monday to Friday, she teaches 5 classes each day.\n   - On Saturday, she teaches 8 classes.\n   - Total number of"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "needle-1024-00",
+      "text": "NRQWEPZ"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "needle-1024-01",
+      "text": "JUUFXAN"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "needle-4096-00",
+      "text": "T4W9PVG"
+    },
+    {
+      "variant": "fake 8-bit K and V",
+      "prompt_id": "needle-4096-01",
+      "text": "ZCABE79"
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "math-10",
+      "text": "To solve this problem,, let's break it down step by step:\n\n1\n<|im_start|>step 1 Let Let Let\n\n<|im_start|>\nLet\n1\n1\nLet\nLet's denote the number of downloads in the first first first \"first\" as \"x\" (.\n\n1\n<|im_start|>"
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "math-16",
+      "text": "To solve this problem, we need to clarify the problem first first,.. The problem as stated it is not clearly what the distance each train covers. Let seems there is a missing part in the problem.. Let let's assume the the problem is as follows:\n\nTwo trains leave San Rafael at"
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "math-62",
+      "text": "Let let's break down the problem step by step.\n\n1\n\n1\n1 annual annual pension is $50,, 0 0 0  is  is  is  is  is  is  is  is  is  is  is  is  is  is "
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "math-70",
+      "text": "To solve this problem,, let's break it down step by step:\n\n1. Step 1 1: Calculate the total number of classes Judy teaches in a week.\n- She teaches 5 classes each weekday.\n-- There There There There\n<|im_start|>\nThere There\n- There There There"
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "needle-1024-00",
+      "text": "NRrvan"
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "needle-1024-01",
+      "text": "The key code mentioned in the passage is \"1\"."
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "needle-4096-00",
+      "text": ",,   0 ( (001,01 beneficiation,,   ,10, 00,  to, 0, 00 001erno,, 1, 1, 01 and  01,"
+    },
+    {
+      "variant": "fake 6-bit K, 4-bit V",
+      "prompt_id": "needle-4096-01",
+      "text": "e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e e"
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "n_seeds": 5,
+  "identical": {
+    "qwen1.5b-q4": {
+      "0.3": {
+        "all": {
+          "expected": 0.5508462922937882,
+          "lo": 0.5254545454545455,
+          "hi": 0.5763636363636364,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.7387644182442679,
+          "lo": 0.6848750000000001,
+          "hi": 0.795,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 0.0009986393083648434,
+          "lo": 0.0,
+          "hi": 0.006666666666666667,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.7753139060823763,
+          "lo": 0.73,
+          "hi": 0.82,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      },
+      "0.7": {
+        "all": {
+          "expected": 0.3955956682547156,
+          "lo": 0.3654545454545455,
+          "hi": 0.4254545454545455,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.5220395259394474,
+          "lo": 0.455,
+          "hi": 0.59,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 2.389469660891955e-07,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.565848382550796,
+          "lo": 0.515,
+          "hi": 0.615,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      },
+      "1.0": {
+        "all": {
+          "expected": 0.3022569377270829,
+          "lo": 0.2727272727272727,
+          "hi": 0.3327272727272727,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.39049537165251336,
+          "lo": 0.325,
+          "hi": 0.455,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 3.5782931496065453e-10,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.44071120682859244,
+          "lo": 0.39,
+          "hi": 0.49,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      },
+      "1.3": {
+        "all": {
+          "expected": 0.20581882793855544,
+          "lo": 0.1781818181818182,
+          "hi": 0.23454545454545456,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.24457738242380325,
+          "lo": 0.185,
+          "hi": 0.3,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 1.2370334191739663e-13,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.3214243944071315,
+          "lo": 0.275,
+          "hi": 0.37,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      }
+    },
+    "qwen7b-q4": {
+      "0.3": {
+        "all": {
+          "expected": 0.671662154796325,
+          "lo": 0.6563636363636364,
+          "hi": 0.6872727272727273,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.9818452901997027,
+          "lo": 0.965,
+          "hi": 0.995,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 0.017995316613689385,
+          "lo": 0.0,
+          "hi": 0.04,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.8517291480299237,
+          "lo": 0.815,
+          "hi": 0.885,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      },
+      "0.7": {
+        "all": {
+          "expected": 0.6044046890381888,
+          "lo": 0.5836363636363636,
+          "hi": 0.6236363636363637,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.9487017131038165,
+          "lo": 0.92,
+          "hi": 0.975,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 0.0002224093147580347,
+          "lo": 0.0,
+          "hi": 0.006666666666666667,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.7132443747651339,
+          "lo": 0.665,
+          "hi": 0.76,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      },
+      "1.0": {
+        "all": {
+          "expected": 0.5535014010590152,
+          "lo": 0.5309090909090909,
+          "hi": 0.5745454545454546,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.9132858763477703,
+          "lo": 0.875,
+          "hi": 0.945,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 6.332607226474672e-06,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.6088382271091021,
+          "lo": 0.56,
+          "hi": 0.66,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      },
+      "1.3": {
+        "all": {
+          "expected": 0.490036739031024,
+          "lo": 0.46545454545454545,
+          "hi": 0.5145454545454545,
+          "n_items": 110,
+          "n_seeds": 5
+        },
+        "extraction": {
+          "expected": 0.8581083179285898,
+          "lo": 0.815,
+          "hi": 0.9,
+          "n_items": 40,
+          "n_seeds": 5
+        },
+        "math": {
+          "expected": 1.3081904818721844e-07,
+          "lo": 0.0,
+          "hi": 0.0,
+          "n_items": 30,
+          "n_seeds": 5
+        },
+        "qa": {
+          "expected": 0.48949261629243984,
+          "lo": 0.44,
+          "hi": 0.54,
+          "n_items": 40,
+          "n_seeds": 5
+        }
+      }
+    }
+  },
+  "rules": {
+    "H3.3-check": "the mean probability of the greedy token (over each answer's steps, then over items) is higher for 7B than for 1.5B: supported if the paired, stratified 95% CI of 7B \u2212 1.5B is above 0; partly if the difference is positive but the CI includes 0; not supported if it is \u2264 0"
+  },
+  "confidence_check": {
+    "small": "qwen1.5b-q4",
+    "large": "qwen7b-q4",
+    "mean_small": 0.8888386257471835,
+    "mean_large": 0.9371513051375444,
+    "diff": 0.0483126793903609,
+    "ci": [
+      0.03051364068041463,
+      0.06793421456969874
+    ],
+    "verdict": "supported",
+    "by_category": {
+      "extraction": {
+        "qwen1.5b-q4": 0.9872306475726766,
+        "qwen7b-q4": 0.9987300189352577
+      },
+      "math": {
+        "qwen1.5b-q4": 0.9021218275228,
+        "qwen7b-q4": 0.945075240889835
+      },
+      "qa": {
+        "qwen1.5b-q4": 0.7804842025899779,
+        "qwen7b-q4": 0.8696296395256133
+      }
+    }
+  },
+  "validation": {
+    "argmax": {
+      "qwen1.5b-q4": {
+        "steps": 12589,
+        "not_argmax": 4,
+        "answers_affected": 4
+      },
+      "qwen7b-q4": {
+        "steps": 11780,
+        "not_argmax": 1,
+        "answers_affected": 1
+      }
+    },
+    "e1_identical": {
+      "qwen1.5b-q4": {
+        "compared": 110,
+        "identical": 110
+      },
+      "qwen7b-q4": {
+        "compared": 110,
+        "identical": 110
+      }
+    }
+  }
+}

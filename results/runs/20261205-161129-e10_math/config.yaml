@@ -1,0 +1,150 @@
+config_hash: d37fd2509dae
+config:
+  experiment: e10_math
+  description: E10 format conditions on 120 GSM8K items, Qwen2.5 0.5B-7B 4-bit, greedy.
+  hypotheses:
+  - H10.1
+  - H10.2
+  - H10.3
+  runtime: mlx
+  models:
+  - qwen0.5b-q4
+  - qwen1.5b-q4
+  - qwen3b-q4
+  - qwen7b-q4
+  generation:
+    temperature: 0.0
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 1024
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: false
+    condition: null
+    prompt_template: null
+    json_schema: null
+  benchmark:
+    warmup_runs: 1
+    repetitions: 1
+    order: sequential
+    order_seed: 0
+    cooldown_s: 0.0
+    seed_scheme: per_prompt
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts: null
+  dataset:
+    manifest: datasets/manifests/e10_math_v1.json
+    split: all
+    categories:
+    - math
+  generation_variants:
+  - condition: c1_text_reasoning
+  - condition: c2_text_answer_only
+    prompt_template: 'Solve the following problem. Reply with only the final answer
+      as a number, nothing else.
+
+
+      Problem: {question}'
+  - condition: c3_json_reasoning_first_constrained
+    prompt_template: 'Solve the following problem. Return only a JSON object with
+      exactly these keys, in this order: "reasoning" (a string: your step-by-step
+      reasoning) and "answer" (a number: the final answer).
+
+
+      Problem: {question}'
+    json_schema:
+      type: object
+      properties:
+        reasoning:
+          type: string
+        answer:
+          type: number
+      required:
+      - reasoning
+      - answer
+      additionalProperties: false
+  - condition: c4_json_reasoning_first_prompt_only
+    prompt_template: 'Solve the following problem. Return only a JSON object with
+      exactly these keys, in this order: "reasoning" (a string: your step-by-step
+      reasoning) and "answer" (a number: the final answer).
+
+
+      Problem: {question}'
+  - condition: c5_json_answer_first_constrained
+    prompt_template: 'Solve the following problem. Return only a JSON object with
+      exactly these keys, in this order: "answer" (a number: the final answer) and
+      "reasoning" (a string: your step-by-step reasoning).
+
+
+      Problem: {question}'
+    json_schema:
+      type: object
+      properties:
+        answer:
+          type: number
+        reasoning:
+          type: string
+      required:
+      - answer
+      - reasoning
+      additionalProperties: false
+  - condition: c6_json_answer_only_constrained
+    prompt_template: 'Solve the following problem. Return only a JSON object with
+      exactly one key: "answer" (a number: the final answer).
+
+
+      Problem: {question}'
+    json_schema:
+      type: object
+      properties:
+        answer:
+          type: number
+      required:
+      - answer
+      additionalProperties: false
+models:
+- id: qwen0.5b-q4
+  repo: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+  revision: a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3
+  path: null
+  derived_from: null
+  params_b: 0.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen1.5b-q4
+  repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+  revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677
+  path: null
+  derived_from: null
+  params_b: 1.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen3b-q4
+  repo: mlx-community/Qwen2.5-3B-Instruct-4bit
+  revision: 4f83f8f146fdf28b512a06562b671d7af4fab457
+  path: null
+  derived_from: null
+  params_b: 3.1
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen7b-q4
+  repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+  revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
+  path: null
+  derived_from: null
+  params_b: 7.6
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+dataset_sha256: f7f7ade2f74b0d790a74aab20d620b054b71faab0ce30e4da96b56ed8503fa9e

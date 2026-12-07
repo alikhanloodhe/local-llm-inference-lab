@@ -1,0 +1,179 @@
+{
+  "settings": [
+    {
+      "name": "T1.3",
+      "temperature": 1.3
+    },
+    {
+      "name": "T1.3 top-p 0.5",
+      "temperature": 1.3,
+      "top_p": 0.5
+    },
+    {
+      "name": "T1.3 top-p 0.9",
+      "temperature": 1.3,
+      "top_p": 0.9
+    },
+    {
+      "name": "T1.3 top-k 10",
+      "temperature": 1.3,
+      "top_k": 10
+    },
+    {
+      "name": "T1.3 top-k 40",
+      "temperature": 1.3,
+      "top_k": 40
+    }
+  ],
+  "risk": {
+    "T1.3": {
+      "all": {
+        "expected": 3.1061028976986718,
+        "p_any": 0.5358348541965856
+      },
+      "extraction": {
+        "expected": 0.33910816779849606,
+        "p_any": 0.28977377101066043
+      },
+      "math": {
+        "expected": 9.782355286413663,
+        "p_any": 0.9978361474888474
+      },
+      "qa": {
+        "expected": 0.8659083360626028,
+        "p_any": 0.4353949674133144
+      }
+    },
+    "T1.3 top-p 0.5": {
+      "all": {
+        "expected": 0.0029363439672372557,
+        "p_any": 0.0029363439672372557
+      },
+      "extraction": {
+        "expected": 0.0,
+        "p_any": 0.0
+      },
+      "math": {
+        "expected": 0.0,
+        "p_any": 0.0
+      },
+      "qa": {
+        "expected": 0.008074945909902454,
+        "p_any": 0.008074945909902454
+      }
+    },
+    "T1.3 top-p 0.9": {
+      "all": {
+        "expected": 0.1307165918448432,
+        "p_any": 0.09158194134263427
+      },
+      "extraction": {
+        "expected": 0.0,
+        "p_any": 0.0
+      },
+      "math": {
+        "expected": 0.08116422348345319,
+        "p_any": 0.07346503871488592
+      },
+      "qa": {
+        "expected": 0.2985974599607289,
+        "p_any": 0.19675155965607977
+      }
+    },
+    "T1.3 top-k 10": {
+      "all": {
+        "expected": 1.4272358787830626,
+        "p_any": 0.3808218723153014
+      },
+      "extraction": {
+        "expected": 0.22666088816222044,
+        "p_any": 0.20340572402386453
+      },
+      "math": {
+        "expected": 4.7631807240313835,
+        "p_any": 0.9786586606209114
+      },
+      "qa": {
+        "expected": 0.12585223546766428,
+        "p_any": 0.10986042937753097
+      }
+    },
+    "T1.3 top-k 40": {
+      "all": {
+        "expected": 2.3085817855802904,
+        "p_any": 0.46112868629729864
+      },
+      "extraction": {
+        "expected": 0.2746940107270536,
+        "p_any": 0.24135362165536925
+      },
+      "math": {
+        "expected": 7.534512233711158,
+        "p_any": 0.9944707993304397
+      },
+      "qa": {
+        "expected": 0.4230217243353763,
+        "p_any": 0.28089716616437227
+      }
+    }
+  },
+  "order": [
+    "T1.3",
+    "T1.3 top-k 40",
+    "T1.3 top-k 10",
+    "T1.3 top-p 0.9",
+    "T1.3 top-p 0.5"
+  ],
+  "descriptive": [
+    {
+      "band": "[0.0, 0.1)",
+      "steps": 8894,
+      "share": 0.7064897926761459,
+      "median_nucleus_0.5": 1.0,
+      "median_nucleus_0.9": 1.0,
+      "median_nucleus_0.5_tfirst": 1.0,
+      "median_nucleus_0.9_tfirst": 1.0,
+      "one_token_0.9": 1.0
+    },
+    {
+      "band": "[0.1, 0.5)",
+      "steps": 1454,
+      "share": 0.11549765668440702,
+      "median_nucleus_0.5": 1.0,
+      "median_nucleus_0.9": 1.0,
+      "median_nucleus_0.5_tfirst": 1.0,
+      "median_nucleus_0.9_tfirst": 2.0,
+      "one_token_0.9": 0.8314993122420908
+    },
+    {
+      "band": "[0.5, 1.0)",
+      "steps": 1177,
+      "share": 0.09349432043847804,
+      "median_nucleus_0.5": 1.0,
+      "median_nucleus_0.9": 2.0,
+      "median_nucleus_0.5_tfirst": 1.0,
+      "median_nucleus_0.9_tfirst": 3.0,
+      "one_token_0.9": 0.01954120645709431
+    },
+    {
+      "band": "[1.0, 2.0)",
+      "steps": 892,
+      "share": 0.07085550877750417,
+      "median_nucleus_0.5": 1.0,
+      "median_nucleus_0.9": 4.0,
+      "median_nucleus_0.5_tfirst": 2.0,
+      "median_nucleus_0.9_tfirst": 7.0,
+      "one_token_0.9": 0.0
+    },
+    {
+      "band": "[2.0, inf)",
+      "steps": 172,
+      "share": 0.013662721423464929,
+      "median_nucleus_0.5": 2.0,
+      "median_nucleus_0.9": 11.0,
+      "median_nucleus_0.5_tfirst": 4.0,
+      "median_nucleus_0.9_tfirst": 55.0,
+      "one_token_0.9": 0.0
+    }
+  ]
+}

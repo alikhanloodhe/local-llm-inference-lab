@@ -1,0 +1,57 @@
+config_hash: 60bfdb99320e
+config:
+  experiment: e4_sampling
+  description: E4 truncation at T = 1.3, math/qa/extraction (dev+test), Qwen2.5 1.5B
+    4-bit, 5 seeds per setting.
+  hypotheses:
+  - H4.1
+  - H4.2
+  - H4.3
+  runtime: mlx
+  models:
+  - qwen1.5b-q4
+  generation:
+    temperature: 1.3
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 1024
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: false
+  benchmark:
+    warmup_runs: 1
+    repetitions: 5
+    order: sequential
+    order_seed: 0
+    cooldown_s: 0.0
+    seed_scheme: per_prompt
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts: null
+  dataset:
+    manifest: datasets/manifests/core_v1.json
+    split: all
+    categories:
+    - math
+    - qa
+    - extraction
+  generation_variants:
+  - top_p: 0.5
+  - top_p: 0.9
+  - top_k: 10
+  - top_k: 40
+models:
+- id: qwen1.5b-q4
+  repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+  revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677
+  path: null
+  derived_from: null
+  params_b: 1.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+dataset_sha256: 220f33153cd33685a366357533297f990e8d6e273002a4b94ef1f333a917ba53

@@ -1,0 +1,30 @@
+{
+  "n_records": 164,
+  "models": {
+    "qwen0.5b-q4": {
+      "n_timed": 40,
+      "median_ttft_s": 0.030766438008868136,
+      "median_decode_tps": 370.3196247480623,
+      "max_peak_memory_bytes": 494678672
+    },
+    "qwen1.5b-q4": {
+      "n_timed": 40,
+      "median_ttft_s": 0.08778968749538762,
+      "median_decode_tps": 183.81694675651136,
+      "max_peak_memory_bytes": 1281175480
+    },
+    "qwen3b-q4": {
+      "n_timed": 40,
+      "median_ttft_s": 0.15762893750070361,
+      "median_decode_tps": 109.81505380136565,
+      "max_peak_memory_bytes": 2144068436
+    },
+    "qwen7b-q4": {
+      "n_timed": 40,
+      "median_ttft_s": 0.3446736659971066,
+      "median_decode_tps": 55.38277767760499,
+      "max_peak_memory_bytes": 4617236712
+    }
+  },
+  "finished_at": "2026-12-05T16:11:28"
+}

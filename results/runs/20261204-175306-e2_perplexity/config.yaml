@@ -1,0 +1,124 @@
+config_hash: f7f716d711fe
+name: e2_perplexity
+dataset:
+  repo: Salesforce/wikitext
+  revision: b08601e04326c79dfdd32d625aee71d232d685c3
+  file: wikitext-2-raw-v1/test-00000-of-00001.parquet
+  sha256: 5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91
+  local_dir: wikitext
+window: 1024
+n_windows: 98
+noise_reference: qwen7b-bf16
+models:
+- qwen7b-bf16
+- qwen7b-q8
+- qwen7b-q6
+- qwen7b-q4-local
+- qwen7b-q3
+- qwen3b-bf16
+- qwen3b-q8
+- qwen3b-q4-local
+- qwen7b-q4
+- qwen3b-q4
+families:
+  7B:
+    reference: qwen7b-bf16
+    models:
+    - qwen7b-bf16
+    - qwen7b-q8
+    - qwen7b-q6
+    - qwen7b-q4-local
+    - qwen7b-q3
+    side:
+    - qwen7b-q4
+    bits:
+      qwen7b-bf16: 16
+      qwen7b-q8: 8
+      qwen7b-q6: 6
+      qwen7b-q4-local: 4
+      qwen7b-q3: 3
+      qwen7b-q4: 4
+  3B:
+    reference: qwen3b-bf16
+    models:
+    - qwen3b-bf16
+    - qwen3b-q8
+    - qwen3b-q4-local
+    side:
+    - qwen3b-q4
+    bits:
+      qwen3b-bf16: 16
+      qwen3b-q8: 8
+      qwen3b-q4-local: 4
+      qwen3b-q4: 4
+tests:
+  H2.6a:
+  - - qwen7b-bf16
+    - qwen7b-q8
+    - qwen7b-q6
+    - qwen7b-q4-local
+    - qwen7b-q3
+  - - qwen3b-bf16
+    - qwen3b-q8
+    - qwen3b-q4-local
+  H2.6b:
+    reference: qwen7b-bf16
+    q4: qwen7b-q4-local
+    q3: qwen7b-q3
+  H2.6c:
+  - qwen7b-q4-local
+  - qwen3b-bf16
+bootstrap:
+  n: 10000
+  seed: 0
+models_resolved:
+  qwen7b-bf16:
+    repo: Qwen/Qwen2.5-7B-Instruct
+    revision: a09a35458c702b33eeacc393d103063234e8bc28
+    path: null
+    derived_from: null
+  qwen7b-q8:
+    repo: null
+    revision: null
+    path: models/qwen2.5-7b-q8
+    derived_from: qwen7b-bf16
+  qwen7b-q6:
+    repo: null
+    revision: null
+    path: models/qwen2.5-7b-q6
+    derived_from: qwen7b-bf16
+  qwen7b-q4-local:
+    repo: null
+    revision: null
+    path: models/qwen2.5-7b-q4
+    derived_from: qwen7b-bf16
+  qwen7b-q3:
+    repo: null
+    revision: null
+    path: models/qwen2.5-7b-q3
+    derived_from: qwen7b-bf16
+  qwen3b-bf16:
+    repo: Qwen/Qwen2.5-3B-Instruct
+    revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+    path: null
+    derived_from: null
+  qwen3b-q8:
+    repo: null
+    revision: null
+    path: models/qwen2.5-3b-q8
+    derived_from: qwen3b-bf16
+  qwen3b-q4-local:
+    repo: null
+    revision: null
+    path: models/qwen2.5-3b-q4
+    derived_from: qwen3b-bf16
+  qwen7b-q4:
+    repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+    revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
+    path: null
+    derived_from: null
+  qwen3b-q4:
+    repo: mlx-community/Qwen2.5-3B-Instruct-4bit
+    revision: 4f83f8f146fdf28b512a06562b671d7af4fab457
+    path: null
+    derived_from: null

@@ -1,0 +1,27 @@
+config_hash: 7e6e2df53f58
+name: e7_smoke_b8
+model: qwen0.5b-q4
+manifest: datasets/manifests/context_v1.json
+prompts:
+  128:
+  - ctx-128-0
+  - ctx-128-1
+system_prompt: You are a helpful assistant.
+lengths:
+- 128
+batch_sizes:
+- 8
+output_tokens: 32
+repetitions: 3
+order_seed: 0
+cooldown_s: 0
+warmup_batch_sizes:
+- 1
+server:
+  prompt_cache_size: 0
+  decode_concurrency: 32
+  prompt_concurrency: 8
+  log_level: WARNING
+eos_token_ids:
+- 151645
+model_path: /Users/alikhanlodhi/.cache/huggingface/hub/models--mlx-community--Qwen2.5-0.5B-Instruct-4bit/snapshots/a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3

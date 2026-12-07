@@ -1,0 +1,610 @@
+{
+  "constants": {
+    "bandwidth_gbs": 236.4361112942051,
+    "bandwidth_share_of_spec": 0.866066341737015,
+    "matmul_tflops_bf16": 7.433556521626149,
+    "per_token_overhead_ms": 1.1350971351510748,
+    "gpu_working_set_bytes": 19069665280
+  },
+  "chunk": 2048,
+  "e5": {
+    "qwen7b-q4": {
+      "model_id": "qwen7b-q4",
+      "kv_bytes_per_token": 57344,
+      "weight_bytes": 4284263424,
+      "rows": [
+        {
+          "L": 128,
+          "ttft_ratio_vs_2048": 0.06071093978374734,
+          "linear_ratio_vs_2048": 0.0625,
+          "attention_share": 0.0019492183667238385,
+          "decode_ratio_vs_128": 1.0,
+          "decode_tps": 55.539368217831836,
+          "kv_bytes": 7340032,
+          "active_bytes": 4298943488
+        },
+        {
+          "L": 512,
+          "ttft_ratio_vs_2048": 0.2442750073079915,
+          "linear_ratio_vs_2048": 0.25,
+          "attention_share": 0.007796965025369563,
+          "decode_ratio_vs_128": 0.9948540482846568,
+          "decode_tps": 55.253565310682205,
+          "kv_bytes": 29360128,
+          "active_bytes": 4328303616
+        },
+        {
+          "L": 1024,
+          "ttft_ratio_vs_2048": 0.49236667641065535,
+          "linear_ratio_vs_2048": 0.5,
+          "attention_share": 0.015488191092397626,
+          "decode_ratio_vs_128": 0.988074602689196,
+          "decode_tps": 54.87703918544315,
+          "kv_bytes": 58720256,
+          "active_bytes": 4357663744
+        },
+        {
+          "L": 2048,
+          "ttft_ratio_vs_2048": 1.0,
+          "linear_ratio_vs_2048": 1.0,
+          "attention_share": 0.030518385522243185,
+          "decode_ratio_vs_128": 0.9747891761521834,
+          "decode_tps": 54.139174989073055,
+          "kv_bytes": 117440512,
+          "active_bytes": 4416384000
+        },
+        {
+          "L": 4096,
+          "ttft_ratio_vs_2048": 2.0610665887147572,
+          "linear_ratio_vs_2048": 2.0,
+          "attention_share": 0.059242801968559876,
+          "decode_ratio_vs_128": 0.9492620525342033,
+          "decode_tps": 52.72141467091194,
+          "kv_bytes": 234881024,
+          "active_bytes": 4533824512
+        },
+        {
+          "L": 8192,
+          "ttft_ratio_vs_2048": 4.366399532288543,
+          "linear_ratio_vs_2048": 4.0,
+          "attention_share": 0.11187090662807367,
+          "decode_ratio_vs_128": 0.9020191123185018,
+          "decode_tps": 50.09757161857908,
+          "kv_bytes": 469762048,
+          "active_bytes": 4768705536
+        },
+        {
+          "L": 16384,
+          "ttft_ratio_vs_2048": 9.709864484013202,
+          "linear_ratio_vs_2048": 8.0,
+          "attention_share": 0.2012398392797684,
+          "decode_ratio_vs_128": 0.8203633146862064,
+          "decode_tps": 45.56246020675827,
+          "kv_bytes": 939524096,
+          "active_bytes": 5238467584
+        }
+      ],
+      "arch": {
+        "num_hidden_layers": 28,
+        "num_attention_heads": 28,
+        "num_key_value_heads": 4,
+        "head_dim": 128
+      }
+    },
+    "qwen14b-q4": {
+      "model_id": "qwen14b-q4",
+      "kv_bytes_per_token": 196608,
+      "weight_bytes": 8309352448,
+      "rows": [
+        {
+          "L": 128,
+          "ttft_ratio_vs_2048": 0.06034986391057046,
+          "linear_ratio_vs_2048": 0.0625,
+          "attention_share": 0.0023566340369241567,
+          "decode_ratio_vs_128": 1.0,
+          "decode_tps": 28.912883478641522,
+          "kv_bytes": 25165824,
+          "active_bytes": 8359684096
+        },
+        {
+          "L": 512,
+          "ttft_ratio_vs_2048": 0.2431195645138255,
+          "linear_ratio_vs_2048": 0.25,
+          "attention_share": 0.009415116589989713,
+          "decode_ratio_vs_128": 0.9908521535648779,
+          "decode_tps": 28.64839286058233,
+          "kv_bytes": 100663296,
+          "active_bytes": 8460347392
+        },
+        {
+          "L": 1024,
+          "ttft_ratio_vs_2048": 0.49082608601843397,
+          "linear_ratio_vs_2048": 0.5,
+          "attention_share": 0.018672510166562715,
+          "decode_ratio_vs_128": 0.9789122351638894,
+          "decode_tps": 28.303175391110063,
+          "kv_bytes": 201326592,
+          "active_bytes": 8561010688
+        },
+        {
+          "L": 2048,
+          "ttft_ratio_vs_2048": 1.0,
+          "linear_ratio_vs_2048": 1.0,
+          "attention_share": 0.036677738125518826,
+          "decode_ratio_vs_128": 0.9558753499162677,
+          "decode_tps": 27.63711261223474,
+          "kv_bytes": 402653184,
+          "active_bytes": 8762337280
+        },
+        {
+          "L": 4096,
+          "ttft_ratio_vs_2048": 2.0733913118525282,
+          "linear_ratio_vs_2048": 2.0,
+          "attention_share": 0.07077621443896707,
+          "decode_ratio_vs_128": 0.912908147192576,
+          "decode_tps": 26.394806886481472,
+          "kv_bytes": 805306368,
+          "active_bytes": 9164990464
+        },
+        {
+          "L": 8192,
+          "ttft_ratio_vs_2048": 4.4403478711151685,
+          "linear_ratio_vs_2048": 4.0,
+          "attention_share": 0.13221009719443616,
+          "decode_ratio_vs_128": 0.837606280941878,
+          "decode_tps": 24.217612801850795,
+          "kv_bytes": 1610612736,
+          "active_bytes": 9970296832
+        },
+        {
+          "L": 16384,
+          "ttft_ratio_vs_2048": 10.054956731870789,
+          "linear_ratio_vs_2048": 8.0,
+          "attention_share": 0.23355432544342813,
+          "decode_ratio_vs_128": 0.7189930010293312,
+          "decode_tps": 20.788160860719834,
+          "kv_bytes": 3221225472,
+          "active_bytes": 11580909568
+        }
+      ],
+      "arch": {
+        "num_hidden_layers": 48,
+        "num_attention_heads": 40,
+        "num_key_value_heads": 8,
+        "head_dim": 128
+      }
+    }
+  },
+  "rules": {},
+  "e6": {
+    "model_id": "qwen7b-q4",
+    "kv_bytes_per_token": {
+      "16": 57344.0,
+      "8": 30464.0,
+      "4": 16128.0
+    },
+    "memory": [
+      {
+        "L": 4096,
+        "bits": 8,
+        "score_table_bytes": 469418040,
+        "kv_saved_bytes": 110100480.0,
+        "extra_peak_low": 359317560.0,
+        "extra_peak_high": 1298153640.0
+      },
+      {
+        "L": 4096,
+        "bits": 4,
+        "score_table_bytes": 469418040,
+        "kv_saved_bytes": 168820736.0,
+        "extra_peak_low": 300597304.0,
+        "extra_peak_high": 1239433384.0
+      },
+      {
+        "L": 8192,
+        "bits": 8,
+        "score_table_bytes": 938950712,
+        "kv_saved_bytes": 220200960.0,
+        "extra_peak_low": 718749752.0,
+        "extra_peak_high": 2596651176.0
+      },
+      {
+        "L": 8192,
+        "bits": 4,
+        "score_table_bytes": 938950712,
+        "kv_saved_bytes": 337641472.0,
+        "extra_peak_low": 601309240.0,
+        "extra_peak_high": 2479210664.0
+      },
+      {
+        "L": 16384,
+        "bits": 8,
+        "score_table_bytes": 1878016056,
+        "kv_saved_bytes": 440401920.0,
+        "extra_peak_low": 1437614136.0,
+        "extra_peak_high": 5193646248.0
+      },
+      {
+        "L": 16384,
+        "bits": 4,
+        "score_table_bytes": 1878016056,
+        "kv_saved_bytes": 675282944.0,
+        "extra_peak_low": 1202733112.0,
+        "extra_peak_high": 4958765224.0
+      }
+    ],
+    "speed": {
+      "model_id": "qwen7b-q4",
+      "kv_bytes_per_token": 57344,
+      "weight_bytes": 4284263424,
+      "rows": [
+        {
+          "L": 128,
+          "ttft_ratio_vs_2048": 0.06071093978374734,
+          "linear_ratio_vs_2048": 0.0625,
+          "attention_share": 0.0019492183667238385,
+          "decode_ratio_vs_128": 1.0,
+          "decode_tps": 55.539368217831836,
+          "kv_bytes": 7340032,
+          "active_bytes": 4298943488
+        },
+        {
+          "L": 512,
+          "ttft_ratio_vs_2048": 0.2442750073079915,
+          "linear_ratio_vs_2048": 0.25,
+          "attention_share": 0.007796965025369563,
+          "decode_ratio_vs_128": 0.9948540482846568,
+          "decode_tps": 55.253565310682205,
+          "kv_bytes": 29360128,
+          "active_bytes": 4328303616
+        },
+        {
+          "L": 1024,
+          "ttft_ratio_vs_2048": 0.49236667641065535,
+          "linear_ratio_vs_2048": 0.5,
+          "attention_share": 0.015488191092397626,
+          "decode_ratio_vs_128": 0.988074602689196,
+          "decode_tps": 54.87703918544315,
+          "kv_bytes": 58720256,
+          "active_bytes": 4357663744
+        },
+        {
+          "L": 2048,
+          "ttft_ratio_vs_2048": 1.0,
+          "linear_ratio_vs_2048": 1.0,
+          "attention_share": 0.030518385522243185,
+          "decode_ratio_vs_128": 0.9747891761521834,
+          "decode_tps": 54.139174989073055,
+          "kv_bytes": 117440512,
+          "active_bytes": 4416384000
+        },
+        {
+          "L": 4096,
+          "ttft_ratio_vs_2048": 2.0610665887147572,
+          "linear_ratio_vs_2048": 2.0,
+          "attention_share": 0.059242801968559876,
+          "decode_ratio_vs_128": 0.9492620525342033,
+          "decode_tps": 52.72141467091194,
+          "kv_bytes": 234881024,
+          "active_bytes": 4533824512
+        },
+        {
+          "L": 8192,
+          "ttft_ratio_vs_2048": 4.366399532288543,
+          "linear_ratio_vs_2048": 4.0,
+          "attention_share": 0.11187090662807367,
+          "decode_ratio_vs_128": 0.9020191123185018,
+          "decode_tps": 50.09757161857908,
+          "kv_bytes": 469762048,
+          "active_bytes": 4768705536
+        },
+        {
+          "L": 16384,
+          "ttft_ratio_vs_2048": 9.709864484013202,
+          "linear_ratio_vs_2048": 8.0,
+          "attention_share": 0.2012398392797684,
+          "decode_ratio_vs_128": 0.8203633146862064,
+          "decode_tps": 45.56246020675827,
+          "kv_bytes": 939524096,
+          "active_bytes": 5238467584
+        }
+      ],
+      "arch": {
+        "num_hidden_layers": 28,
+        "num_attention_heads": 28,
+        "num_key_value_heads": 4,
+        "head_dim": 128
+      }
+    },
+    "calibration": {
+      "run": "20261205-182045-e6_kv_calibration",
+      "ms_per_step": {
+        "4@128": 17.853573000016823,
+        "4@512": 18.024295602382463,
+        "8@128": 17.89410761018984,
+        "8@512": 18.066696031511796,
+        "16@128": 17.606895830730657,
+        "16@512": 17.658327098415185
+      }
+    },
+    "crossover": [
+      {
+        "bits": 8,
+        "fixed_extra_ms": 0.34779035627789767,
+        "saving_ms_per_1k_context": 0.11368821730684087,
+        "crossover_L": 3059.159203272777,
+        "calibration_lengths": [
+          128,
+          512
+        ]
+      },
+      {
+        "bits": 4,
+        "fixed_extra_ms": 0.30632283662672144,
+        "saving_ms_per_1k_context": 0.17432193320382267,
+        "crossover_L": 1757.2248712303988,
+        "calibration_lengths": [
+          128,
+          512
+        ]
+      }
+    ],
+    "kv_error": {
+      "item": "needle-4096-00",
+      "layers": [
+        {
+          "layer": 0,
+          "keys_8": 0.009079506620764732,
+          "keys_4": 0.09545892477035522,
+          "keys_outlier_ratio": 28.92749786376953,
+          "values_8": 0.0069278632290661335,
+          "values_4": 0.11735702306032181,
+          "values_outlier_ratio": 2.3677268028259277
+        },
+        {
+          "layer": 1,
+          "keys_8": 0.008394385688006878,
+          "keys_4": 0.11397689580917358,
+          "keys_outlier_ratio": 10.17398738861084,
+          "values_8": 0.0065921819768846035,
+          "values_4": 0.11171504855155945,
+          "values_outlier_ratio": 2.205714225769043
+        },
+        {
+          "layer": 2,
+          "keys_8": 0.0083044758066535,
+          "keys_4": 0.13808630406856537,
+          "keys_outlier_ratio": 5.842211723327637,
+          "values_8": 0.0064685652032494545,
+          "values_4": 0.10995969921350479,
+          "values_outlier_ratio": 2.810601234436035
+        },
+        {
+          "layer": 3,
+          "keys_8": 0.009564106352627277,
+          "keys_4": 0.14234688878059387,
+          "keys_outlier_ratio": 12.96824836730957,
+          "values_8": 0.005980598274618387,
+          "values_4": 0.10149483382701874,
+          "values_outlier_ratio": 1.5824657678604126
+        },
+        {
+          "layer": 4,
+          "keys_8": 0.007174794562160969,
+          "keys_4": 0.12208644300699234,
+          "keys_outlier_ratio": 2.7266271114349365,
+          "values_8": 0.0068251220509409904,
+          "values_4": 0.11573757231235504,
+          "values_outlier_ratio": 2.589991331100464
+        },
+        {
+          "layer": 5,
+          "keys_8": 0.007654624525457621,
+          "keys_4": 0.13015912473201752,
+          "keys_outlier_ratio": 3.339421510696411,
+          "values_8": 0.006494262255728245,
+          "values_4": 0.11017777025699615,
+          "values_outlier_ratio": 2.325160264968872
+        },
+        {
+          "layer": 6,
+          "keys_8": 0.008321818895637989,
+          "keys_4": 0.1405530571937561,
+          "keys_outlier_ratio": 3.502056121826172,
+          "values_8": 0.006148234941065311,
+          "values_4": 0.10428831726312637,
+          "values_outlier_ratio": 2.5675339698791504
+        },
+        {
+          "layer": 7,
+          "keys_8": 0.007676301524043083,
+          "keys_4": 0.13051342964172363,
+          "keys_outlier_ratio": 3.171725034713745,
+          "values_8": 0.005555203650146723,
+          "values_4": 0.09421465545892715,
+          "values_outlier_ratio": 2.5108845233917236
+        },
+        {
+          "layer": 8,
+          "keys_8": 0.007386540062725544,
+          "keys_4": 0.1254238784313202,
+          "keys_outlier_ratio": 2.7726097106933594,
+          "values_8": 0.006371155846863985,
+          "values_4": 0.10817946493625641,
+          "values_outlier_ratio": 2.3436472415924072
+        },
+        {
+          "layer": 9,
+          "keys_8": 0.007625872269272804,
+          "keys_4": 0.12955427169799805,
+          "keys_outlier_ratio": 4.089437007904053,
+          "values_8": 0.005455459468066692,
+          "values_4": 0.09248320013284683,
+          "values_outlier_ratio": 1.4550292491912842
+        },
+        {
+          "layer": 10,
+          "keys_8": 0.007651903200894594,
+          "keys_4": 0.13011200726032257,
+          "keys_outlier_ratio": 2.9626920223236084,
+          "values_8": 0.005877932999283075,
+          "values_4": 0.09979484975337982,
+          "values_outlier_ratio": 1.7410169839859009
+        },
+        {
+          "layer": 11,
+          "keys_8": 0.007341076619923115,
+          "keys_4": 0.12485679239034653,
+          "keys_outlier_ratio": 2.537142753601074,
+          "values_8": 0.006469848100095987,
+          "values_4": 0.11001879721879959,
+          "values_outlier_ratio": 1.8704839944839478
+        },
+        {
+          "layer": 12,
+          "keys_8": 0.007521192077547312,
+          "keys_4": 0.12775838375091553,
+          "keys_outlier_ratio": 3.7462737560272217,
+          "values_8": 0.005948797333985567,
+          "values_4": 0.10093966126441956,
+          "values_outlier_ratio": 1.9449760913848877
+        },
+        {
+          "layer": 13,
+          "keys_8": 0.009397553279995918,
+          "keys_4": 0.1527796983718872,
+          "keys_outlier_ratio": 7.9402174949646,
+          "values_8": 0.005871930625289679,
+          "values_4": 0.09960121661424637,
+          "values_outlier_ratio": 1.8200125694274902
+        },
+        {
+          "layer": 14,
+          "keys_8": 0.0074159628711640835,
+          "keys_4": 0.12608148157596588,
+          "keys_outlier_ratio": 3.6875,
+          "values_8": 0.006391320377588272,
+          "values_4": 0.10839325189590454,
+          "values_outlier_ratio": 1.7361946105957031
+        },
+        {
+          "layer": 15,
+          "keys_8": 0.00787269789725542,
+          "keys_4": 0.13375166058540344,
+          "keys_outlier_ratio": 4.827857971191406,
+          "values_8": 0.006377293262630701,
+          "values_4": 0.10836636275053024,
+          "values_outlier_ratio": 1.9583098888397217
+        },
+        {
+          "layer": 16,
+          "keys_8": 0.007363803684711456,
+          "keys_4": 0.12496811896562576,
+          "keys_outlier_ratio": 3.826916456222534,
+          "values_8": 0.006002240814268589,
+          "values_4": 0.10180602967739105,
+          "values_outlier_ratio": 2.08821177482605
+        },
+        {
+          "layer": 17,
+          "keys_8": 0.00676810322329402,
+          "keys_4": 0.1149149164557457,
+          "keys_outlier_ratio": 3.216977596282959,
+          "values_8": 0.005978343542665243,
+          "values_4": 0.10149754583835602,
+          "values_outlier_ratio": 1.7870296239852905
+        },
+        {
+          "layer": 18,
+          "keys_8": 0.007427392527461052,
+          "keys_4": 0.12632283568382263,
+          "keys_outlier_ratio": 3.187609910964966,
+          "values_8": 0.00572865828871727,
+          "values_4": 0.097157321870327,
+          "values_outlier_ratio": 2.3937957286834717
+        },
+        {
+          "layer": 19,
+          "keys_8": 0.00915062427520752,
+          "keys_4": 0.14316043257713318,
+          "keys_outlier_ratio": 8.690492630004883,
+          "values_8": 0.005937783047556877,
+          "values_4": 0.10069870203733444,
+          "values_outlier_ratio": 2.0872037410736084
+        },
+        {
+          "layer": 20,
+          "keys_8": 0.006852603983134031,
+          "keys_4": 0.1163681223988533,
+          "keys_outlier_ratio": 2.454481363296509,
+          "values_8": 0.005768111906945705,
+          "values_4": 0.09786854684352875,
+          "values_outlier_ratio": 1.6984559297561646
+        },
+        {
+          "layer": 21,
+          "keys_8": 0.007572700269520283,
+          "keys_4": 0.12856188416481018,
+          "keys_outlier_ratio": 3.2555391788482666,
+          "values_8": 0.005637920927256346,
+          "values_4": 0.09557422250509262,
+          "values_outlier_ratio": 1.7290639877319336
+        },
+        {
+          "layer": 22,
+          "keys_8": 0.007501187734305859,
+          "keys_4": 0.12722857296466827,
+          "keys_outlier_ratio": 3.1607072353363037,
+          "values_8": 0.005572179798036814,
+          "values_4": 0.09446518868207932,
+          "values_outlier_ratio": 1.5748443603515625
+        },
+        {
+          "layer": 23,
+          "keys_8": 0.007794039789587259,
+          "keys_4": 0.13250552117824554,
+          "keys_outlier_ratio": 3.154348611831665,
+          "values_8": 0.00568958418443799,
+          "values_4": 0.09648696333169937,
+          "values_outlier_ratio": 1.501658320426941
+        },
+        {
+          "layer": 24,
+          "keys_8": 0.008173348382115364,
+          "keys_4": 0.13891685009002686,
+          "keys_outlier_ratio": 3.2973361015319824,
+          "values_8": 0.0056494115851819515,
+          "values_4": 0.09592579305171967,
+          "values_outlier_ratio": 1.5155279636383057
+        },
+        {
+          "layer": 25,
+          "keys_8": 0.007745885290205479,
+          "keys_4": 0.13161340355873108,
+          "keys_outlier_ratio": 3.521392345428467,
+          "values_8": 0.005620579235255718,
+          "values_4": 0.09527693688869476,
+          "values_outlier_ratio": 1.9051008224487305
+        },
+        {
+          "layer": 26,
+          "keys_8": 0.007735735736787319,
+          "keys_4": 0.13111603260040283,
+          "keys_outlier_ratio": 4.031034469604492,
+          "values_8": 0.005460742861032486,
+          "values_4": 0.09257703274488449,
+          "values_outlier_ratio": 1.2951083183288574
+        },
+        {
+          "layer": 27,
+          "keys_8": 0.00875499565154314,
+          "keys_4": 0.07851719111204147,
+          "keys_outlier_ratio": 77.51982879638672,
+          "values_8": 0.005550725851207972,
+          "values_4": 0.09405537694692612,
+          "values_outlier_ratio": 3.313760280609131
+        }
+      ]
+    }
+  }
+}

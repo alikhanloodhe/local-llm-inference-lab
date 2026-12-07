@@ -1,0 +1,20 @@
+config_hash: e02d245766e7
+name: e4_predict
+source_run: 20261205-112447-e3_greedy
+model: qwen1.5b-q4
+unlikely: 0.01
+settings:
+- name: T1.3
+  temperature: 1.3
+- name: T1.3 top-p 0.5
+  temperature: 1.3
+  top_p: 0.5
+- name: T1.3 top-p 0.9
+  temperature: 1.3
+  top_p: 0.9
+- name: T1.3 top-k 10
+  temperature: 1.3
+  top_k: 10
+- name: T1.3 top-k 40
+  temperature: 1.3
+  top_k: 40

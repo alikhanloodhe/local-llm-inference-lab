@@ -1,0 +1,24 @@
+{
+  "noise_reference": "qwen7b-bf16",
+  "noise_layers": [
+    0,
+    7,
+    14,
+    21,
+    27
+  ],
+  "noise_mse": {
+    "8": 5.743701729085529e-05,
+    "6": 0.0005332542118213356,
+    "4": 0.008885000676135794,
+    "3": 0.038832400739625614
+  },
+  "noise_ratio_3_over_4": 4.370556869390622,
+  "rules": {
+    "H2.6a": "perplexity strictly increases as bits fall, in both families (point estimates)",
+    "H2.6b": "\u0394NLL(7B 3-bit) / \u0394NLL(7B 4-bit) within a factor 2 of the measured noise-power ratio MSE(3)/MSE(4)",
+    "H2.6c": "7B 4-bit has lower NLL than 3B bf16: supported if the paired CI of the difference is below 0"
+  },
+  "token_hash": "cee1a0eae5e8af23",
+  "text_tokens": 298938
+}

@@ -1,0 +1,42 @@
+{
+  "captured_at": "2026-12-05T11:32:18",
+  "command": "lab e3-predict configs/experiments/e3_predict.yaml",
+  "python": "3.11.15",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware_model": "Mac16,7",
+  "cpu_brand": "Apple M4 Pro",
+  "cpu_physical_cores": 14,
+  "total_memory_bytes": 25769803776,
+  "available_memory_bytes": 15705735168,
+  "on_ac_power": true,
+  "battery_percent": 80,
+  "thermal_state": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+  "iogpu_wired_limit_mb": 0,
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.24.1",
+    "huggingface_hub": "2.5.0",
+    "numpy": "2.4.6",
+    "pydantic": "2.14.4"
+  },
+  "lab_git": {
+    "commit": "4dc894f1694975a42b1c9db5b12ac4fcf7e8bea4",
+    "dirty": true
+  },
+  "preflight": {
+    "on_ac_power": true,
+    "background_cpu_percent": 4.2,
+    "warnings": []
+  },
+  "loads": [
+    {
+      "model_id": "qwen1.5b-q4",
+      "load_time_s": 0.4412324580043787
+    },
+    {
+      "model_id": "qwen7b-q4",
+      "load_time_s": 0.827619167001103
+    }
+  ]
+}

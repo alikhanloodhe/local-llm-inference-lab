@@ -1,0 +1,45 @@
+{
+  "captured_at": "2026-12-05T16:09:22",
+  "command": "lab run configs/experiments/e10_extraction.yaml",
+  "python": "3.11.15",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware_model": "Mac16,7",
+  "cpu_brand": "Apple M4 Pro",
+  "cpu_physical_cores": 14,
+  "total_memory_bytes": 25769803776,
+  "available_memory_bytes": 9987178496,
+  "on_ac_power": true,
+  "battery_percent": 80,
+  "thermal_state": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+  "iogpu_wired_limit_mb": 0,
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.24.1",
+    "huggingface_hub": "2.5.0",
+    "numpy": "2.4.6",
+    "pydantic": "2.14.4"
+  },
+  "lab_git": {
+    "commit": "4e98d79b1257752c2504a88d3d5ac25205d823bf",
+    "dirty": true
+  },
+  "runtime": {
+    "runtime": "mlx",
+    "runtime_version": "0.32.2",
+    "mlx_version": "0.32.5",
+    "device": {
+      "resource_limit": 499000,
+      "max_buffer_length": 14302248960,
+      "architecture": "applegpu_g16s",
+      "memory_size": 25769803776,
+      "max_recommended_working_set_size": 19069665280,
+      "device_name": "Apple M4 Pro"
+    }
+  },
+  "preflight": {
+    "on_ac_power": true,
+    "background_cpu_percent": 11.4,
+    "warnings": []
+  }
+}

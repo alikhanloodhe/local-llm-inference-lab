@@ -1,0 +1,60 @@
+{
+  "n_records": 270,
+  "models": {
+    "qwen3b-q4-local": {
+      "n_timed": 24,
+      "median_ttft_s": 0.5358777709989226,
+      "median_decode_tps": 113.86749460199971,
+      "max_peak_memory_bytes": 2531209436
+    },
+    "qwen3b-bf16": {
+      "n_timed": 24,
+      "median_ttft_s": 0.5538852294994285,
+      "median_decode_tps": 35.39339737475372,
+      "max_peak_memory_bytes": 6473969752
+    },
+    "qwen7b-q8": {
+      "n_timed": 24,
+      "median_ttft_s": 1.2348263964995567,
+      "median_decode_tps": 31.411189067083253,
+      "max_peak_memory_bytes": 8572009048
+    },
+    "qwen7b-q4-local": {
+      "n_timed": 24,
+      "median_ttft_s": 1.233485937002115,
+      "median_decode_tps": 52.69458667683874,
+      "max_peak_memory_bytes": 4914443652
+    },
+    "qwen7b-q3": {
+      "n_timed": 24,
+      "median_ttft_s": 1.2090027709964488,
+      "median_decode_tps": 68.71622342143212,
+      "max_peak_memory_bytes": 4033721744
+    },
+    "qwen7b-q6": {
+      "n_timed": 24,
+      "median_ttft_s": 1.2747464165004203,
+      "median_decode_tps": 37.98384009697122,
+      "max_peak_memory_bytes": 6681900760
+    },
+    "qwen7b-bf16": {
+      "n_timed": 24,
+      "median_ttft_s": 1.2629104789957637,
+      "median_decode_tps": 15.85502847118676,
+      "max_peak_memory_bytes": 15620666720
+    },
+    "qwen7b-q4": {
+      "n_timed": 24,
+      "median_ttft_s": 1.224728374501865,
+      "median_decode_tps": 53.12869155442306,
+      "max_peak_memory_bytes": 4914443652
+    },
+    "qwen3b-q8": {
+      "n_timed": 24,
+      "median_ttft_s": 0.5488727499941888,
+      "median_decode_tps": 63.669617547818866,
+      "max_peak_memory_bytes": 3838914996
+    }
+  },
+  "finished_at": "2026-12-04T15:41:47"
+}

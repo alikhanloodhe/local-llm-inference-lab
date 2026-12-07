@@ -1,0 +1,66 @@
+config_hash: 09a258e68c59
+config:
+  experiment: e6_repro
+  description: E6 bf16 reproduction check of 10 E10 7B text-reasoning answers.
+  hypotheses: []
+  runtime: mlx
+  models:
+  - qwen7b-q4
+  generation:
+    temperature: 0.0
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 1024
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: false
+    condition: null
+    prompt_template: null
+    json_schema: null
+    kv_bits: null
+    kv_group_size: 64
+    quantized_kv_start: 0
+    prompt_cache: false
+  benchmark:
+    warmup_runs: 1
+    repetitions: 1
+    order: sequential
+    order_seed: 0
+    cooldown_s: 0.0
+    seed_scheme: per_prompt
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts: null
+  dataset:
+    manifest: datasets/manifests/e10_math_v1.json
+    split: all
+    categories:
+    - math
+    strata: null
+    ids:
+    - math-1011
+    - math-191
+    - math-432
+    - math-441
+    - math-448
+    - math-501
+    - math-533
+    - math-759
+    - math-856
+    - math-913
+  generation_variants: []
+models:
+- id: qwen7b-q4
+  repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+  revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
+  path: null
+  derived_from: null
+  params_b: 7.6
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+dataset_sha256: f7f7ade2f74b0d790a74aab20d620b054b71faab0ce30e4da96b56ed8503fa9e

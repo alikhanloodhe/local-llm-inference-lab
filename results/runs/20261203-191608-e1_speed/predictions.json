@@ -1,0 +1,218 @@
+{
+  "constants": {
+    "bandwidth_gbs": 236.4361112942051,
+    "bandwidth_share_of_spec": 0.866066341737015,
+    "matmul_tflops_bf16": 7.433556521626149,
+    "per_token_overhead_ms": 1.1350971351510748,
+    "gpu_working_set_bytes": 19069665280
+  },
+  "calibration_model": "qwen0.5b-q4",
+  "nominal": {
+    "prompt_tokens": 590,
+    "output_tokens": 256
+  },
+  "rules": {
+    "H1.1": "decode reaches k = 0.8-0.9 of the spec-bandwidth ceiling (273 GB/s / bytes per token); 0.5B falls well below (k < 0.6) because fixed per-token overhead dominates",
+    "H1.1-overhead": "decode within \u00b110% of the overhead-adjusted prediction (1 / (overhead + bytes/BW_E0)); the model used to calibrate the overhead in E0 is not a test",
+    "H1.2": "prefill throughput (prompt_tokens / TTFT) >= 10x decode throughput at every size",
+    "H1.2b": "prefill / decode within \u00b115% of the predicted ratio (prefill ceiling / E0 decode ceiling) for every model with >= 2B non-embedding parameters; smaller models are reported, not tested (added 2026-12-03 after M1, see DESIGN.md \u00a78 E1)",
+    "H1.4": "resident memory at the last token (MLX active memory) within 10% of weights + KV cache at the final context; peak memory, which adds the prefill transient, is reported separately"
+  },
+  "models": {
+    "qwen0.5b-q4": {
+      "model_id": "qwen0.5b-q4",
+      "inputs": {
+        "prompt_tokens": 590,
+        "output_tokens": 256,
+        "mean_decode_context": 718.0,
+        "bandwidth_gbs": 236.4361112942051,
+        "per_token_overhead_ms": 1.1350971351510748,
+        "matmul_tflops_bf16": 7.433556521626149
+      },
+      "params": {
+        "non_embedding": 357898112,
+        "embedding": 136134656,
+        "lm_head": 0,
+        "total": 494032768
+      },
+      "weight_bytes": 277996288,
+      "kv_bytes_per_token": 12288,
+      "decode": {
+        "bytes_per_token": {
+          "weights": 277996288,
+          "kv": 8822784.0,
+          "total": 286819072.0
+        },
+        "ceiling_tps": 824.3388755340686,
+        "overhead_adjusted_tps": 425.85983142585536,
+        "overhead_share": 0.4833922746274081
+      },
+      "prefill": {
+        "flops_per_token": 741170944.0,
+        "ceiling_tps": 10029.476441032946,
+        "ceiling_ratio_to_decode": 23.551121051855148
+      },
+      "memory": {
+        "weights": 277996288,
+        "kv_at_end": 10395648,
+        "weights_plus_kv": 288391936
+      }
+    },
+    "qwen1.5b-q4": {
+      "model_id": "qwen1.5b-q4",
+      "inputs": {
+        "prompt_tokens": 590,
+        "output_tokens": 256,
+        "mean_decode_context": 718.0,
+        "bandwidth_gbs": 236.4361112942051,
+        "per_token_overhead_ms": 1.1350971351510748,
+        "matmul_tflops_bf16": 7.433556521626149
+      },
+      "params": {
+        "non_embedding": 1310340608,
+        "embedding": 233373696,
+        "lm_head": 0,
+        "total": 1543714304
+      },
+      "weight_bytes": 868547584,
+      "kv_bytes_per_token": 28672,
+      "decode": {
+        "bytes_per_token": {
+          "weights": 868547584,
+          "kv": 20586496.0,
+          "total": 889134080.0
+        },
+        "ceiling_tps": 265.9172745849592,
+        "overhead_adjusted_tps": 204.26233563029265,
+        "overhead_share": 0.23185759199321251
+      },
+      "prefill": {
+        "flops_per_token": 2671430656.0,
+        "ceiling_tps": 2782.6125693850495,
+        "ceiling_ratio_to_decode": 13.62273940909731
+      },
+      "memory": {
+        "weights": 868547584,
+        "kv_at_end": 24256512,
+        "weights_plus_kv": 892804096
+      }
+    },
+    "qwen3b-q4": {
+      "model_id": "qwen3b-q4",
+      "inputs": {
+        "prompt_tokens": 590,
+        "output_tokens": 256,
+        "mean_decode_context": 718.0,
+        "bandwidth_gbs": 236.4361112942051,
+        "per_token_overhead_ms": 1.1350971351510748,
+        "matmul_tflops_bf16": 7.433556521626149
+      },
+      "params": {
+        "non_embedding": 2774773760,
+        "embedding": 311164928,
+        "lm_head": 0,
+        "total": 3085938688
+      },
+      "weight_bytes": 1736187904,
+      "kv_bytes_per_token": 36864,
+      "decode": {
+        "bytes_per_token": {
+          "weights": 1736187904,
+          "kv": 26468352.0,
+          "total": 1762656256.0
+        },
+        "ceiling_tps": 134.13625628331533,
+        "overhead_adjusted_tps": 116.41168341518922,
+        "overhead_share": 0.13213856834269516
+      },
+      "prefill": {
+        "flops_per_token": 5636546560.0,
+        "ceiling_tps": 1318.8140011791454,
+        "ceiling_ratio_to_decode": 11.328880078776256
+      },
+      "memory": {
+        "weights": 1736187904,
+        "kv_at_end": 31186944,
+        "weights_plus_kv": 1767374848
+      }
+    },
+    "qwen7b-q4": {
+      "model_id": "qwen7b-q4",
+      "inputs": {
+        "prompt_tokens": 590,
+        "output_tokens": 256,
+        "mean_decode_context": 718.0,
+        "bandwidth_gbs": 236.4361112942051,
+        "per_token_overhead_ms": 1.1350971351510748,
+        "matmul_tflops_bf16": 7.433556521626149
+      },
+      "params": {
+        "non_embedding": 6525621760,
+        "embedding": 544997376,
+        "lm_head": 544997376,
+        "total": 7615616512
+      },
+      "weight_bytes": 4284263424,
+      "kv_bytes_per_token": 57344,
+      "decode": {
+        "bytes_per_token": {
+          "weights": 3977702400,
+          "kv": 41172992.0,
+          "total": 4018875392.0
+        },
+        "ceiling_tps": 58.831411335832,
+        "overhead_adjusted_tps": 55.14862134128695,
+        "overhead_share": 0.06259904209202624
+      },
+      "prefill": {
+        "flops_per_token": 13169658880.0,
+        "ceiling_tps": 564.4456389766527,
+        "ceiling_ratio_to_decode": 10.234990925404716
+      },
+      "memory": {
+        "weights": 4284263424,
+        "kv_at_end": 48513024,
+        "weights_plus_kv": 4332776448
+      }
+    },
+    "qwen14b-q4": {
+      "model_id": "qwen14b-q4",
+      "inputs": {
+        "prompt_tokens": 590,
+        "output_tokens": 256,
+        "mean_decode_context": 718.0,
+        "bandwidth_gbs": 236.4361112942051,
+        "per_token_overhead_ms": 1.1350971351510748,
+        "matmul_tflops_bf16": 7.433556521626149
+      },
+      "params": {
+        "non_embedding": 13212898304,
+        "embedding": 778567680,
+        "lm_head": 778567680,
+        "total": 14770033664
+      },
+      "weight_bytes": 8309352448,
+      "kv_bytes_per_token": 196608,
+      "decode": {
+        "bytes_per_token": {
+          "weights": 7871408128,
+          "kv": 141164544.0,
+          "total": 8012572672.0
+        },
+        "ceiling_tps": 29.50813939203734,
+        "overhead_adjusted_tps": 28.551807879702473,
+        "overhead_share": 0.03240907532763416
+      },
+      "prefill": {
+        "flops_per_token": 26715793408.0,
+        "ceiling_tps": 278.2457705111682,
+        "ceiling_ratio_to_decode": 9.74529429742253
+      },
+      "memory": {
+        "weights": 8309352448,
+        "kv_at_end": 166330368,
+        "weights_plus_kv": 8475682816
+      }
+    }
+  }
+}

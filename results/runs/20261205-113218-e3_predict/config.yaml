@@ -1,0 +1,23 @@
+config_hash: c2dad728d169
+name: e3_predict
+source_run: 20261205-112447-e3_greedy
+models:
+- qwen1.5b-q4
+- qwen7b-q4
+temperatures:
+- 0.3
+- 0.7
+- 1.0
+- 1.3
+n_seeds: 5
+confidence_check:
+- qwen1.5b-q4
+- qwen7b-q4
+mechanism:
+  model: qwen7b-q4
+compare_runs:
+- 20261203-231525-e1_eval_dev
+- 20261203-233830-e1_eval_test
+bootstrap:
+  n: 10000
+  seed: 0

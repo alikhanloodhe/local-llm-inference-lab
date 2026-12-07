@@ -1,0 +1,88 @@
+config_hash: 0a7bc97c0eb4
+config:
+  experiment: e1_speed
+  description: E1 decode / prefill / TTFT / memory of Qwen2.5 0.5B-14B 4-bit (H1.1,
+    H1.2, H1.2b, H1.4).
+  hypotheses:
+  - H1.1
+  - H1.2
+  - H1.2b
+  - H1.4
+  runtime: mlx
+  models:
+  - qwen0.5b-q4
+  - qwen1.5b-q4
+  - qwen3b-q4
+  - qwen7b-q4
+  - qwen14b-q4
+  generation:
+    temperature: 0.0
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 256
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: true
+  benchmark:
+    warmup_runs: 2
+    repetitions: 3
+    order: randomized_blocks
+    order_seed: 0
+    cooldown_s: 5.0
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts:
+    n: 8
+    words: 512
+    instruction: Summarize the text above in detail.
+    seed: 0
+  dataset: null
+models:
+- id: qwen0.5b-q4
+  repo: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+  revision: a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3
+  path: null
+  params_b: 0.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen1.5b-q4
+  repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+  revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677
+  path: null
+  params_b: 1.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen3b-q4
+  repo: mlx-community/Qwen2.5-3B-Instruct-4bit
+  revision: 4f83f8f146fdf28b512a06562b671d7af4fab457
+  path: null
+  params_b: 3.1
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen7b-q4
+  repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+  revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
+  path: null
+  params_b: 7.6
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen14b-q4
+  repo: mlx-community/Qwen2.5-14B-Instruct-4bit
+  revision: dad510143ae5cdb1466778bde3161460f9e9f604
+  path: null
+  params_b: 14.7
+  quant:
+    bits: 4
+    group_size: 64
+  stage: B

@@ -1,0 +1,18 @@
+{
+  "n_records": 222,
+  "models": {
+    "qwen1.5b-q4": {
+      "n_timed": 110,
+      "median_ttft_s": 0.06746249950083438,
+      "median_decode_tps": 204.251673741591,
+      "max_peak_memory_bytes": 1281224752
+    },
+    "qwen7b-q4": {
+      "n_timed": 110,
+      "median_ttft_s": 0.28084541649150196,
+      "median_decode_tps": 57.83442111314065,
+      "max_peak_memory_bytes": 4617236712
+    }
+  },
+  "finished_at": "2026-12-05T11:30:00"
+}

@@ -1,0 +1,37 @@
+config_hash: 43e6f07691ba
+name: e5_small_batch
+models:
+- qwen7b-q4
+- qwen14b-q4
+manifest: datasets/manifests/context_v1.json
+item: cache-q0
+system_prompt: You are a helpful assistant.
+probe:
+  base_tokens: 8172
+  sizes:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 12
+  - 14
+  - 16
+  - 17
+  - 18
+  - 20
+  - 24
+  - 25
+  - 28
+  - 32
+  - 33
+  - 36
+  - 40
+  - 48
+  - 64
+  reps: 5

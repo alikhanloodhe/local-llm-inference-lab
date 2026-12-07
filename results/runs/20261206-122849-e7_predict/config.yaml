@@ -1,0 +1,14 @@
+config_hash: e221dc310692
+name: e7_predict
+model: qwen7b-q4
+lengths:
+- 128
+- 4096
+batch_sizes:
+- 1
+- 2
+- 4
+- 8
+output_tokens: 128
+e5_summary: results/analysis/e5_context/summary.json
+probe_run: 20261206-000707-e5_small_batch

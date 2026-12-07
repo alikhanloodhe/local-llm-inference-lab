@@ -1,0 +1,50 @@
+{
+  "captured_at": "2026-12-06T13:21:46",
+  "command": "lab e7-serve /private/tmp/claude-501/s/391744666133/scratchpad/e7_smoke_b8.yaml --allow-battery",
+  "python": "3.11.15",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware_model": "Mac16,7",
+  "cpu_brand": "Apple M4 Pro",
+  "cpu_physical_cores": 14,
+  "total_memory_bytes": 25769803776,
+  "available_memory_bytes": 15679864832,
+  "on_ac_power": true,
+  "battery_percent": 80,
+  "thermal_state": "Note: No thermal warning level has been recorded | Note: No performance warning level has been recorded | Note: No CPU power status has been recorded",
+  "iogpu_wired_limit_mb": 0,
+  "packages": {
+    "mlx": "0.32.5",
+    "mlx-lm": "0.32.2",
+    "transformers": "5.24.1",
+    "huggingface_hub": "2.5.0",
+    "numpy": "2.4.6",
+    "pydantic": "2.14.4"
+  },
+  "lab_git": {
+    "commit": "25ffb42eaa7789dd9f5eff8a6bda232ba38c2fde",
+    "dirty": true
+  },
+  "preflight": {
+    "on_ac_power": true,
+    "warnings": []
+  },
+  "elapsed_s": 2.5109714999998687,
+  "server_command": [
+    "/Users/alikhanlodhi/Documents/Projects/open-llm-systems-lab/.venv/bin/python",
+    "-m",
+    "mlx_lm",
+    "server",
+    "--model",
+    "/Users/alikhanlodhi/.cache/huggingface/hub/models--mlx-community--Qwen2.5-0.5B-Instruct-4bit/snapshots/a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3",
+    "--port",
+    "0",
+    "--prompt-cache-size",
+    "0",
+    "--decode-concurrency",
+    "32",
+    "--prompt-concurrency",
+    "8",
+    "--log-level",
+    "WARNING"
+  ]
+}

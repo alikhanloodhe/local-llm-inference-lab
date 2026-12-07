@@ -1,0 +1,83 @@
+config_hash: a75364cb0f45
+config:
+  experiment: e1_eval_dev
+  description: E1 evaluator check on dev (50 items) for Qwen2.5 0.5B-14B 4-bit, greedy.
+  hypotheses: []
+  runtime: mlx
+  models:
+  - qwen0.5b-q4
+  - qwen1.5b-q4
+  - qwen3b-q4
+  - qwen7b-q4
+  - qwen14b-q4
+  generation:
+    temperature: 0.0
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 1024
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: false
+  benchmark:
+    warmup_runs: 1
+    repetitions: 1
+    order: sequential
+    order_seed: 0
+    cooldown_s: 0.0
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts: null
+  dataset:
+    manifest: datasets/manifests/core_v1.json
+    split: dev
+    categories: null
+models:
+- id: qwen0.5b-q4
+  repo: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+  revision: a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3
+  path: null
+  params_b: 0.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen1.5b-q4
+  repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+  revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677
+  path: null
+  params_b: 1.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen3b-q4
+  repo: mlx-community/Qwen2.5-3B-Instruct-4bit
+  revision: 4f83f8f146fdf28b512a06562b671d7af4fab457
+  path: null
+  params_b: 3.1
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen7b-q4
+  repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+  revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
+  path: null
+  params_b: 7.6
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen14b-q4
+  repo: mlx-community/Qwen2.5-14B-Instruct-4bit
+  revision: dad510143ae5cdb1466778bde3161460f9e9f604
+  path: null
+  params_b: 14.7
+  quant:
+    bits: 4
+    group_size: 64
+  stage: B
+dataset_sha256: 220f33153cd33685a366357533297f990e8d6e273002a4b94ef1f333a917ba53

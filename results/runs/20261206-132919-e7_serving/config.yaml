@@ -1,0 +1,35 @@
+config_hash: 2882c0599a2b
+name: e7_serving
+model: qwen7b-q4
+manifest: datasets/manifests/context_v1.json
+prompts:
+  128:
+  - ctx-128-0
+  - ctx-128-1
+  4096:
+  - ctx-4096-0
+  - ctx-4096-1
+system_prompt: You are a helpful assistant.
+lengths:
+- 128
+- 4096
+batch_sizes:
+- 1
+- 2
+- 4
+- 8
+output_tokens: 128
+repetitions: 5
+order_seed: 0
+cooldown_s: 3
+warmup_batch_sizes:
+- 1
+- 8
+server:
+  prompt_cache_size: 0
+  decode_concurrency: 32
+  prompt_concurrency: 8
+  log_level: WARNING
+eos_token_ids:
+- 151645
+model_path: /Users/alikhanlodhi/.cache/huggingface/hub/models--mlx-community--Qwen2.5-7B-Instruct-4bit/snapshots/c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed

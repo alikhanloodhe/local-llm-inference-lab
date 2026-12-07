@@ -1,0 +1,124 @@
+config_hash: 3448f9df9e6c
+config:
+  experiment: e2_eval_test
+  description: E2 accuracy and agreement with bf16 on the test split (150 items),
+    Qwen2.5 7B and 3B at bf16/8/6/4/3-bit (H2.4, H2.5).
+  hypotheses:
+  - H2.4a
+  - H2.4b
+  - H2.4c
+  - H2.4d
+  - H2.4e
+  - H2.5
+  runtime: mlx
+  models:
+  - qwen7b-bf16
+  - qwen7b-q8
+  - qwen7b-q6
+  - qwen7b-q4-local
+  - qwen7b-q3
+  - qwen3b-bf16
+  - qwen3b-q8
+  - qwen3b-q4-local
+  generation:
+    temperature: 0.0
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 1024
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: false
+  benchmark:
+    warmup_runs: 1
+    repetitions: 1
+    order: sequential
+    order_seed: 0
+    cooldown_s: 0.0
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts: null
+  dataset:
+    manifest: datasets/manifests/core_v1.json
+    split: test
+    categories: null
+models:
+- id: qwen7b-bf16
+  repo: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+  path: null
+  derived_from: null
+  params_b: 7.6
+  quant: bf16
+  stage: B
+- id: qwen7b-q8
+  repo: null
+  revision: null
+  path: models/qwen2.5-7b-q8
+  derived_from: qwen7b-bf16
+  params_b: 7.6
+  quant:
+    bits: 8
+    group_size: 64
+  stage: B
+- id: qwen7b-q6
+  repo: null
+  revision: null
+  path: models/qwen2.5-7b-q6
+  derived_from: qwen7b-bf16
+  params_b: 7.6
+  quant:
+    bits: 6
+    group_size: 64
+  stage: B
+- id: qwen7b-q4-local
+  repo: null
+  revision: null
+  path: models/qwen2.5-7b-q4
+  derived_from: qwen7b-bf16
+  params_b: 7.6
+  quant:
+    bits: 4
+    group_size: 64
+  stage: B
+- id: qwen7b-q3
+  repo: null
+  revision: null
+  path: models/qwen2.5-7b-q3
+  derived_from: qwen7b-bf16
+  params_b: 7.6
+  quant:
+    bits: 3
+    group_size: 64
+  stage: B
+- id: qwen3b-bf16
+  repo: Qwen/Qwen2.5-3B-Instruct
+  revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+  path: null
+  derived_from: null
+  params_b: 3.1
+  quant: bf16
+  stage: B
+- id: qwen3b-q8
+  repo: null
+  revision: null
+  path: models/qwen2.5-3b-q8
+  derived_from: qwen3b-bf16
+  params_b: 3.1
+  quant:
+    bits: 8
+    group_size: 64
+  stage: B
+- id: qwen3b-q4-local
+  repo: null
+  revision: null
+  path: models/qwen2.5-3b-q4
+  derived_from: qwen3b-bf16
+  params_b: 3.1
+  quant:
+    bits: 4
+    group_size: 64
+  stage: B
+dataset_sha256: 220f33153cd33685a366357533297f990e8d6e273002a4b94ef1f333a917ba53

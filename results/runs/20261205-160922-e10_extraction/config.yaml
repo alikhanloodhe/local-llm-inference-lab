@@ -1,0 +1,85 @@
+config_hash: 760251bd4d98
+config:
+  experiment: e10_extraction
+  description: E10 constrained extraction, 40 core_v1 items, Qwen2.5 0.5B-7B 4-bit,
+    greedy.
+  hypotheses:
+  - H10.3
+  runtime: mlx
+  models:
+  - qwen0.5b-q4
+  - qwen1.5b-q4
+  - qwen3b-q4
+  - qwen7b-q4
+  generation:
+    temperature: 0.0
+    top_p: 1.0
+    top_k: 0
+    min_p: 0.0
+    max_tokens: 1024
+    seed: 1234
+    system_prompt: You are a helpful assistant.
+    ignore_eos: false
+    condition: extraction_constrained
+    prompt_template: null
+    json_schema: item
+  benchmark:
+    warmup_runs: 1
+    repetitions: 1
+    order: sequential
+    order_seed: 0
+    cooldown_s: 0.0
+    seed_scheme: per_prompt
+  preflight:
+    require_ac_power: true
+    max_background_cpu: 20.0
+  prompts: []
+  synthetic_prompts: null
+  dataset:
+    manifest: datasets/manifests/core_v1.json
+    split: all
+    categories:
+    - extraction
+  generation_variants: []
+models:
+- id: qwen0.5b-q4
+  repo: mlx-community/Qwen2.5-0.5B-Instruct-4bit
+  revision: a5339a4131f135d0fdc6a5c8b5bbed2753bbe0f3
+  path: null
+  derived_from: null
+  params_b: 0.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen1.5b-q4
+  repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+  revision: 8b403126fc14f14cfc99bb4cfa72ecbc129ea677
+  path: null
+  derived_from: null
+  params_b: 1.5
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen3b-q4
+  repo: mlx-community/Qwen2.5-3B-Instruct-4bit
+  revision: 4f83f8f146fdf28b512a06562b671d7af4fab457
+  path: null
+  derived_from: null
+  params_b: 3.1
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+- id: qwen7b-q4
+  repo: mlx-community/Qwen2.5-7B-Instruct-4bit
+  revision: c26a38f6a37d0a51b4e9a1eb3026530fa35d9fed
+  path: null
+  derived_from: null
+  params_b: 7.6
+  quant:
+    bits: 4
+    group_size: 64
+  stage: A
+dataset_sha256: 220f33153cd33685a366357533297f990e8d6e273002a4b94ef1f333a917ba53
