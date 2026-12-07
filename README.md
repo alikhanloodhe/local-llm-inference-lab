@@ -4,8 +4,9 @@ Controlled, prediction-first experiments on how **model size, quantization, deco
 
 Each hypothesis states a mechanism and a numeric prediction before its run. The prediction is computed by code from the model's `config.json` and three measured hardware constants, and the verdict rule is written in [docs/DESIGN.md](docs/DESIGN.md) first. This is not a leaderboard. The point is to explain *why* a configuration behaves as it does, and to show where the explanation breaks.
 
-- **Results site:** [reports/site/index.html](reports/site/index.html). Open it in a browser; it needs no server.
-- **Technical report:** [reports/paper/report.md](reports/paper/report.md)
+- **Results site:** [alikhanloodhe.github.io/open-llm-systems-lab](https://alikhanloodhe.github.io/open-llm-systems-lab/) (also in [reports/site/](reports/site/index.html), which opens from disk with no server)
+- **Key findings in two minutes:** [findings page](https://alikhanloodhe.github.io/open-llm-systems-lab/findings.html)
+- **Technical report:** [on the site](https://alikhanloodhe.github.io/open-llm-systems-lab/report.html) · [markdown source](reports/paper/report.md)
 - **Design, hypotheses and every verdict rule:** [docs/DESIGN.md](docs/DESIGN.md)
 
 ## Headline findings

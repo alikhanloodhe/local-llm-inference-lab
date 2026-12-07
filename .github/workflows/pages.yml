@@ -1,0 +1,33 @@
+# Publishes the results site to GitHub Pages. The site is built locally by `lab publish` (it needs the stored runs,
+# not the models) and committed in reports/site/; this workflow only uploads that folder as it is.
+name: Deploy results site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["reports/site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: reports/site
+      - id: deployment
+        uses: actions/deploy-pages@v4
