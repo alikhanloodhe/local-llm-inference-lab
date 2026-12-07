@@ -1,4 +1,4 @@
-"""Open LLM Systems Lab: controlled experiments on local LLM inference and quality.
+"""Local LLM Inference Lab: controlled experiments on local LLM inference and quality.
 
 See docs/DESIGN.md for scope, hypotheses and build order.
 """

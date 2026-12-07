@@ -1,4 +1,4 @@
-# Open LLM Systems Lab: Study Protocol
+# Local LLM Inference Lab: Study Protocol
 
 **Status:** complete (E0–E7 and E10 run and reported, 2026-12-06) · **Date:** 2026-12-07
 **Hardware:** MacBook Pro, Apple M4 Pro (14-core CPU, 20-core GPU), 24 GB unified memory, macOS
@@ -745,7 +745,7 @@ It compared MLX 4-bit with Ollama Q4_K_M. The two use different quantization for
 ## 10. Repository structure
 
 ```
-open-llm-systems-lab/
+local-llm-inference-lab/
 ├── configs/
 │   ├── models.yaml              # model registry: repo, revision, quantization, local path
 │   ├── experiments/             # one YAML per run (benchmark, eval, prediction, serving)

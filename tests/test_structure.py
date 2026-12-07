@@ -15,7 +15,7 @@ def test_subpackages_import():
 
 def test_cli_info_runs(capsys):
     assert cli.main(["info"]) == 0
-    assert "open-llm-systems-lab" in capsys.readouterr().out
+    assert "local-llm-inference-lab" in capsys.readouterr().out
 
 
 def test_repo_layout():

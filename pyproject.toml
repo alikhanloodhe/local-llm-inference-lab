@@ -3,7 +3,7 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "open-llm-systems-lab"
+name = "local-llm-inference-lab"
 version = "0.1.0"
 description = "Controlled experiments on the quality, speed and memory of locally deployed open-weight LLMs."
 readme = "README.md"

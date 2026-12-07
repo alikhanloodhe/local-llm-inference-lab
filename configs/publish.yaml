@@ -1,7 +1,7 @@
 # What `lab publish` builds (DESIGN.md §14). Report pages are rendered from generated reports; the question
 # pages combine them with the hand-written text in site_text.yaml.
 site_dir: reports/site
-title: Open LLM Systems Lab
+title: Local LLM Inference Lab
 subtitle: Prediction-first experiments on how size, quantization, decoding, context and batching change the quality, speed and memory of local LLMs (Qwen2.5-Instruct, MLX-LM, Apple M4 Pro).
 site_text: configs/site_text.yaml   # questions, answers, claims and "why" text (hand-written, number-checked)
 experiments:

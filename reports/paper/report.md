@@ -1,6 +1,6 @@
 # Predicting Local LLM Inference from First Principles: Size, Quantization, Decoding, Context and Batching on Apple Silicon
 
-*Technical report, Open LLM Systems Lab. Every number below appears in a generated report or summary under `results/` (checked by `lab publish --check`). Verdicts are parsed from those reports into the [hypothesis ledger](../site/hypotheses.html).*
+*Technical report, Local LLM Inference Lab. Every number below appears in a generated report or summary under `results/` (checked by `lab publish --check`). Verdicts are parsed from those reports into the [hypothesis ledger](../site/hypotheses.html).*
 
 ## Abstract
 
